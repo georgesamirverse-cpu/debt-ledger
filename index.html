@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0E5A46" />
-<title>دفتر التحصيل</title>
+<title>تحصيل أمان</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" />
@@ -458,18 +458,34 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (!url) return Promise.reject({ code: 'noendpoint', message: 'مفيش رابط سيرفر مضبوط' });
         var body = Object.assign({ op: op }, payload || {});
         if (App.state.token && !body.token) body.token = App.state.token;
-        return fetch(url, {
-            method: 'POST',
-            headers: { 'content-type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(body),
-            redirect: 'follow'
-        }).then(function (res) { return res.text(); }).then(function (txt) {
-            var out;
-            try { out = JSON.parse(txt); } catch (e) { throw { code: 'badresponse', message: 'رد السيرفر مش مفهوم' }; }
-            if (!out || out.ok === false) throw out || { code: 'server', message: 'خطأ في السيرفر' };
-            return out;
-        }, function () {
-            throw { code: 'offline', message: 'مفيش اتصال بالنت' };
+        function once() {
+            var ctl = window.AbortController ? new AbortController() : null;
+            var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000) : null;
+            return fetch(url, {
+                method: 'POST',
+                headers: { 'content-type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(body),
+                redirect: 'follow',
+                signal: ctl ? ctl.signal : undefined
+            }).then(function (res) { return res.text(); }).then(function (txt) {
+                if (timer) clearTimeout(timer);
+                var out;
+                try { out = JSON.parse(txt); } catch (e) { throw { code: 'badresponse', message: 'رد السيرفر مش مفهوم' }; }
+                if (!out || out.ok === false) throw out || { code: 'server', message: 'خطأ في السيرفر' };
+                return out;
+            }, function (e) {
+                if (timer) clearTimeout(timer);
+                if (e && e.code) throw e;
+                if (e && e.name === 'AbortError') throw { code: 'timeout', message: 'السيرفر واخد وقت طويل — جرّب تاني' };
+                throw { code: 'offline', message: 'مفيش اتصال بالنت' };
+            });
+        }
+        return once().catch(function (err) {
+            /* السيرفر بيقول «مشغول» وقت الزحمة — بنستنى ثانية ونحاول تاني */
+            if (err && (err.code === 'busy' || err.code === 'timeout' || err.code === 'offline')) {
+                return new Promise(function (r) { setTimeout(r, 1500); }).then(once);
+            }
+            throw err;
         });
     }
     App.api = api;
@@ -601,7 +617,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             ownerBar() + '<div class="login">' +
             '<div class="brand">' +
             '<img class="logo" src="./icons/icon-192.png" alt="" />' +
-            '<h1>دفتر التحصيل</h1>' +
+            '<h1>تحصيل أمان</h1>' +
             '<p>ادخل برقم موبايلك وكلمة السر اللي جابهالك المسؤول</p>' +
             '</div>' +
             '<div class="box">' + err +
@@ -621,13 +637,19 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             LS.set('dl.lastphone', phone);
             App.state.busy = true;
             App.state.error = '';
+            var btn = document.getElementById('lg-go');
+            if (btn) { btn.disabled = true; btn.textContent = 'بستنى السيرفر…'; }
+            var restore = function () {
+                var b = document.getElementById('lg-go');
+                if (b) { b.disabled = false; b.textContent = 'دخول'; }
+            };
             api('login', { phone: phone, password: pass }).then(function (res) {
                 App.state.busy = false;
                 loginLocal(res);
                 return sync().then(function () { App.state.route = { name: 'home' }; render(); });
             }).catch(function (err) {
                 App.state.busy = false;
-                App.state.error = err.message || 'الدخول فشل';
+                App.state.error = (err && err.message) || 'الدخول فشل';
                 render();
             });
         };
@@ -1388,7 +1410,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     A.actions.shareApp = function () {
         var url = location.href.split('#')[0];
-        if (navigator.share) navigator.share({ title: 'دفتر التحصيل', url: url }).catch(function () {});
+        if (navigator.share) navigator.share({ title: 'تحصيل أمان', url: url }).catch(function () {});
         else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { A.toast('اتنسخ اللينك'); });
         else A.toast(url);
     };
