@@ -458,25 +458,46 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (!url) return Promise.reject({ code: 'noendpoint', message: 'مفيش رابط سيرفر مضبوط' });
         var body = Object.assign({ op: op }, payload || {});
         if (App.state.token && !body.token) body.token = App.state.token;
+        /* طلب واحد: بنستخدم fetch لو موجود، وإلا XHR (متصفحات قديمة في تطبيقات تانية) */
+        function post(payloadText) {
+            if (typeof window.fetch === 'function') {
+                var ctl = window.AbortController ? new AbortController() : null;
+                var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000) : null;
+                return fetch(url, {
+                    method: 'POST',
+                    headers: { 'content-type': 'text/plain;charset=utf-8' },
+                    body: payloadText,
+                    redirect: 'follow',
+                    signal: ctl ? ctl.signal : undefined
+                }).then(function (res) { return res.text(); }).then(function (txt) {
+                    if (timer) clearTimeout(timer);
+                    return txt;
+                }, function (e) {
+                    if (timer) clearTimeout(timer);
+                    if (e && e.name === 'AbortError') throw { code: 'timeout', message: 'السيرفر واخد وقت طويل — جرّب تاني' };
+                    throw { code: 'offline', message: 'مفيش اتصال بالنت' };
+                });
+            }
+            return new Promise(function (resolve, reject) {
+                var x = new XMLHttpRequest();
+                x.open('POST', url, true);
+                x.setRequestHeader('content-type', 'text/plain;charset=utf-8');
+                x.timeout = 60000;
+                x.onload = function () { resolve(x.responseText || ''); };
+                x.onerror = function () { reject({ code: 'offline', message: 'مفيش اتصال بالنت' }); };
+                x.ontimeout = function () { reject({ code: 'timeout', message: 'السيرفر واخد وقت طويل — جرّب تاني' }); };
+                x.send(payloadText);
+            });
+        }
+
         function once() {
-            var ctl = window.AbortController ? new AbortController() : null;
-            var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000) : null;
-            return fetch(url, {
-                method: 'POST',
-                headers: { 'content-type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(body),
-                redirect: 'follow',
-                signal: ctl ? ctl.signal : undefined
-            }).then(function (res) { return res.text(); }).then(function (txt) {
-                if (timer) clearTimeout(timer);
+            return post(JSON.stringify(body)).then(function (txt) {
                 var out;
                 try { out = JSON.parse(txt); } catch (e) { throw { code: 'badresponse', message: 'رد السيرفر مش مفهوم' }; }
                 if (!out || out.ok === false) throw out || { code: 'server', message: 'خطأ في السيرفر' };
                 return out;
             }, function (e) {
-                if (timer) clearTimeout(timer);
                 if (e && e.code) throw e;
-                if (e && e.name === 'AbortError') throw { code: 'timeout', message: 'السيرفر واخد وقت طويل — جرّب تاني' };
                 throw { code: 'offline', message: 'مفيش اتصال بالنت' };
             });
         }
@@ -720,6 +741,16 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     });
     window.addEventListener('offline', function () { App.state.online = false; render(); });
 
+    window.addEventListener('error', function (e) {
+        var box = document.getElementById('app');
+        if (box && !box.getAttribute('data-err')) {
+            box.setAttribute('data-err', '1');
+            box.insertAdjacentHTML('afterbegin',
+                '<div class="err" style="margin:10px 12px">حصل خطأ في التطبيق: ' +
+                esc((e && e.message) || 'خطأ غير معروف') + ' — افتح الرابط في كروم.</div>');
+        }
+    });
+
     App.boot = function () {
         App.state.endpoint = LS.get('dl.endpoint', '') || window.DL_ENDPOINT || '';
         if (!App.state.token) return render();
@@ -728,6 +759,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
     document.addEventListener('DOMContentLoaded', App.boot);
     if (document.readyState !== 'loading') App.boot();
+    if (typeof window.Promise !== 'function' || typeof window.XMLHttpRequest !== 'function') {
+        var box0 = document.getElementById('app');
+        if (box0) box0.innerHTML = '<div class="err" style="margin:40px 16px;font-size:17px">المتصفح اللي فاتح بيه قديم ومش بيشغل التطبيق. افتح الرابط في كروم.</div>';
+    }
 })();
 
 /* ---- views.js ---- */
