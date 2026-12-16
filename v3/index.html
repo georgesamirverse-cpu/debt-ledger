@@ -321,6 +321,18 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .tilebtn .ic { display: flex; }
 .tilebtn .tlabel { line-height: 1.25; }
 
+/* ---------- شريط التواصل: صف واحد مرتب ---------- */
+.ownerbar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff;
+  border-bottom: 1px solid var(--line); }
+.ownerbar .ob-acts { display: flex; gap: 10px; order: 1; }
+.ownerbar .ob-who { display: flex; align-items: baseline; gap: 10px; order: 2; margin-inline-start: auto;
+  text-decoration: none; color: var(--ink); }
+.ownerbar .ob-call { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.ownerbar .ob-num { font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: .2px; }
+.ownerbar .ob-btn { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center;
+  justify-content: center; background: var(--blue-soft); color: var(--blue-d); text-decoration: none; }
+.ownerbar .ob-btn.wa { background: var(--green-soft); color: var(--green); }
+
 </style>
 </head>
 <body>
@@ -349,7 +361,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v5 · 16/12 03:14';
+    var BUILD_STAMP = 'v6 · 16/12 03:16';
 
     var App = {
         endpoint: '',
@@ -685,11 +697,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (!digits) return '';
         var wa = 'https://wa.me/' + digits;
         return '<div class="ownerbar">' +
-            '<a class="ob-num" href="tel:+' + digits + '"><bdi dir="ltr">+' + digits + '</bdi></a>' +
             '<span class="ob-acts">' +
-            '<a class="ob-btn" href="tel:+' + digits + '" aria-label="اتصال">' + ic('phone', 18) + '</a>' +
             '<a class="ob-btn wa" href="' + wa + '" target="_blank" rel="noopener" aria-label="واتساب">' + ic('wa', 18) + '</a>' +
-            '</span></div>';
+            '<a class="ob-btn" href="tel:+' + digits + '" aria-label="اتصال">' + ic('phone', 18) + '</a>' +
+            '</span>' +
+            '<a class="ob-who" href="tel:+' + digits + '">' +
+            '<span class="ob-call">اتصل بجورج</span>' +
+            '<bdi class="ob-num" dir="ltr">+' + digits + '</bdi>' +
+            '</a></div>';
     }
     App.ownerBar = ownerBar;
 
@@ -1013,7 +1028,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="sq" data-act="shareApp" title="مشاركة">' + A.ic('share') + '</button>' +
             '<button class="sq" data-act="go" data-route="reports" title="التقارير">' + A.ic('chart') + '</button>' +
             '</div>' +
-            '<div class="who"><span class="ph">' + A.esc('+' + (me.phone || '')) + '</span><span class="bk">' + A.ic('book', 20) + '</span></div>' +
+            '<div class="who"><span class="bk">' + A.ic('book', 20) + '</span></div>' +
             '</div>' +
             '<div class="seg2">' +
             '<button class="on" data-act="go" data-route="home">العملاء <span class="cnt">' + clients.length + '</span></button>' +
@@ -1078,7 +1093,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return '<div class="topbar"><div class="acts">' +
             '<button class="sq" data-act="toggleAmounts">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
             '<button class="sq" data-act="go" data-route="map">' + A.ic('pin') + '</button></div>' +
-            '<div class="who"><span class="ph">' + A.esc('+' + (user().phone || '')) + '</span><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
+            '<div class="who"><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
             '<div class="sec"><h2>النهاردة</h2><span class="muted">' + A.esc(A.dateLabel(A.todayStr())) + '</span></div>' +
             '<div class="wrap" style="padding-top:0"><div class="stats">' +
             '<div class="stat good"><div class="k">حصّلت النهاردة</div><div class="v">' + A.fmt(collected) + '</div></div>' +
