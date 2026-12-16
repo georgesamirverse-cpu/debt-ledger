@@ -361,7 +361,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v9 · 16/12 03:20';
+    var BUILD_STAMP = 'v10 · 16/12 03:21';
 
     var App = {
         endpoint: '',
@@ -1405,9 +1405,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (who) bits.push('— ' + who);
         var tail = [];
         var kind = KIND_AR[det.kind] || '';
+        var hasArabic = /[\u0621-\u064A]/.test(String(det.name || ''));
         if (kind) tail.push(kind);
-        if (det.name && det.name !== det.kind) tail.push(String(det.name));
-        if (!tail.length && ENTITY_AR[a.entity]) tail.push(ENTITY_AR[a.entity]);
+        if (hasArabic) tail.push(String(det.name));
+        var noEntity = ['login', 'logout', 'logoutAll', 'changePassword'];
+        if (!tail.length && noEntity.indexOf(a.action) < 0 && ENTITY_AR[a.entity]) tail.push(ENTITY_AR[a.entity]);
         if (det.amount) tail.push(A.fmt(det.amount) + ' ج.م');
         return bits.join(' ') + (tail.length ? ' · ' + tail.join(' · ') : '');
     }
