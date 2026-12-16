@@ -308,6 +308,19 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .login .buildstamp { font-size: 10px; color: #b9bec4; opacity: 1; margin: 16px 0 0; text-align: center; direction: ltr; letter-spacing: .2px; }
 .login .err { max-width: 400px; margin: 0 auto 12px; }
 
+/* ---------- كارت الإجماليات: بلاطتين جنب بعض ---------- */
+.totals { display: block; padding: 14px; }
+.totals .figs { display: flex; flex-direction: row; gap: 10px; justify-content: space-between; text-align: right; }
+.totals .fig { flex: 1 1 0; min-width: 0; }
+.totals .fig .lbl { font-size: 13px; }
+.totals .fig .val { font-size: 24px; }
+.totals .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.tilebtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  height: 84px; border: 0; background: var(--blue-soft); border-radius: 14px; color: var(--blue-d);
+  font-size: 13px; font-weight: 800; padding: 10px 6px; width: 100%; }
+.tilebtn .ic { display: flex; }
+.tilebtn .tlabel { line-height: 1.25; }
+
 </style>
 </head>
 <body>
@@ -336,7 +349,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v3 · 16/12 03:06';
+    var BUILD_STAMP = 'v4 · 16/12 03:08';
 
     var App = {
         endpoint: '',
@@ -1007,14 +1020,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button data-act="go" data-route="suppliers">الموردين</button>' +
             '</div>' +
             '<div class="totals">' +
-            '<div class="side">' +
-            '<button class="sidebtn" data-act="waitingSheet"><span class="ic">' + A.ic('bell', 20) + '</span>تحصيل الديون</button>' +
-            '<button class="sidebtn" data-act="go" data-route="reports"><span class="ic">' + A.ic('chart', 20) + '</span>التقارير</button>' +
-            '</div>' +
             '<div class="figs">' +
             '<div class="fig green"><span class="lbl">أخذت</span><span class="val">' + amount(t.taken) + ' <small>' + A.cur + '</small></span></div>' +
             '<div class="fig red"><span class="lbl">أعطيت</span><span class="val">' + amount(t.given) + ' <small>' + A.cur + '</small></span></div>' +
-            '</div></div>' +
+            '</div>' +
+            '<div class="tiles">' +
+            '<button class="tilebtn" data-act="waitingSheet"><span class="ic">' + A.ic('bell', 22) + '</span><span class="tlabel">تحصيل الديون</span></button>' +
+            '<button class="tilebtn" data-act="go" data-route="reports"><span class="ic">' + A.ic('chart', 22) + '</span><span class="tlabel">التقارير</span></button>' +
+            '</div>' +
+            '</div>' +
             todayCard() +
             reqBar() +
             '<div class="sec"><h2>العملاء <span>(' + list.length + ')</span></h2>' +
