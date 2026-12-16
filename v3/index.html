@@ -338,6 +338,8 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .entry .mid .nm, .entry .mid .sub { display: block; }
 .entry .mid .sub { color: var(--ink-2); font-size: 11.5px; }
 
+.btn.okbtn-wide { background: var(--green); color: #fff; height: 48px; border-radius: 12px; }
+
 </style>
 </head>
 <body>
@@ -366,7 +368,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v11 · 16/12 03:22';
+    var BUILD_STAMP = 'v12 · 16/12 08:19';
 
     var App = {
         endpoint: '',
@@ -1545,6 +1547,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="kv"><span class="k">الصلاحية</span><span class="v">' + (isOwner() ? 'مالك — كل المناطق' : 'محصل — ' + A.esc(U.regionName(me.regionId))) + '</span></div>' +
             '<div class="kv"><span class="k">آخر تزامن</span><span class="v">' + A.esc(U.timeOf(U.D().serverTime)) + '</span></div>' +
             '</div>' +
+            '<div class="card"><h3>كلمة السر</h3>' +
+            '<div class="muted">تقدر تغيّر كلمة السر بنفسك من هنا. بعد التغيير، أي جهاز تاني داخل بالحساب بيخرج لوحده.</div>' +
+            '<button class="btn ghost" data-act="myPassword" style="margin-top:10px">تغيير كلمة السر</button>' +
+            '</div>' +
             '<div class="card"><h3>الجهاز</h3>' +
             '<div class="kv"><span class="k">عمليات مستنية</span><span class="v">' + A.pending() + '</span></div>' +
             '<button class="btn soft" data-act="retry" style="margin-top:10px">زامن دلوقتي</button>' +
@@ -2232,6 +2238,36 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     stopAll();
                     var r = { kind: 'collect', amount: amt, date: A.todayStr(), clientId: cid, note: 'تحصيل بالصوت' };
                     saveRecord('transactions', r, newVoice ? { media: [{ kind: 'voice', mime: newVoice.mime, data: newVoice.data, secs: 0 }] } : null, done);
+                });
+            });
+    }
+
+
+    /* ================= كلمة السر: المستخدم بيغيّرها بنفسه ================= */
+    A.actions.myPassword = function () { passwordSheet(); };
+
+    function passwordSheet() {
+        A.openSheet('<h3>تغيير كلمة السر</h3>' +
+            '<div class="hint">اكتب كلمة السر الحالية، وبعدين الجديدة مرتين. أي جهاز تاني داخل بالحساب هيخرج لوحده.</div>' +
+            '<div id="f-err" class="err"></div>' +
+            field('كلمة السر الحالية', 'pw-old', '', 'type="password" autocomplete="current-password"') +
+            field('كلمة السر الجديدة', 'pw-new', '', 'type="password" autocomplete="new-password"') +
+            field('كلمة السر الجديدة تاني', 'pw-new2', '', 'type="password" autocomplete="new-password"') +
+            '<button class="btn okbtn-wide" id="pw-save">تغيير</button>',
+            function () {
+                submit('pw-save', function (done) {
+                    var oldP = val('pw-old'), n1 = val('pw-new'), n2 = val('pw-new2');
+                    if (!oldP) return done('اكتب كلمة السر الحالية');
+                    if (n1.length < 6) return done('كلمة السر الجديدة 6 حروف على الأقل');
+                    if (n1 !== n2) return done('الكلمتين الجديدتين مش زي بعض');
+                    A.api('changePassword', { currentPassword: oldP, newPassword: n1 }).then(function (res) {
+                        if (res && res.token) {
+                            A.state.token = res.token;
+                            try { localStorage.setItem('dl.token', JSON.stringify(res.token)); } catch (e) {}
+                        }
+                        done(null);
+                        A.toast('كلمة السر اتغيرت');
+                    }).catch(function (err) { done((err && err.message) || 'مقدرتش أغيّر كلمة السر'); });
                 });
             });
     }
