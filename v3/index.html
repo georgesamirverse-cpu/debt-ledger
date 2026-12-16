@@ -361,7 +361,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v7 · 16/12 03:18';
+    var BUILD_STAMP = 'v9 · 16/12 03:20';
 
     var App = {
         endpoint: '',
@@ -475,7 +475,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         wallet: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 11h18"/>',
         grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
         bell: '<path d="M7 10a5 5 0 0 1 10 0v4l2 3H5l2-3z"/><path d="M10 20h4"/>',
-        chart: '<path d="M6 19v-7M12 19V5M18 19v-4"/>',
+        chart: '<path d="M5 18v-5M12 18V6M19 18v-8"/><path d="M3.5 20.5h17"/>',
         share: '<path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 15v4h14v-4"/>',
         eye: '<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
         eyeoff: '<path d="M3 3l18 18"/><path d="M10 6.6A10 10 0 0 1 12 6.5c6 0 9.5 5.5 9.5 5.5a18 18 0 0 1-3.6 4"/><path d="M6.3 8A17 17 0 0 0 2.5 12S6 17.5 12 17.5a10 10 0 0 0 3.3-.5"/>',
@@ -1384,11 +1384,34 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
 
     /* ================= التقارير ================= */
-    var LABELS = {
+    /* جملة واحدة عربية لكل نوع حركة — مفيش أي مفتاح إنجليزي بيتحط في الكلام */
+    var ACTIONS = {
         create: 'إضافة', update: 'تعديل', delete: 'نقل للسلة', restore: 'استرجاع',
         purge: 'حذف نهائي', login: 'دخول', logout: 'خروج', createUser: 'مستخدم جديد',
-        updateUser: 'تعديل مستخدم', changePassword: 'كلمة سر', logoutAll: 'فصل الأجهزة'
+        updateUser: 'تعديل مستخدم', changePassword: 'تغيير كلمة السر', logoutAll: 'فصل الأجهزة'
     };
+    var KIND_AR = { give: 'أعطيت', take: 'أخذت', collect: 'تحصيل', given: 'عهدة', returned: 'رد عهدة', collected: 'توريد عهدة' };
+    var ENTITY_AR = {
+        clients: 'عميل', suppliers: 'مورد', transactions: 'حركة عميل', supplierTx: 'حركة مورد',
+        cashbook: 'دفتر النقدية', requests: 'طلب', custody: 'عهدة', users: 'مستخدم'
+    };
+
+    /* سطر واحد: «إضافة — جورج · تحصيل · 5,000 ج.م» */
+    function logLine(a) {
+        var det = a.details || {};
+        var who = a.userName || a.username || '';
+        var head = ACTIONS[a.action] || 'حركة';
+        var bits = [head];
+        if (who) bits.push('— ' + who);
+        var tail = [];
+        var kind = KIND_AR[det.kind] || '';
+        if (kind) tail.push(kind);
+        if (det.name && det.name !== det.kind) tail.push(String(det.name));
+        if (!tail.length && ENTITY_AR[a.entity]) tail.push(ENTITY_AR[a.entity]);
+        if (det.amount) tail.push(A.fmt(det.amount) + ' ج.م');
+        return bits.join(' ') + (tail.length ? ' · ' + tail.join(' · ') : '');
+    }
+    A.logLine = logLine;
     A.views.reports = function () {
         var month = A.todayStr().slice(0, 7);
         var monthCollect = 0;
@@ -1403,11 +1426,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var det = a.details || {};
             return '<div class="entry"><span class="badge" style="width:34px;height:34px">' +
                 (a.action === 'purge' || a.action === 'delete' ? A.ic('trash', 15) : A.ic('edit', 15)) + '</span>' +
-                '<span class="mid"><span class="nm">' + A.esc(LABELS[a.action] || a.action) +
-                (det.name ? ' — ' + A.esc(det.name) : '') + '</span>' +
-                '<span class="sub">' + A.esc(a.userName || a.username || '') + ' · ' +
-                A.esc(String(a.ts || '').slice(0, 10)) + ' ' + A.esc(U.timeOf(a.ts)) + '</span></span>' +
-                (det.amount ? '<span class="amt">' + A.fmt(det.amount) + '</span>' : '') + '</div>';
+                '<span class="mid"><span class="nm">' + A.esc(logLine(a)) + '</span>' +
+                '<span class="sub">' + A.esc(String(a.ts || '').slice(0, 10)) + ' ' + A.esc(U.timeOf(a.ts)) +
+                (a.regionId ? ' · ' + A.esc(U.regionName(a.regionId)) : '') + '</span></span></div>';
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return head('التقارير', 'home') +
             '<div class="wrap">' +
@@ -1592,15 +1613,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var isDel = a.action === 'delete';
             var body = '';
             if (det.before || det.after) {
-                body = '<div class="kv"><span class="k">قبل</span><span class="v">' + (b.kind ? A.esc(b.kind) + ' · ' : '') +
-                    A.fmt(b.amount || 0) + '</span></div>' +
-                    (isDel ? '' : '<div class="kv"><span class="k">بعد</span><span class="v">' + (af.kind ? A.esc(af.kind) + ' · ' : '') +
-                    A.fmt(af.amount || 0) + '</span></div>');
+                body = '<div class="kv"><span class="k">قبل</span><span class="v">' + (KIND_AR[b.kind] ? A.esc(KIND_AR[b.kind]) + ' · ' : '') +
+                    A.fmt(b.amount || 0) + ' ج.م</span></div>' +
+                    (isDel ? '' : '<div class="kv"><span class="k">بعد</span><span class="v">' + (KIND_AR[af.kind] ? A.esc(KIND_AR[af.kind]) + ' · ' : '') +
+                    A.fmt(af.amount || 0) + ' ج.م</span></div>');
             }
             return '<div class="card" style="margin-bottom:10px"><div class="entry" style="border:0;padding:0">' +
                 '<span class="badge" style="background:' + (isDel ? 'var(--red-soft)' : 'var(--blue-soft)') + ';color:' + (isDel ? 'var(--red)' : 'var(--blue-d)') + '">' +
                 (isDel ? A.ic('trash', 16) : A.ic('edit', 16)) + '</span>' +
-                '<span class="mid"><span class="nm">' + (isDel ? 'حذف' : 'تعديل') + ' — ' + A.esc(det.name || det.what || '') + '</span>' +
+                '<span class="mid"><span class="nm">' + A.esc(logLine(a)) + '</span>' +
                 '<span class="sub">' + A.esc(a.userName || a.username || '') + ' · ' + A.esc(String(a.ts || '').slice(0, 10)) + ' ' +
                 A.esc(U.timeOf(a.ts)) + ' · ' + A.esc(U.regionName(a.regionId)) + '</span></span></div>' + body + '</div>';
         }).join('') || '<div class="card"><div class="empty">مفيش تعديلات أو حذف لسه</div></div>';
