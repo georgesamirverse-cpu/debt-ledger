@@ -371,6 +371,20 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .duebox h3 { margin: 0 0 6px; }
 .duebox .kva.off { opacity: .55; }
 
+/* ---------- الترحيل ---------- */
+.pendcard { display:flex; align-items:center; justify-content:space-between; background:#fff8e8; border:1px solid #ffe6b3; border-radius:14px; padding:11px 14px; margin:0 14px 10px; }
+.pendcard .pk { font-weight:800; color:#a26a00; font-size:13px; }
+.pendcard .pv { font-weight:800; color:#a26a00; font-size:14px; }
+.pendbox { margin:0 14px 12px; }
+.pendbox h3 { color:#a26a00; }
+.pendbox .kva.tot { border-top:2px solid #f4e6c8; }
+.tag.pend { background:#fff3d6; color:#a26a00; }
+
+.pendcard.net { background:#fdeaea; border-color:#f6c9c9; }
+.pendcard.net .pk, .pendcard.net .pv { color:#a32b2b; }
+.alarmbar { position:sticky; top:0; z-index:40; background:#1a56c4; color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:800; }
+.alarmbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:8px 12px; font-family:inherit; font-weight:800; }
+
 </style>
 </head>
 <body>
@@ -399,7 +413,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v16 · 22/12 00:18';
+    var BUILD_STAMP = 'v18 · 22/12 00:45';
 
     var App = {
         endpoint: '',
@@ -693,8 +707,64 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     App.maybeSnapshot = maybeSnapshot;
 
+    /* ---------- منبه بداية الشغل ---------- */
+    var ALARM_TEXT = 'يلا بينا عشان نبدأ شغل';
+    function alarmState() {
+        try { return JSON.parse(LS.get('dl.alarm') || '{}'); } catch (e) { return {}; }
+    }
+    function askNotify() {
+        try {
+            if (window.Notification && Notification.permission === 'default') Notification.requestPermission();
+        } catch (e) {}
+    }
+    App.askNotify = askNotify;
+    function checkAlarm() {
+        var u = App.state.user;
+        if (!u || !u.workStart) return;
+        var now = new Date();
+        if (now.getDay() === 5) return;                 /* الجمعة أجازة */
+        var today = now.toISOString().slice(0, 10);
+        var st = alarmState();
+        if (st.fired === today) return;
+        var parts = String(u.workStart).split(':');
+        var target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(parts[0]), Number(parts[1]), 0, 0);
+        if (now < target) return;
+        st.fired = today;
+        LS.set('dl.alarm', JSON.stringify(st));
+        App.state.alarm = { text: ALARM_TEXT, at: u.workStart };
+        if (App.render) App.render();
+        try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 800]); } catch (e) {}
+        try {
+            if (window.Notification && Notification.permission === 'granted') {
+                new Notification(ALARM_TEXT, { body: 'بداية الشغل ' + u.workStart, tag: 'dl-alarm' });
+            }
+        } catch (e) {}
+        try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+                var ctx = new AC();
+                [0, 0.45, 0.9].forEach(function (t) {
+                    var o = ctx.createOscillator(), g = ctx.createGain();
+                    o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+                    g.gain.setValueAtTime(0.001, ctx.currentTime + t);
+                    g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.05);
+                    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.35);
+                    o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.4);
+                });
+            }
+        } catch (e) {}
+    }
+    App.checkAlarm = checkAlarm;
+    setInterval(checkAlarm, 60000);
+
     /* تنفيذ عملية كتابة: أونلاين على طول، أوفلاين في الطابور */
+    function opId() { return 'op-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8); }
     function mutate(op, payload) {
+        try {
+            if (op === 'save' && payload && payload.record && !payload.record.id && !payload.record.clientOpId) {
+                payload.record.clientOpId = opId();
+            }
+        } catch (e) {}
         if (!App.state.online) {
             App.state.queue.push({ op: op, payload: payload, at: Date.now() });
             saveQueue();
@@ -854,10 +924,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
         var view = App.views[st.route.name];
         var body = view ? view(st) : App.views.home(st);
-        document.getElementById('app').innerHTML = ownerBar() + banner() + body;
+        var alarm = st.alarm ? '<div class="alarmbar"><span>⏰ ' + esc(st.alarm.text) + '</span>' +
+            '<button data-act="dismissAlarm">تم</button></div>' : '';
+        document.getElementById('app').innerHTML = ownerBar() + banner() + alarm + body;
         if (App.afterRender) App.afterRender();
     }
     App.render = render;
+    App.actions = App.actions || {};
+    App.actions.dismissAlarm = function () { App.state.alarm = null; render(); };
     App.go = function (name, id) {
         App.state.route = { name: name, id: id || null };
         window.scrollTo(0, 0);
@@ -1026,6 +1100,24 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     function amount(n) { return hidden() ? '••••' : A.num(n); }
 
     /* كارت المحصل: اللي حصّله النهاردة، وعدد الحركات، وشهره */
+    /* اللي المحصل سجله ومستني ترحيل نص الليل */
+    function collectorPendingLine() {
+        var me = user().id;
+        var list = arr('transactions').filter(function (t) { return !t.deletedAt && !t.postedAt && t.createdBy === me; });
+        var up = (A.state.queue || []).length;
+        var out = '';
+        if (up) {
+            out += '<div class="pendcard net"><span class="pk">لسه ما اترفعتش — مستنية النت</span>' +
+                '<span class="pv">' + up + ' عملية</span></div>';
+        }
+        if (list.length) {
+            var sum = list.reduce(function (n, t) { return n + Number(t.amount || 0); }, 0);
+            out += '<div class="pendcard"><span class="pk">مستنية ترحيل الليل</span>' +
+                '<span class="pv">' + list.length + ' حركة · ' + amount(sum) + ' ' + A.cur + '</span></div>';
+        }
+        return out;
+    }
+
     function collectorDayCard() {
         var t = A.todayStr(), month = t.slice(0, 7);
         var day = 0, dayCount = 0, monthSum = 0;
@@ -1094,6 +1186,20 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="v">' + amount(v) + ' ' + A.cur + '</span></div>';
         }).join('');
         return '<div class="card duebox"><h3>المفروض تلم النهاردة من كل منطقة</h3>' + rows + '</div>';
+    }
+
+    /* المعلّق من المحصلين — للمالك */
+    function pendingCard() {
+        var p = (D().master || {}).pending || { count: 0, amount: 0, byCollector: [] };
+        if (!p.count) return '';
+        var rows = (p.byCollector || []).map(function (c) {
+            return '<div class="kva"><span class="k">' + A.esc(c.name || 'محصل') + ' <small class="muted">· ' + c.count + ' حركة</small></span>' +
+                '<span class="v">' + amount(c.amount) + ' ' + A.cur + '</span></div>';
+        }).join('');
+        var last = D().lastPost ? A.esc(new Date(D().lastPost).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : 'لسه محصلش';
+        return '<div class="card pendbox"><h3>مستنية ترحيل نص الليل</h3>' + rows +
+            '<div class="kva tot"><span class="k">الإجمالي</span><span class="v">' + amount(p.amount) + ' ' + A.cur + '</span></div>' +
+            '<div class="muted">آخر ترحيل: ' + last + ' — الحركات دي مش داخلة في أرقامك لسه.</div></div>';
     }
 
     /* ================= الرئيسية ================= */
@@ -1194,7 +1300,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="sq" data-act="filterSheet">' + A.ic('filter', 20) + '</button>' +
             '</div>' +
             dueLine() +
-            '<div class="rows">' + rows + '</div>' +
+            (isOwner() ? pendingCard() : collectorPendingLine()) +
+            '<div class="rows">' + rowsHtml + '</div>' +
             '<button class="addpill voice" data-act="voiceCollect">' + A.ic('mic', 18) + ' تحصيل بالصوت</button>' +
             (isOwner() ? '<button class="addpill" data-act="newClient">' + A.ic('plus', 18) + ' إضافة عميل</button>' : '') +
             bottombar('home');
@@ -1281,6 +1388,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             if (t.photoId) badges += '<span class="tag">' + A.ic('camera', 12) + ' صورة</span>';
             if (t.voiceId) badges += '<span class="tag">' + A.ic('mic', 12) + ' فويس</span>';
             if (t.geo && t.geo.lat) badges += '<span class="tag">' + A.ic('pin', 12) + ' ' + A.esc(t.geo.place || 'موقع') + '</span>';
+            if (!t.postedAt && t.createdBy && t.createdBy !== (U.D().user || {}).id) badges += '<span class="tag pend">مستنية ترحيل الليل</span>';
             return '<button class="entry" data-act="editMove" data-id="' + t.id + '">' +
                 '<span class="mid">' +
                 '<span class="line1">' + A.kindPill(t.kind) + '<span class="when">' + A.esc(whenLabel(t)) + '</span></span>' +
@@ -1700,6 +1808,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
 
     /* ================= المستخدمين ================= */
+    function fmtTime(hhmm) {
+        var p = String(hhmm || '').split(':');
+        if (p.length < 2) return hhmm;
+        var h = Number(p[0]), m = Number(p[1]);
+        var ap = h >= 12 ? 'م' : 'ص';
+        var h12 = h % 12; if (h12 === 0) h12 = 12;
+        return h12 + ':' + (m < 10 ? '0' + m : m) + ' ' + ap;
+    }
+
     A.views.users = function () {
         if (!isOwner()) return head('المستخدمين', 'more') + '<div class="wrap"><div class="card"><div class="empty">الشاشة دي للمالك بس</div></div></div>';
         var list = (U.D().users || []).map(function (u) {
@@ -1707,18 +1824,37 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="mid"><span class="nm">' + A.esc(u.name) +
                 (u.role === 'owner' ? ' <span class="pill owner">مالك</span>' : '') +
                 (u.active === false ? ' <span class="pill give">مقفول</span>' : '') + '</span>' +
-                '<span class="sub">' + A.esc(u.phone || '') + ' · ' + A.esc(U.regionName(u.regionId)) + '</span>' +
+                '<span class="sub">' + A.esc(u.phone || '') + ' · ' + A.esc(U.regionName(u.regionId)) +
+                (u.workStart ? ' · بداية الشغل ' + A.esc(fmtTime(u.workStart)) : '') + '</span>' +
                 '<span class="fabrow" style="margin-top:6px">' +
                 (u.role === 'owner' ? '' :
                     '<button class="btn sm ' + (u.active === false ? 'ghost' : 'danger') + '" data-act="toggleUser" data-id="' + u.id + '" data-active="' + (u.active === false ? '0' : '1') + '">' +
                     (u.active === false ? 'فتح الحساب' : 'قفل الحساب') + '</button>') +
                 '<button class="btn sm ghost" data-act="resetPass" data-id="' + u.id + '">كلمة السر</button>' +
+                (u.role === 'owner' ? '' : '<button class="btn sm soft" data-act="setWorkStart" data-id="' + u.id + '">' +
+                    (u.workStart ? 'بداية الشغل ' + A.esc(fmtTime(u.workStart)) : 'حدد بداية الشغل') + '</button>') +
                 '<button class="btn sm soft" data-act="editUser" data-id="' + u.id + '">تعديل</button>' +
                 '</span></span></div>';
         }).join('');
         return head('المستخدمين', 'more', '<button class="back" data-act="newUser">＋ مستخدم</button>') +
             '<div class="wrap"><div class="card"><div class="muted">انت اللي بتعمل الحساب وبتحدد كلمة السر، وانت اللي بتقفل أو تفتح. الحساب المقفول مبيقدرش يدخل ولا يبعت أي حاجة — القفل على السيرفر.</div></div>' +
             '<div class="card">' + list + '</div></div>';
+    };
+
+    A.actions.setWorkStart = function (d) {
+        var u = (U.D().users || []).filter(function (x) { return x.id === d.id; })[0] || {};
+        A.openSheet('<h3>بداية شغل ' + A.esc(u.name || '') + '</h3>' +
+            '<div class="hint">المنبه بيضرب الساعة دي كل يوم ما عدا الجمعة.</div>' +
+            '<div class="field"><label>الوقت (24 ساعة)</label><input id="ws-time" type="time" value="' + A.esc(u.workStart || '15:00') + '" /></div>' +
+            '<button class="btn" id="ws-save">حفظ</button>', function () {
+            document.getElementById('ws-save').onclick = function () {
+                var v = document.getElementById('ws-time').value;
+                if (!v) return A.toast('حدد الوقت');
+                A.api('updateUser', { id: u.id, workStart: v })
+                    .then(function () { A.closeSheet(); A.toast('اتحفظ'); A.sync().then(function () { A.render(); }); })
+                    .catch(function (e) { A.toast((e && e.message) || 'مش قادر'); });
+            };
+        });
     };
 
     /* ================= الإعدادات ================= */
