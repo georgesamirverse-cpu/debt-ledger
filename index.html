@@ -416,7 +416,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v19 · 22/12 01:01';
+    var BUILD_STAMP = 'v20 · 22/12 01:13';
 
     var App = {
         endpoint: '',
@@ -1320,7 +1320,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '</div>' +
             dueLine() +
             (isOwner() ? pendingCard() : collectorPendingLine()) +
-            '<div class="rows">' + rowsHtml + '</div>' +
+            '<div class="rows">' + rows + '</div>' +
             '<button class="addpill voice" data-act="voiceCollect">' + A.ic('mic', 18) + ' تحصيل بالصوت</button>' +
             (isOwner() ? '<button class="addpill" data-act="newClient">' + A.ic('plus', 18) + ' إضافة عميل</button>' : '') +
             bottombar('home');
