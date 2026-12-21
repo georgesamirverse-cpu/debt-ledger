@@ -385,6 +385,9 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .alarmbar { position:sticky; top:0; z-index:40; background:#1a56c4; color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:800; }
 .alarmbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:8px 12px; font-family:inherit; font-weight:800; }
 
+.errbar { position:sticky; top:0; z-index:45; background:#a32b2b; color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:700; font-size:13px; }
+.errbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:7px 11px; font-family:inherit; font-weight:800; }
+
 </style>
 </head>
 <body>
@@ -413,7 +416,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v18 · 22/12 00:45';
+    var BUILD_STAMP = 'v19 · 22/12 01:01';
 
     var App = {
         endpoint: '',
@@ -659,6 +662,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             if (err && err.code === 'unauthorized') { logoutLocal(); throw err; }
             if (err && err.code === 'offline') { App.state.online = false; return false; }
             App.state.error = err.message || 'مشكلة في التزامن';
+            fail('التزامن فشل: ' + (err.message || 'مشكلة في السيرفر') + ' — الأرقام المعروضة قد تكون قديمة');
             return false;
         });
     }
@@ -689,6 +693,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var last = Number(LS.get('dl.snapAt') || 0), now = Date.now();
             if (now - last >= SNAP_EVERY_MS) {
                 LS.set('dl.snapAt', now);
+                api('snapshot', {}).catch(function (e) { fail('النسخة التلقائية فشلت: ' + ((e && e.message) || 'خطأ')); });
                 api('snapshot', {}).then(function (res) {
                     if (res && res.snapshot && App.state.data) {
                         App.state.data.lastSnapshot = { at: res.snapshot.at, id: res.snapshot.id };
@@ -821,6 +826,19 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         }).join('') + '</nav>';
     }
 
+    /* أي فشل بيبان على الشاشة — مفيش رقم قديم بيسكت */
+    function fail(msg) {
+        App.state.lastError = msg || '';
+        if (App.render) App.render();
+    }
+    App.fail = fail;
+    function errbar() {
+        var e = App.state.lastError;
+        if (!e) return '';
+        return '<div class="errbar"><span>⚠ ' + esc(e) + '</span>' +
+            '<button data-act="clearError">تم</button></div>';
+    }
+
     function banner() {
         if (App.state.online) return '';
         var n = pending();
@@ -926,12 +944,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var body = view ? view(st) : App.views.home(st);
         var alarm = st.alarm ? '<div class="alarmbar"><span>⏰ ' + esc(st.alarm.text) + '</span>' +
             '<button data-act="dismissAlarm">تم</button></div>' : '';
-        document.getElementById('app').innerHTML = ownerBar() + banner() + alarm + body;
+        document.getElementById('app').innerHTML = ownerBar() + banner() + alarm + errbar() + body;
         if (App.afterRender) App.afterRender();
     }
     App.render = render;
     App.actions = App.actions || {};
     App.actions.dismissAlarm = function () { App.state.alarm = null; render(); };
+    App.actions.clearError = function () { App.state.lastError = ''; render(); };
     App.go = function (name, id) {
         App.state.route = { name: name, id: id || null };
         window.scrollTo(0, 0);
@@ -2120,13 +2139,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             }).join('');
         }
         var lastSnap = (U.D() && U.D().lastSnapshot) || {};
+        var postErr = (U.D() && U.D().postError) || '';
         var snapLine = lastSnap.at
             ? '<div class="card"><div class="kva"><span class="k">آخر نسخة تلقائية</span><span class="v">' +
               A.esc(A.dateLabel(String(lastSnap.at).slice(0, 10))) + ' · ' +
               A.esc(new Date(lastSnap.at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) + '</span></div>' +
               '<div class="muted">بتتحدث لوحدها بعد أي تغيير (مرة كل دقيقتين على الأكثر) في ملف واحد لكل يوم، وآخر ٧ أيام محفوظين.</div></div>'
             : '<div class="card"><div class="muted">أول نسخة تلقائية بتتعمل بعد أول تغيير في البيانات.</div></div>';
-        return head('النسخ الاحتياطي', 'more') + '<div class="wrap">' + snapLine +
+        var errLine = postErr ? '<div class="card" style="border:1px solid #f6c9c9;background:#fdeaea"><b style="color:#a32b2b">فشل ترحيل الحركات: ' + A.esc(postErr) + '</b></div>' : '';
+        return head('النسخ الاحتياطي', 'more') + '<div class="wrap">' + errLine + snapLine +
             '<div class="card"><div class="muted">نسخة كاملة من شيت البيانات كل يوم الساعة ٣ الفجر، وآخر ٣٠ يوم محفوظين. الاسترجاع بيرجّع البيانات زي ما كانت في اليوم ده، وبيتسجل في سجل التعديلات.</div></div>' +
             '<div class="card">' + body + '</div></div>';
     };
