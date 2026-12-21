@@ -363,6 +363,14 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .areabox { margin: 6px 0 4px 34px; padding: 6px 10px; background: #f8fafc; border-radius: 12px; }
 .areabox .kva { border-bottom: 0; padding: 4px 0; font-size: 13px; }
 
+/* ---------- المفروض تلم ---------- */
+.duecard { display: flex; align-items: center; justify-content: space-between; background: #eef6ff; border: 1px solid #d7e8ff; border-radius: 14px; padding: 12px 14px; margin: 4px 14px 10px; }
+.duecard .dk { font-weight: 800; color: #1a56c4; font-size: 13.5px; }
+.duecard .dv { font-weight: 800; color: #1a56c4; font-size: 16px; }
+.duebox { margin: 0 14px 10px; }
+.duebox h3 { margin: 0 0 6px; }
+.duebox .kva.off { opacity: .55; }
+
 </style>
 </head>
 <body>
@@ -391,7 +399,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v15 · 22/12 00:04';
+    var BUILD_STAMP = 'v16 · 22/12 00:18';
 
     var App = {
         endpoint: '',
@@ -660,6 +668,31 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     App.flush = flush;
 
+    /* نسخة اليوم المتجددة: بعد أي تغيير، بحد أقصى مرة كل دقيقتين */
+    var SNAP_EVERY_MS = 120000;
+    function maybeSnapshot() {
+        try {
+            var last = Number(LS.get('dl.snapAt') || 0), now = Date.now();
+            if (now - last >= SNAP_EVERY_MS) {
+                LS.set('dl.snapAt', now);
+                api('snapshot', {}).then(function (res) {
+                    if (res && res.snapshot && App.state.data) {
+                        App.state.data.lastSnapshot = { at: res.snapshot.at, id: res.snapshot.id };
+                        if (App.render) App.render();
+                    }
+                }).catch(function () {});
+                return;
+            }
+            if (App.state.snapTimer) return;
+            App.state.snapTimer = setTimeout(function () {
+                App.state.snapTimer = null;
+                LS.set('dl.snapAt', Date.now());
+                api('snapshot', {}).catch(function () {});
+            }, SNAP_EVERY_MS - (now - last));
+        } catch (e) {}
+    }
+    App.maybeSnapshot = maybeSnapshot;
+
     /* تنفيذ عملية كتابة: أونلاين على طول، أوفلاين في الطابور */
     function mutate(op, payload) {
         if (!App.state.online) {
@@ -667,7 +700,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             saveQueue();
             return Promise.resolve({ queued: true });
         }
-        return api(op, payload).catch(function (err) {
+        return api(op, payload).then(function (res) {
+            if (op === 'save' || op === 'delete' || op === 'restore' || op === 'purge') maybeSnapshot();
+            return res;
+        }).catch(function (err) {
             if (err && err.code === 'offline') {
                 App.state.queue.push({ op: op, payload: payload, at: Date.now() });
                 saveQueue();
@@ -1037,6 +1073,29 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     A.bottombar = bottombar;
 
+    /* المفروض تلم في كل منطقة = مجموع اللي على العملاء */
+    function dueLine() {
+        var clients = arr('clients');
+        var regions = (D().regions || []);
+        function dueOf(rid) {
+            return clients.filter(function (c) { return c.regionId === rid; })
+                .reduce(function (n, c) { return n + Math.max(0, Number(c.balance || 0)); }, 0);
+        }
+        if (!isOwner()) {
+            var rid = user().regionId;
+            return '<div class="duecard"><span class="dk">المفروض تلم النهاردة<br><small>' + A.esc(U.regionName(rid)) + '</small></span>' +
+                '<span class="dv">' + amount(dueOf(rid)) + ' ' + A.cur + '</span></div>';
+        }
+        var rows = regions.map(function (r) {
+            var n = clients.filter(function (c) { return c.regionId === r.id; }).length;
+            var v = dueOf(r.id);
+            return '<div class="kva' + (n || v ? '' : ' off') + '"><span class="k">' + A.esc(r.name) +
+                ' <small class="muted">· ' + n + ' عميل</small><br><small class="muted">المفروض تلم النهاردة</small></span>' +
+                '<span class="v">' + amount(v) + ' ' + A.cur + '</span></div>';
+        }).join('');
+        return '<div class="card duebox"><h3>المفروض تلم النهاردة من كل منطقة</h3>' + rows + '</div>';
+    }
+
     /* ================= الرئيسية ================= */
     A.views.home = function () {
         var d = D(), me = user();
@@ -1089,9 +1148,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             });
             groups.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
             rows = groups.map(function (g) {
-                var sub = g.items.reduce(function (n, it) { return n + Math.abs(Number(it.c.balance || 0)); }, 0);
+                var sub = g.items.reduce(function (n, it) { return n + Math.max(0, Number(it.c.balance || 0)); }, 0);
                 return '<div class="areahdr"><span class="an">' + A.esc(g.name) + '</span>' +
-                    '<span class="ac">' + g.items.length + ' عميل · ' + amount(sub) + ' ' + A.cur + '</span></div>' +
+                    '<span class="ac">' + g.items.length + ' عميل · المفروض تلم النهاردة ' + amount(sub) + ' ' + A.cur + '</span></div>' +
                     g.items.map(function (it) { return clientRow(it.c, it.idx); }).join('');
             }).join('');
         } else {
@@ -1134,6 +1193,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="sq' + (A.state.reorder ? ' on' : '') + '" data-act="toggleReorder">' + A.ic('grid', 20) + '</button>' +
             '<button class="sq" data-act="filterSheet">' + A.ic('filter', 20) + '</button>' +
             '</div>' +
+            dueLine() +
             '<div class="rows">' + rows + '</div>' +
             '<button class="addpill voice" data-act="voiceCollect">' + A.ic('mic', 18) + ' تحصيل بالصوت</button>' +
             (isOwner() ? '<button class="addpill" data-act="newClient">' + A.ic('plus', 18) + ' إضافة عميل</button>' : '') +
@@ -1923,8 +1983,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     '<span class="end"><button class="btn sm danger" data-act="restoreBackup" data-id="' + b.id + '" data-name="' + A.esc(b.name || '') + '">استرجاع</button></span></div>';
             }).join('');
         }
-        return head('النسخ الاحتياطي', 'more') + '<div class="wrap">' +
-            '<div class="card"><div class="muted">نسخة كاملة من شيت البيانات كل يوم، وآخر ٣٠ يوم محفوظين. الاسترجاع بيرجّع البيانات زي ما كانت في اليوم ده، وبيتسجل في سجل التعديلات.</div></div>' +
+        var lastSnap = (U.D() && U.D().lastSnapshot) || {};
+        var snapLine = lastSnap.at
+            ? '<div class="card"><div class="kva"><span class="k">آخر نسخة تلقائية</span><span class="v">' +
+              A.esc(A.dateLabel(String(lastSnap.at).slice(0, 10))) + ' · ' +
+              A.esc(new Date(lastSnap.at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) + '</span></div>' +
+              '<div class="muted">بتتحدث لوحدها بعد أي تغيير (مرة كل دقيقتين على الأكثر) في ملف واحد لكل يوم، وآخر ٧ أيام محفوظين.</div></div>'
+            : '<div class="card"><div class="muted">أول نسخة تلقائية بتتعمل بعد أول تغيير في البيانات.</div></div>';
+        return head('النسخ الاحتياطي', 'more') + '<div class="wrap">' + snapLine +
+            '<div class="card"><div class="muted">نسخة كاملة من شيت البيانات كل يوم الساعة ٣ الفجر، وآخر ٣٠ يوم محفوظين. الاسترجاع بيرجّع البيانات زي ما كانت في اليوم ده، وبيتسجل في سجل التعديلات.</div></div>' +
             '<div class="card">' + body + '</div></div>';
     };
 
