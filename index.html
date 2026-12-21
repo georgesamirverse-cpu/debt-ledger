@@ -348,6 +348,21 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .daycard .big small { font-size: 13px; font-weight: 700; color: #1f7a3f; }
 .daycard .meta { font-size: 12px; color: #2f7a4c; margin-top: 4px; }
 
+/* ---------- المناطق والقرى ---------- */
+.areahdr { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; font-size: 13px; color: #6b7280; font-weight: 800; }
+.areahdr .ac { font-weight: 700; font-size: 12px; color: #9aa3ad; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; -webkit-overflow-scrolling: touch; }
+.chips .chip { flex: 0 0 auto; border: 1px solid #e3e7ee; background: #fff; color: #374151; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700; font-family: inherit; }
+.chips .chip b { font-weight: 800; color: #9aa3ad; }
+.chips .chip.on { background: var(--blue-soft, #e8f0fe); border-color: #c7d9fb; color: var(--blue-d, #1a56c4); }
+.kva { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #f1f3f6; font-size: 14px; }
+.kva:last-child { border-bottom: 0; }
+.kva .k { color: #4b5563; font-weight: 700; }
+.kva .v { font-weight: 800; color: #111827; }
+.kva.tot { border-top: 2px solid #eef1f5; margin-top: 4px; }
+.areabox { margin: 6px 0 4px 34px; padding: 6px 10px; background: #f8fafc; border-radius: 12px; }
+.areabox .kva { border-bottom: 0; padding: 4px 0; font-size: 13px; }
+
 </style>
 </head>
 <body>
@@ -376,7 +391,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v14 · 21/12 23:56';
+    var BUILD_STAMP = 'v15 · 22/12 00:04';
 
     var App = {
         endpoint: '',
@@ -1042,19 +1057,47 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         else if (sort === 'recent') list.sort(function (a, b) { return String(b.lastMove || '').localeCompare(String(a.lastMove || '')); });
         else list = orderClients(list);
 
-        var rows = list.map(function (c, idx) {
+        function areaLabel(c) {
+            if (c.areaId) {
+                var a = (D().areas || []).filter(function (x) { return x.id === c.areaId; })[0];
+                if (a) return a.name;
+            }
+            return c.area || '';
+        }
+        function clientRow(c, idx) {
             var bal = Number(c.balance || 0);
             var late = isOverdue(c);
             var dir = bal > 0 ? 'أعطيت' : 'أخذت';
             var handle = A.state.reorder ? '<span class="handle" data-handle="' + idx + '">≡</span>' : '';
+            var al = areaLabel(c);
             return '<button class="row' + (late ? ' late' : '') + '" data-act="openClient" data-id="' + c.id + '" data-idx="' + idx + '">' +
                 handle +
                 '<span class="badge' + (late ? ' late' : '') + '">' + A.esc((c.name || '؟').trim().slice(0, 1)) + '</span>' +
                 '<span class="mid"><span class="nm">' + A.esc(c.name) + '</span>' +
-                '<span class="sub">' + (c.area ? A.esc(c.area) + ' · ' : '') + A.esc(daysSince(c.lastMove) || 'مفيش حركات') + '</span></span>' +
+                '<span class="sub">' + (al ? A.esc(al) + ' · ' : '') + A.esc(daysSince(c.lastMove) || 'مفيش حركات') + '</span></span>' +
                 '<span class="end"><span class="amt ' + (late || bal > 0 ? 'red' : bal < 0 ? 'green' : '') + '">' + amount(Math.abs(bal)) + ' ' + A.cur + '</span>' +
                 '<span class="dir">' + (bal === 0 ? 'مسدد' : late ? 'متأخر' : dir) + '</span></span></button>';
-        }).join('') || '<div class="empty">مفيش عملاء' + (q ? ' بالاسم ده' : '') + ' — اضغط «إضافة عميل»</div>';
+        }
+        var groupMode = !q && !qa && (!A.state.sort || A.state.sort === 'area');
+        var rows;
+        if (groupMode) {
+            var groups = [], byName = {};
+            list.forEach(function (c, idx) {
+                var nm = areaLabel(c) || 'من غير قرية';
+                if (!byName[nm]) { byName[nm] = { name: nm, items: [] }; groups.push(byName[nm]); }
+                byName[nm].items.push({ c: c, idx: idx });
+            });
+            groups.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+            rows = groups.map(function (g) {
+                var sub = g.items.reduce(function (n, it) { return n + Math.abs(Number(it.c.balance || 0)); }, 0);
+                return '<div class="areahdr"><span class="an">' + A.esc(g.name) + '</span>' +
+                    '<span class="ac">' + g.items.length + ' عميل · ' + amount(sub) + ' ' + A.cur + '</span></div>' +
+                    g.items.map(function (it) { return clientRow(it.c, it.idx); }).join('');
+            }).join('');
+        } else {
+            rows = list.map(function (c, idx) { return clientRow(c, idx); }).join('');
+        }
+        rows = rows || '<div class="empty">مفيش عملاء' + (q ? ' بالاسم ده' : '') + ' — اضغط «إضافة عميل»</div>';
 
         return '<div class="topbar">' +
             '<div class="acts">' +
@@ -1366,6 +1409,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             ['master', 'الدفتر الرئيسي', 'كل التحصيلات ومين لمّها', isOwner()],
             ['reports', 'التقارير وسجل التعديلات', 'مين عدّل إيه وامتى', true],
             ['collectors', 'تقارير المحصلين', 'كل محصل حصّل كام النهاردة', isOwner()],
+            ['areas', 'المناطق والقرى', 'المنطقة وقراها، وإضافة قرية', isOwner()],
             ['trash', 'سلة المحذوفات', U.trashCount() + ' سجل', true],
             ['alerts', isOwner() ? 'تنبيهات التعديل والحذف' : '', 'مين عدّل أو حذف تحصيل', isOwner()],
             ['requests', 'الطلبات', 'مهام ومشاكل اليوم لكل مستخدم', true],
@@ -1460,11 +1504,41 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.logLine = logLine;
     A.views.reports = function () {
         var month = A.todayStr().slice(0, 7);
+        var pick = A.state.repRegion || '';
+        var inR = function (x) { return !pick || x.regionId === pick; };
         var monthCollect = 0;
         U.arr('transactions').forEach(function (t) {
-            if (t.kind === 'collect' && String(t.date).slice(0, 7) === month) monthCollect += Number(t.amount || 0);
+            if (t.kind === 'collect' && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
         });
-        var top = U.arr('clients').slice().sort(function (a, b) { return Number(b.balance) - Number(a.balance); }).slice(0, 10);
+        var regionChips = '';
+        if (isOwner()) {
+            regionChips = '<div class="chips">' +
+                '<button class="chip' + (!pick ? ' on' : '') + '" data-act="repRegion" data-region="">كل المناطق</button>' +
+                (U.D().regions || []).map(function (r) {
+                    return '<button class="chip' + (pick === r.id ? ' on' : '') + '" data-act="repRegion" data-region="' + r.id + '">' +
+                        A.esc(r.name) + '</button>';
+                }).join('') + '</div>';
+        }
+        /* تقرير التحصيل: قرى المنطقة ومحصّلها */
+        var areaRows = '';
+        if (pick) {
+            var clientArea = {};
+            U.arr('clients').forEach(function (cl) { clientArea[cl.id] = cl.areaId || ''; });
+            var sums = {}, tot = 0;
+            U.arr('transactions').forEach(function (t) {
+                if (t.kind !== 'collect' || !inR(t) || String(t.date).slice(0, 7) !== month) return;
+                var aid = clientArea[t.clientId] || '';
+                sums[aid] = (sums[aid] || 0) + Number(t.amount || 0);
+                tot += Number(t.amount || 0);
+            });
+            var areas = (U.D().areas || []).filter(function (a) { return a.regionId === pick; });
+            areaRows = '<div class="card"><h3>تحصيل القرى — ' + A.esc(U.regionName(pick)) + '</h3>' +
+                (areas.length ? areas.map(function (a) {
+                    return '<div class="kva"><span class="k">' + A.esc(a.name) + '</span><span class="v">' + amount(sums[a.id] || 0) + '</span></div>';
+                }).join('') : '<div class="empty">مفيش قرى مسجلة</div>') +
+                '<div class="kva tot"><span class="k">الإجمالي</span><span class="v">' + amount(tot) + ' ' + A.cur + '</span></div></div>';
+        }
+        var top = U.arr('clients').filter(inR).slice().sort(function (a, b) { return Number(b.balance) - Number(a.balance); }).slice(0, 10);
         var rows = top.map(function (c) {
             return '<tr><td>' + A.esc(c.name) + '</td><td>' + amount(c.balance) + '</td><td>' + amount(c.collected) + '</td></tr>';
         }).join('') || '<tr><td colspan="3" class="muted">مفيش بيانات</td></tr>';
@@ -1476,11 +1550,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + subLine(a) + '</span></span></div>';
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return head('التقارير', 'home') +
-            '<div class="wrap">' +
+            '<div class="wrap">' + regionChips +
             '<div class="btnrow"><div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل ' + A.esc(month) + '</div>' +
             '<div style="font-size:20px;font-weight:800;color:var(--green)">' + amount(monthCollect) + '</div></div>' +
             '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي مستحق</div>' +
-            '<div style="font-size:20px;font-weight:800;color:var(--red)">' + amount(U.totalReceivable()) + '</div></div></div>' +
+            '<div style="font-size:20px;font-weight:800;color:var(--red)">' + amount(U.arr('clients').filter(inR).reduce(function (n, c) { return n + Number(c.balance || 0); }, 0)) + '</div></div></div>' +
+            areaRows +
             (isOwner() ? '<button class="btn ghost" data-act="go" data-route="collectors" style="margin-bottom:10px">تقارير المحصلين</button>' : '') +
             '<div class="card"><h3>أكبر الأرصدة</h3><table class="tbl"><thead><tr><th>العميل</th><th>الرصيد</th><th>تحصيل</th></tr></thead>' +
             '<tbody>' + rows + '</tbody></table></div>' +
@@ -1520,8 +1595,28 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.actions.reqFilter = function (d) { A.state.reqFilter = d.f; A.render(); };
     A.views.trash = function () {
         var trash = U.D().trash || {}, html = '';
+        /* سلة لكل منطقة: المالك بيختار المنطقة، والمحصل بيشوف سلة منطقته بس (السيرفر بيحصرها) */
+        var regions = U.D().regions || [];
+        var pick = A.state.trashRegion || '';
+        var counts = {};
+        Object.keys(trash).forEach(function (ent) {
+            (trash[ent] || []).forEach(function (r) {
+                var k = r.regionId || '';
+                counts[k] = (counts[k] || 0) + 1;
+            });
+        });
+        var chips = '';
+        if (isOwner()) {
+            chips = '<div class="chips">' +
+                '<button class="chip' + (!pick ? ' on' : '') + '" data-act="trashRegion" data-region="">كل المناطق <b>' +
+                Object.keys(counts).reduce(function (n, k) { return n + counts[k]; }, 0) + '</b></button>' +
+                regions.map(function (r) {
+                    return '<button class="chip' + (pick === r.id ? ' on' : '') + '" data-act="trashRegion" data-region="' + r.id + '">' +
+                        A.esc(r.name) + ' <b>' + (counts[r.id] || 0) + '</b></button>';
+                }).join('') + '</div>';
+        }
         Object.keys(ENT).forEach(function (ent) {
-            var rows = trash[ent] || [];
+            var rows = (trash[ent] || []).filter(function (r) { return !pick || r.regionId === pick; });
             if (!rows.length) return;
             var list = rows.map(function (r) {
                 var name = r.name || (r.kind ? (A.kindPill(r.kind) + ' ' + A.fmt(r.amount)) : (A.dateLabel(r.date) || 'سجل'));
@@ -1536,10 +1631,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             }).join('');
             html += '<div class="card"><h3>' + ENT[ent] + ' <span class="muted">(' + rows.length + ')</span></h3>' + list + '</div>';
         });
-        if (!html) html = '<div class="card"><div class="empty">السلة فاضية</div></div>';
-        return head('سلة المحذوفات', 'more') + '<div class="wrap">' +
+        if (!html) html = '<div class="card"><div class="empty">السلة فاضية' + (pick ? ' في المنطقة دي' : '') + '</div></div>';
+        return head('سلة المحذوفات', 'more') + '<div class="wrap">' + chips +
             '<div class="card"><div class="muted">' + (isOwner()
-                ? 'أي حاجة اتحذفت بتفضل هنا. تقدر ترجّعها، أو تمسحها نهائي — الحذف النهائي ليك لوحدك.'
+                ? 'لكل منطقة سلتها لوحدها — اختار المنطقة تشوف اللي اتحذف فيها. تقدر ترجّع أي حاجة، أو تمسحها نهائي — الحذف النهائي ليك لوحدك.'
                 : 'أي حاجة بتحذفها بتتنقل هنا وبتفضل موجودة. تقدر ترجّعها في أي وقت. الحذف النهائي للمالك بس.') +
             '</div></div>' + html + '</div>';
     };
@@ -1589,6 +1684,30 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
 
     /* ================= تقرير المحصلين ================= */
+    /* تحصيل كل محصل مقسّم على قرى منطقته */
+    function areaBreakdown(c) {
+        var t = A.todayStr(), month = t.slice(0, 7);
+        var areas = (U.D().areas || []).filter(function (a) { return a.regionId === c.regionId; });
+        if (!areas.length) return '';
+        var clientArea = {};
+        U.arr('clients').forEach(function (cl) { clientArea[cl.id] = cl.areaId || ''; });
+        var sums = {};
+        U.arr('transactions').forEach(function (x) {
+            if (x.kind !== 'collect' || x.createdBy !== c.userId) return;
+            var d = String(x.date || ''), aid = clientArea[x.clientId] || '';
+            if (!sums[aid]) sums[aid] = { today: 0, month: 0, count: 0 };
+            if (d === t) sums[aid].today += Number(x.amount || 0);
+            if (d.slice(0, 7) === month) { sums[aid].month += Number(x.amount || 0); sums[aid].count++; }
+        });
+        var lines = areas.map(function (a) {
+            var v = sums[a.id] || { today: 0, month: 0, count: 0 };
+            return '<div class="kva"><span class="k">' + A.esc(a.name) + '</span>' +
+                '<span class="v">' + A.fmt(v.today) + ' ' + A.cur +
+                (v.count ? ' <small class="muted">· ' + v.count + ' حركة · الشهر ' + A.fmt(v.month) + '</small>' : '') + '</span></div>';
+        }).join('');
+        return '<div class="areabox">' + lines + '</div>';
+    }
+
     A.views.collectors = function () {
         if (!isOwner()) return head('تقارير المحصلين', 'more') + '<div class="wrap"><div class="card"><div class="empty">للمالك بس</div></div></div>';
         var m = U.D().master || { byCollector: [] };
@@ -1602,7 +1721,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + A.esc(c.regionName || '') + ' · ' + (c.entries || 0) + ' حركة · الشهر ' +
                 A.fmt(c.month || 0) + '</span></span>' +
                 '<span class="end"><span class="amt ' + (zero ? '' : 'green') + '">' + A.fmt(c.today || 0) + ' ' + A.cur + '</span>' +
-                '<span class="dir">' + (zero ? 'مفيش تحصيل' : 'النهاردة') + '</span></span></div>';
+                '<span class="dir">' + (zero ? 'مفيش تحصيل' : 'النهاردة') + '</span></span></div>' +
+                areaBreakdown(c);
         }).join('') || '<div class="empty">مفيش محصلين لسه</div>';
         return head('تقارير المحصلين', 'reports') +
             '<div class="wrap">' +
@@ -1614,6 +1734,85 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
 
     /* ================= أفعال عامة ================= */
+    A.actions.repRegion = function (d) {
+        A.state.repRegion = d.region || '';
+        A.render();
+    };
+
+    A.actions.trashRegion = function (d) {
+        A.state.trashRegion = d.region || '';
+        A.render();
+    };
+
+    /* ================= المناطق والقرى (المالك) ================= */
+    A.views.areas = function () {
+        if (!isOwner()) return head('المناطق والقرى', 'more') + '<div class="wrap"><div class="card"><div class="empty">للمالك بس</div></div></div>';
+        var d = U.D(), regions = d.regions || [], areas = d.areas || [];
+        var clients = U.arr('clients');
+        var cards = regions.map(function (r) {
+            var list = areas.filter(function (a) { return a.regionId === r.id; })
+                .sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+            var rows = list.map(function (a) {
+                var n = clients.filter(function (c) { return c.areaId === a.id; }).length;
+                return '<div class="entry"><span class="badge">' + A.ic('pin', 16) + '</span>' +
+                    '<span class="mid"><span class="nm">' + A.esc(a.name) + '</span>' +
+                    '<span class="sub">' + n + ' عميل</span></span>' +
+                    '<span class="end"><button class="btn sm ghost" data-act="renameArea" data-id="' + a.id + '">تعديل</button>' +
+                    (n ? '' : '<button class="btn sm danger" data-act="delArea" data-id="' + a.id + '">حذف</button>') + '</span></div>';
+            }).join('') || '<div class="empty">مفيش قرى لسه</div>';
+            var nCli = clients.filter(function (c) { return c.regionId === r.id; }).length;
+            return '<div class="card"><h3>' + A.esc(r.name) + ' <span class="muted">(' + nCli + ' عميل · ' + list.length + ' قرية)</span></h3>' +
+                '<div style="padding:0 2px">' + rows + '</div>' +
+                '<div class="field" style="margin-top:10px"><label>إضافة قرية في ' + A.esc(r.name) + '</label>' +
+                '<div style="display:flex;gap:8px"><input id="na-' + r.id + '" placeholder="اسم القرية" />' +
+                '<button class="btn sm" data-act="addArea" data-region="' + r.id + '">إضافة</button></div></div></div>';
+        }).join('');
+        return head('المناطق والقرى', 'more') + '<div class="wrap">' +
+            '<div class="card"><div class="muted">كل منطقة فيها قراها. العميل بيتسجل على قرية جوّه منطقته، والمحصل بيشوف قرى منطقته بس.</div></div>' +
+            cards +
+            '<div class="card"><h3>إضافة منطقة</h3><div class="field"><label>اسم المنطقة</label>' +
+            '<div style="display:flex;gap:8px"><input id="nr-name" placeholder="مثال: تلا" />' +
+            '<button class="btn sm" data-act="addRegion">إضافة</button></div></div></div>' +
+            '</div>';
+    };
+
+    A.actions.addArea = function (d) {
+        var inp = document.getElementById('na-' + d.region);
+        var name = inp ? inp.value.trim() : '';
+        if (!name) return A.toast('اكتب اسم القرية');
+        A.api('save', { entity: 'areas', record: { name: name, regionId: d.region } })
+            .then(function () { A.toast('اتضافت'); A.sync().then(function () { A.render(); }); })
+            .catch(function (e) { A.toast((e && e.message) || 'مش قادر'); });
+    };
+    A.actions.addRegion = function () {
+        var inp = document.getElementById('nr-name');
+        var name = inp ? inp.value.trim() : '';
+        if (!name) return A.toast('اكتب اسم المنطقة');
+        A.api('save', { entity: 'regions', record: { name: name } })
+            .then(function () { A.toast('اتضافت'); A.sync().then(function () { A.render(); }); })
+            .catch(function (e) { A.toast((e && e.message) || 'مش قادر'); });
+    };
+    A.actions.renameArea = function (d) {
+        var a = (U.D().areas || []).filter(function (x) { return x.id === d.id; })[0];
+        if (!a) return;
+        A.openSheet('<h3>تعديل القرية</h3><div class="field"><label>اسم القرية</label>' +
+            '<input id="ra-name" value="' + A.esc(a.name) + '" /></div>' +
+            '<button class="btn" id="ra-save">حفظ</button>', function () {
+            document.getElementById('ra-save').onclick = function () {
+                var v = document.getElementById('ra-name').value.trim();
+                if (!v) return A.toast('اكتب الاسم');
+                A.api('save', { entity: 'areas', record: { id: a.id, name: v } })
+                    .then(function () { A.closeSheet(); A.toast('اتعدلت'); A.sync().then(function () { A.render(); }); })
+                    .catch(function (e) { A.toast((e && e.message) || 'مش قادر'); });
+            };
+        });
+    };
+    A.actions.delArea = function (d) {
+        A.api('delete', { entity: 'areas', id: d.id })
+            .then(function () { A.toast('اتنقلت للسلة'); A.sync().then(function () { A.render(); }); })
+            .catch(function (e) { A.toast((e && e.message) || 'مش قادر'); });
+    };
+
     A.actions.toggleAmounts = function () {
         A.state.hideAmounts = !A.state.hideAmounts;
         try { localStorage.setItem('dl.hide', A.state.hideAmounts ? '1' : ''); } catch (e) {}
@@ -1629,7 +1828,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     A.actions.filterSheet = function () {
         var sort = A.state.sort || 'recent';
-        var opts = [['recent', 'الأحدث حركة'], ['amount', 'الأكبر مبلغاً'], ['name', 'الاسم (أبجدي)']];
+        var opts = [['area', 'القرية (مجموعات)'], ['recent', 'الأحدث حركة'], ['amount', 'الأكبر مبلغاً'], ['name', 'الاسم (أبجدي)']];
         A.openSheet('<h3>ترتيب العملاء</h3><div class="seg" style="flex-direction:column">' +
             opts.map(function (o) {
                 return '<button data-sort="' + o[0] + '" class="' + (sort === o[0] ? 'on' : '') + '">' + o[1] + '</button>';
@@ -1814,6 +2013,27 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (!isOwner()) return '';
         return '<div class="field"><label>المنطقة</label><select id="f-region">' + regionOptions(selected) + '</select></div>';
     }
+    /* القرى (المناطق الفرعية) جوّه المنطقة */
+    function areasOf(regionId) {
+        return (U.D().areas || []).filter(function (a) { return a.regionId === regionId; })
+            .sort(function (a, b) {
+                var ao = Number(a.sortOrder), bo = Number(b.sortOrder);
+                if (isFinite(ao) && isFinite(bo) && ao !== bo) return ao - bo;
+                return String(a.name).localeCompare(String(b.name), 'ar');
+            });
+    }
+    function areaOptions(regionId, selected) {
+        var list = areasOf(regionId);
+        if (!list.length) return '<option value="">مفيش قرى مسجلة للمنطقة دي</option>';
+        return list.map(function (a) {
+            return '<option value="' + a.id + '"' + (a.id === selected ? ' selected' : '') + '>' + A.esc(a.name) + '</option>';
+        }).join('');
+    }
+    function areaPicker(regionId, selected) {
+        if (!isOwner()) return '';
+        return '<div class="field"><label>القرية / المنطقة الفرعية</label><select id="f-area">' +
+            areaOptions(regionId, selected) + '</select></div>';
+    }
     function submit(id, fn) {
         var b = document.getElementById(id);
         if (!b) return;
@@ -1895,9 +2115,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             field('اسم العميل', 'f-name', c.name, 'autofocus') +
             field('التليفون', 'f-phone', c.phone, 'inputmode="tel"') +
             field('العنوان', 'f-address', c.address) +
-            field('المنطقة / الحي (للترتيب والخريطة)', 'f-area', c.area) +
             field('رصيد أول المدة', 'f-open', c.openingBalance, 'inputmode="decimal"') +
             regionPicker(c.regionId || (isOwner() ? (U.D().regions[0] || {}).id : U.user().regionId)) +
+            areaPicker(c.regionId || (isOwner() ? (U.D().regions[0] || {}).id : U.user().regionId), c.areaId) +
             '<div class="field"><label>ملاحظات</label><textarea id="f-notes" rows="2">' + A.esc(c.notes || '') + '</textarea></div>' +
             '<div class="tools"><button class="tool" id="t-cgeo"><span class="ic">' + A.ic('pin', 19) + '</span>' +
             (c.geo && c.geo.lat ? 'موقع مسجل' : 'سجّل موقع العميل') + '</button></div>' +
@@ -1914,6 +2134,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     if (btn) btn.classList.toggle('on', !!(geo && geo.lat));
                 }
                 drawGeo();
+                var regSel = document.getElementById('f-region'), areaSel = document.getElementById('f-area');
+                if (regSel && areaSel) regSel.onchange = function () { areaSel.innerHTML = areaOptions(regSel.value, ''); };
                 document.getElementById('t-cgeo').onclick = function () {
                     if (!navigator.geolocation) { A.toast('الموقع مش متاح'); return; }
                     A.toast('بجيب الموقع…');
@@ -1930,8 +2152,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 submit('f-save', function (done) {
                     var rec = {
                         id: c.id, name: val('f-name'), phone: val('f-phone'), address: val('f-address'),
-                        area: val('f-area'), openingBalance: val('f-open') || 0, notes: val('f-notes')
+                        openingBalance: val('f-open') || 0, notes: val('f-notes')
                     };
+                    if (document.getElementById('f-area')) rec.areaId = val('f-area');
                     if (geo) rec.geo = geo;
                     if (isOwner() && document.getElementById('f-region')) rec.regionId = val('f-region');
                     if (!rec.name) return done('اكتب اسم العميل');
