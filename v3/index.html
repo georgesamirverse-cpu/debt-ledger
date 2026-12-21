@@ -340,6 +340,14 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 
 .btn.okbtn-wide { background: var(--green); color: #fff; height: 48px; border-radius: 12px; }
 
+/* كارت تحصيل النهاردة للمحصل */
+.daycard { margin: 0 14px 10px; background: var(--green-soft); border-radius: var(--r); padding: 14px 16px;
+  border: 1px solid #cdebd8; }
+.daycard .lbl { font-size: 13px; font-weight: 700; color: #1f7a3f; }
+.daycard .big { font-size: 30px; font-weight: 800; color: var(--green); direction: ltr; text-align: right; margin-top: 2px; }
+.daycard .big small { font-size: 13px; font-weight: 700; color: #1f7a3f; }
+.daycard .meta { font-size: 12px; color: #2f7a4c; margin-top: 4px; }
+
 </style>
 </head>
 <body>
@@ -368,7 +376,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v12 · 16/12 08:19';
+    var BUILD_STAMP = 'v14 · 21/12 23:56';
 
     var App = {
         endpoint: '',
@@ -966,6 +974,24 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     function hidden() { return !!A.state.hideAmounts; }
     function amount(n) { return hidden() ? '••••' : A.num(n); }
 
+    /* كارت المحصل: اللي حصّله النهاردة، وعدد الحركات، وشهره */
+    function collectorDayCard() {
+        var t = A.todayStr(), month = t.slice(0, 7);
+        var day = 0, dayCount = 0, monthSum = 0;
+        arr('transactions').forEach(function (x) {
+            if (x.kind !== 'collect') return;
+            var d = String(x.date || '');
+            if (d === t) { day += Number(x.amount || 0); dayCount++; }
+            if (d.slice(0, 7) === month) monthSum += Number(x.amount || 0);
+        });
+        return '<div class="daycard">' +
+            '<div class="lbl">تحصيل النهاردة</div>' +
+            '<div class="big">' + A.fmt(day) + ' <small>' + A.cur + '</small></div>' +
+            '<div class="meta">' + (dayCount ? dayCount + ' حركة تحصيل' : 'لسه مفيش تحصيل النهاردة') +
+            ' · الشهر: ' + A.fmt(monthSum) + ' ' + A.cur + '</div>' +
+            '</div>';
+    }
+
     function todayCard() {
         var clients = arr('clients');
         var due = clients.filter(function (c) { return Number(c.balance) > 0; });
@@ -1042,6 +1068,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="on" data-act="go" data-route="home">العملاء <span class="cnt">' + clients.length + '</span></button>' +
             '<button data-act="go" data-route="suppliers">الموردين</button>' +
             '</div>' +
+            (!isOwner() ? collectorDayCard() : '') +
             '<div class="totals">' +
             '<div class="figs">' +
             '<div class="fig red"><span class="lbl">أعطيت</span><span class="val">' + amount(t.given) + ' <small>' + A.cur + '</small></span></div>' +
@@ -1338,6 +1365,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var items = [
             ['master', 'الدفتر الرئيسي', 'كل التحصيلات ومين لمّها', isOwner()],
             ['reports', 'التقارير وسجل التعديلات', 'مين عدّل إيه وامتى', true],
+            ['collectors', 'تقارير المحصلين', 'كل محصل حصّل كام النهاردة', isOwner()],
             ['trash', 'سلة المحذوفات', U.trashCount() + ' سجل', true],
             ['alerts', isOwner() ? 'تنبيهات التعديل والحذف' : '', 'مين عدّل أو حذف تحصيل', isOwner()],
             ['requests', 'الطلبات', 'مهام ومشاكل اليوم لكل مستخدم', true],
@@ -1453,6 +1481,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div style="font-size:20px;font-weight:800;color:var(--green)">' + amount(monthCollect) + '</div></div>' +
             '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي مستحق</div>' +
             '<div style="font-size:20px;font-weight:800;color:var(--red)">' + amount(U.totalReceivable()) + '</div></div></div>' +
+            (isOwner() ? '<button class="btn ghost" data-act="go" data-route="collectors" style="margin-bottom:10px">تقارير المحصلين</button>' : '') +
             '<div class="card"><h3>أكبر الأرصدة</h3><table class="tbl"><thead><tr><th>العميل</th><th>الرصيد</th><th>تحصيل</th></tr></thead>' +
             '<tbody>' + rows + '</tbody></table></div>' +
             '<div class="card"><h3>سجل التعديلات</h3>' + audit + '</div></div>';
@@ -1557,6 +1586,31 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="btn ghost" data-act="shareApp" style="margin-top:10px">شارك التطبيق</button>' +
             '<button class="btn danger" data-act="logout" style="margin-top:10px">خروج من الجهاز</button>' +
             '</div></div>';
+    };
+
+    /* ================= تقرير المحصلين ================= */
+    A.views.collectors = function () {
+        if (!isOwner()) return head('تقارير المحصلين', 'more') + '<div class="wrap"><div class="card"><div class="empty">للمالك بس</div></div></div>';
+        var m = U.D().master || { byCollector: [] };
+        var list = (m.byCollector || []).slice().sort(function (a, b) { return Number(b.today) - Number(a.today); });
+        var todaySum = list.reduce(function (n, c) { return n + Number(c.today || 0); }, 0);
+        var rows = list.map(function (c) {
+            var zero = !Number(c.today);
+            return '<div class="entry">' +
+                '<span class="badge">' + A.esc((c.name || '؟').trim().slice(0, 1)) + '</span>' +
+                '<span class="mid"><span class="nm">' + A.esc(c.name || '') + '</span>' +
+                '<span class="sub">' + A.esc(c.regionName || '') + ' · ' + (c.entries || 0) + ' حركة · الشهر ' +
+                A.fmt(c.month || 0) + '</span></span>' +
+                '<span class="end"><span class="amt ' + (zero ? '' : 'green') + '">' + A.fmt(c.today || 0) + ' ' + A.cur + '</span>' +
+                '<span class="dir">' + (zero ? 'مفيش تحصيل' : 'النهاردة') + '</span></span></div>';
+        }).join('') || '<div class="empty">مفيش محصلين لسه</div>';
+        return head('تقارير المحصلين', 'reports') +
+            '<div class="wrap">' +
+            '<div class="card" style="text-align:center"><div class="muted">تحصيل المحصلين النهاردة</div>' +
+            '<div style="font-size:26px;font-weight:800;color:var(--green)">' + A.fmt(todaySum) + ' <small>' + A.cur + '</small></div>' +
+            '<div class="muted">' + list.length + ' محصل · ' + A.esc(A.dateLabel(A.todayStr())) + '</div></div>' +
+            '<div class="card" style="padding:0 14px">' + rows + '</div>' +
+            '</div>';
     };
 
     /* ================= أفعال عامة ================= */
