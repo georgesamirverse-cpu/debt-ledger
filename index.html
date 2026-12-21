@@ -389,6 +389,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .errbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:7px 11px; font-family:inherit; font-weight:800; }
 
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
 <body>
 <div id="app" class="app"></div>
@@ -416,7 +417,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v20 · 22/12 01:13';
+    var BUILD_STAMP = 'v21 · 22/12 01:16';
 
     var App = {
         endpoint: '',
@@ -1194,7 +1195,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         }
         if (!isOwner()) {
             var rid = user().regionId;
-            return '<div class="duecard"><span class="dk">المفروض تلم النهاردة<br><small>' + A.esc(U.regionName(rid)) + '</small></span>' +
+            return '<div class="duecard"><span class="dk">المفروض تلم النهاردة<br><small>' + A.esc(regionName(rid)) + '</small></span>' +
                 '<span class="dv">' + amount(dueOf(rid)) + ' ' + A.cur + '</span></div>';
         }
         var rows = regions.map(function (r) {
@@ -1407,7 +1408,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             if (t.photoId) badges += '<span class="tag">' + A.ic('camera', 12) + ' صورة</span>';
             if (t.voiceId) badges += '<span class="tag">' + A.ic('mic', 12) + ' فويس</span>';
             if (t.geo && t.geo.lat) badges += '<span class="tag">' + A.ic('pin', 12) + ' ' + A.esc(t.geo.place || 'موقع') + '</span>';
-            if (!t.postedAt && t.createdBy && t.createdBy !== (U.D().user || {}).id) badges += '<span class="tag pend">مستنية ترحيل الليل</span>';
+            if (!t.postedAt && t.createdBy && t.createdBy !== (user() || {}).id) badges += '<span class="tag pend">مستنية ترحيل الليل</span>';
             return '<button class="entry" data-act="editMove" data-id="' + t.id + '">' +
                 '<span class="mid">' +
                 '<span class="line1">' + A.kindPill(t.kind) + '<span class="when">' + A.esc(whenLabel(t)) + '</span></span>' +
