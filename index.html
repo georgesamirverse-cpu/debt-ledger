@@ -527,7 +527,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v63 · 22/12 03:52';
+    var BUILD_STAMP = 'v64 · 22/12 03:59';
 
     var App = {
         endpoint: '',
@@ -1374,7 +1374,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.khead = khead;
 
     function bottombar(current) {
-        var items = [['home', 'دفتر الديون', A.ic('book')], ['suppliers', 'الموردين', A.ic('store')], ['more', 'المزيد', A.ic('grid')]];
+        /* الموردين للمالك بس — المحصل مش بيشوفها */
+        var items = [['home', 'دفتر الديون', A.ic('book')]];
+        if (isOwner()) items.push(['suppliers', 'الموردين', A.ic('store')]);
+        items.push(['more', 'المزيد', A.ic('grid')]);
         return '<nav class="bottombar">' + items.map(function (i) {
             return '<button data-act="go" data-route="' + i[0] + '" class="' + (current === i[0] ? 'on' : '') + '">' +
                 '<span class="ic">' + i[2] + '</span><span>' + i[1] + '</span></button>';
@@ -1562,6 +1565,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     /* ================= الموردين ================= */
     A.views.suppliers = function () {
+        if (!isOwner()) return '<div class="pagehead"><button class="back" data-act="go" data-route="home">رجوع</button><h1>الموردين</h1></div>' +
+            '<div class="wrap"><div class="card"><div class="empty">الموردين للمالك بس</div></div></div>' + bottombar('home');
         var sq = String(A.state.supQ || '').trim();
         var ssort = A.state.supSort || 'name';
         var list = arr('suppliers').slice();
