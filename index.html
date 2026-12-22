@@ -510,6 +510,17 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .kv.give .k, .kv.give .v { color: var(--red); }
 .kv.take .k, .kv.take .v { color: #1f7a3a; }
 
+/* ---- v75: نافذة العميل على شكل كناش ---- */
+.csheet .khead .kback { left: auto; right: 6px; }
+.csheet .kbalcard { padding: 18px 18px 20px; text-align: start; }
+.csheet .kbalcard .kballbl { text-align: start; }
+.csheet .kbal { text-align: center; }
+.csheet .krow { background: transparent; }
+.csheet .kafter bdi.give { color: var(--red); }
+.csheet .kafter bdi.take { color: var(--green); }
+.csheet .srow { position: sticky; bottom: 0; z-index: 2; margin: 0; padding: 10px 14px; background: var(--page, #f2f7fb); border-top: 1px solid var(--line); }
+.csheet .sbtn { border: 0; border-radius: 10px; padding: 16px 6px; font-size: 16px; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -540,7 +551,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v74 · 22/12 04:12';
+    var BUILD_STAMP = 'v75 · 22/12 04:15';
 
     var App = {
         endpoint: '',
@@ -1660,7 +1671,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="kcirc">' + A.ic(arrow, 18) + '</span>' +
                 '<span class="kmid">' +
                 '<span class="kwhen">' + A.esc(kWhen(t)) + '</span>' +
-                '<span class="kafter">الرصيد <bdi dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur + '</span>' +
+                '<span class="kafter">الرصيد <bdi class="' + cls + '" dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur + '</span>' +
                 (t.note ? '<span class="knote">' + A.esc(t.note) + '</span>' : '') +
                 '</span>' +
                 '<span class="kend ' + cls + '">' +
@@ -1684,8 +1695,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="ksechead"><div class="ksecr">معاملات (' + list.length + ')</div></div>' +
             '<div class="klist">' + (rows || '<div class="empty">مفيش حركات</div>') + '</div>' +
             (isOwner() ? '<div class="srow">' +
-                '<button class="sbtn give" data-act="newMove" data-kind="give" data-client="' + c.id + '">أعطيت</button>' +
                 '<button class="sbtn take" data-act="newMove" data-kind="take" data-client="' + c.id + '">أخذت</button>' +
+                '<button class="sbtn give" data-act="newMove" data-kind="give" data-client="' + c.id + '">أعطيت</button>' +
                 '</div>' : '<div class="srow">' +
                 '<button class="sbtn take" data-act="newMove" data-kind="collect" data-client="' + c.id + '">تحصيل</button>' +
                 '</div>') +
