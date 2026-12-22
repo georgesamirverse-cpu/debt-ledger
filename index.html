@@ -179,7 +179,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .seg button { flex: 1; border: 1.5px solid var(--line); background: #fafbfd; border-radius: 13px; padding: 11px 6px; font-weight: 800; color: var(--ink-2); }
 .seg button.on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-d); }
 .seg button.on.give { border-color: var(--red); background: var(--red-soft); color: var(--red); }
-.seg button.on.take { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-d); }
+.seg button.on.take { border-color: var(--green); background: var(--green-soft); color: #1f7a3a; }
 .seg button.on.collect { border-color: var(--green); background: var(--green-soft); color: #1f7a3a; }
 .tools { display: flex; gap: 8px; margin: 4px 0 12px; }
 .tool { flex: 1; border: 1.5px dashed var(--line); background: #fafbfd; border-radius: 13px; padding: 10px 6px;
@@ -505,7 +505,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v57 · 22/12 03:37';
+    var BUILD_STAMP = 'v58 · 22/12 03:38';
 
     var App = {
         endpoint: '',
@@ -2740,11 +2740,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     function moveForm(entity, refId, kind, rec) {
         var isSupplier = entity === 'supplierTx';
-        var kinds = isSupplier ? [['give', 'أعطيت'], ['take', 'أخذت']]
-            : [['give', 'أعطيت'], ['take', 'أخذت'], ['collect', 'تحصيل']];
-        /* المحصل بيسجل تحصيل بس */
+        /* أعطيت وأخذت بس — تحصيل اتشال من نوع الحركة */
+        var kinds = [['give', 'أعطيت'], ['take', 'أخذت']];
+        /* المحصل لسه بيسجل تحصيل — ده شغله الوحيد */
         if (!isOwner()) kinds = [['collect', 'تحصيل']];
-        var cur = (rec && rec.kind) || kind || 'collect';
+        var cur = (rec && rec.kind) || kind || 'give';
+        if (cur === 'collect' && isOwner()) cur = 'give';
         if (!isOwner()) cur = 'collect';
         var segs = kinds.length > 1 ? kinds.map(function (k) {
             return '<button data-kind="' + k[0] + '" class="' + (k[0] === cur ? 'on ' + k[0] : '') + '">' + k[1] + '</button>';
