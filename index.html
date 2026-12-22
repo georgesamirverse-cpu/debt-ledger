@@ -460,6 +460,14 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .csheet { position: fixed; inset: 0; z-index: 45; background: var(--page, #f2f7fb); display: flex; flex-direction: column; animation: up .18s ease-out; }
 .csheet-in { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 html.csheet-open, html.csheet-open body { overflow: hidden; }
+/* صف الأيقونات تحت الأرقام: أربعة على نفس السطر وكل واحدة ليها عنوانها */
+.totals.first { margin: 14px 14px 6px; }
+.icrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 4px 18px 10px; }
+.icgrp { display: flex; align-items: flex-start; gap: 10px; }
+.icell { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 0; text-decoration: none; color: inherit; }
+.ibox { width: 54px; height: 54px; border-radius: 16px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; }
+.ibox.wa { background: var(--green-soft); color: var(--green); }
+.ilb { font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.2; }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
@@ -491,7 +499,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v50 · 22/12 03:23';
+    var BUILD_STAMP = 'v51 · 22/12 03:25';
 
     var App = {
         endpoint: '',
@@ -1450,20 +1458,24 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         }
         rows = rows || '<div class="empty">مفيش عملاء' + (q ? ' بالاسم ده' : '') + ' — اضغط «إضافة عميل»</div>';
 
-        return '<div class="topbar">' +
-            '<div class="acts">' +
-            '<button class="sq" data-act="toggleAmounts" title="إخفاء الأرصدة">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
-            '</div>' +
-            '<div class="who">' + A.ownerBar(true) +
-            '<button class="reptile" data-act="go" data-route="reports"><span class="ric">' + A.ic('chart', 26) + '</span><span class="rlb">التقارير</span></button></div>' +
-            '</div>' +
-            (!isOwner() ? collectorDayCard() : '') +
-            '<div class="totals">' +
+        var ownerDigits = String(((window.DL_OWNER || {}).phone) || '').replace(/\D/g, '');
+        var iconRow = '<div class="icrow">' +
+            (ownerDigits ? '<div class="icgrp">' +
+                '<a class="icell" href="tel:+' + ownerDigits + '" aria-label="اتصال"><span class="ibox">' + A.ic('phone', 26) + '</span><span class="ilb">اتصال</span></a>' +
+                '<a class="icell" href="https://wa.me/' + ownerDigits + '" target="_blank" rel="noopener" aria-label="واتس"><span class="ibox wa">' + A.ic('wa', 26) + '</span><span class="ilb">واتس</span></a>' +
+                '</div>' : '<div class="icgrp"></div>') +
+            '<div class="icgrp">' +
+            '<button class="icell" data-act="go" data-route="reports"><span class="ibox">' + A.ic('chart', 26) + '</span><span class="ilb">التقارير</span></button>' +
+            '<button class="icell" data-act="toggleAmounts"><span class="ibox">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</span><span class="ilb">اخفاء</span></button>' +
+            '</div></div>';
+        return '<div class="totals first">' +
             '<div class="figs">' +
             '<div class="fig red"><span class="lbl">أعطيت</span><span class="val">' + amount(t.given) + ' <small>' + A.cur + '</small></span></div>' +
             '<div class="fig green"><span class="lbl">أخذت</span><span class="val">' + amount(t.taken) + ' <small>' + A.cur + '</small></span></div>' +
             '</div>' +
             '</div>' +
+            iconRow +
+            (!isOwner() ? collectorDayCard() : '') +
             '<div class="sec"><h2>العملاء <span>(' + list.length + ')</span></h2>' +
             (isOwner() ? '<span class="muted">' + A.esc(d.regionName || 'كل المناطق') + '</span>' : '') + '</div>' +
             '<div class="ksearch">' +
