@@ -522,7 +522,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v60 · 22/12 03:41';
+    var BUILD_STAMP = 'v61 · 22/12 03:46';
 
     var App = {
         endpoint: '',
@@ -1921,13 +1921,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + subLine(a) + '</span></span></div>';
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return A.khead('التقارير', 'home') +
-            '<div class="wrap">' + regionChips + U.todayCard() + U.dueLine() +
+            '<div class="wrap">' + regionChips +
+            '<button class="btn ghost" data-act="go" data-route="ops" style="margin-bottom:10px">تقارير مفصله</button>' +
+            U.todayCard() + U.dueLine() +
             '<div class="btnrow"><div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل ' + A.esc(month) + '</div>' +
             '<div style="font-size:20px;font-weight:800;color:var(--green)">' + amount(monthCollect) + '</div></div>' +
             '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي مستحق</div>' +
             '<div style="font-size:20px;font-weight:800;color:var(--red)">' + amount(U.arr('clients').filter(inR).reduce(function (n, c) { return n + Number(c.balance || 0); }, 0)) + '</div></div></div>' +
             areaRows +
-            '<button class="btn ghost" data-act="go" data-route="ops" style="margin-bottom:10px">تقارير مفصله</button>' +
             (isOwner() ? '<button class="btn ghost" data-act="go" data-route="collectors" style="margin-bottom:10px">تقارير المحصلين</button>' : '') +
             '<div class="card"><h3>أكبر الأرصدة</h3><table class="tbl"><thead><tr><th>العميل</th><th>الرصيد</th><th>تحصيل</th></tr></thead>' +
             '<tbody>' + rows + '</tbody></table></div>' +
