@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;700;800&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
 <style>
 /* دفتر التحصيل — ستايل على شكل كنّاش: خلفية فاتحة، كروت بيضاء، أزرق، أخضر، أحمر */
 :root {
@@ -496,6 +497,11 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .shead h3 { margin: 0; font-size: 17px; }
 .shead .kback { position: absolute; left: 0; top: -4px; display: flex; align-items: center; gap: 2px; background: none; border: 0; color: var(--blue); padding: 6px 4px; }
 .shead .kback span { font-size: 14px; font-weight: 700; }
+/* الأرقام بخط IBM Plex Sans Arabic — الكلام العربي بيفضل Noto Kufi */
+.kbal, .kbal bdi, .fig .val, .fig .val bdi, .row .amt bdi, .amt bdi, .oamt, .oamt bdi,
+.kva .v, .kva .v bdi, .cnt, .stat .v, .totals .val, .tbl td, .bigamt, .entry .amt bdi,
+.mamt, .mamt bdi, .kbalrow .kbal bdi { font-family: "IBM Plex Sans Arabic", "Noto Kufi Arabic", sans-serif !important; }
+.kcur, .amt small, .oamt small, .kbal small, .fig .val small, .kva .v small, .tbl th { font-family: "Noto Kufi Arabic", sans-serif !important; }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
@@ -527,7 +533,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v64 · 22/12 03:59';
+    var BUILD_STAMP = 'v65 · 22/12 04:00';
 
     var App = {
         endpoint: '',
