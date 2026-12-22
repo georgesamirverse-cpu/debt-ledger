@@ -439,6 +439,8 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .khead .kback span{font-size:15px;font-weight:700;margin-inline-start:4px}
 .khead .kback{display:flex;align-items:center;gap:2px}
 
+.who .sq.rep{width:auto;padding:0 12px;gap:6px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--blue-d)}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -469,7 +471,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v35 · 22/12 02:50';
+    var BUILD_STAMP = 'v36 · 22/12 02:51';
 
     var App = {
         endpoint: '',
@@ -1377,9 +1379,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="acts">' +
             '<button class="sq" data-act="toggleAmounts" title="إخفاء الأرصدة">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
             '<button class="sq" data-act="shareApp" title="مشاركة">' + A.ic('share') + '</button>' +
-            '<button class="sq" data-act="go" data-route="reports" title="التقارير">' + A.ic('chart') + '</button>' +
             '</div>' +
-            '<div class="who"><span class="bk">' + A.ic('book', 20) + '</span></div>' +
+            '<div class="who"><button class="sq rep" data-act="go" data-route="reports" title="التقارير">' + A.ic('chart', 20) + '<span>التقارير</span></button></div>' +
             '</div>' +
             '<div class="seg2">' +
             '<button class="on" data-act="go" data-route="home">العملاء <span class="cnt">' + clients.length + '</span></button>' +
@@ -1390,10 +1391,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="figs">' +
             '<div class="fig red"><span class="lbl">أعطيت</span><span class="val">' + amount(t.given) + ' <small>' + A.cur + '</small></span></div>' +
             '<div class="fig green"><span class="lbl">أخذت</span><span class="val">' + amount(t.taken) + ' <small>' + A.cur + '</small></span></div>' +
-            '</div>' +
-            '<div class="tiles">' +
-            '<button class="tilebtn" data-act="waitingSheet"><span class="ic">' + A.ic('bell', 22) + '</span><span class="tlabel">تحصيل الديون</span></button>' +
-            '<button class="tilebtn" data-act="go" data-route="reports"><span class="ic">' + A.ic('chart', 22) + '</span><span class="tlabel">التقارير</span></button>' +
             '</div>' +
             '</div>' +
             '<div class="sec"><h2>العملاء <span>(' + list.length + ')</span></h2>' +
