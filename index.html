@@ -631,7 +631,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v84 · 22/12 04:38';
+    var BUILD_STAMP = 'v85 · 22/12 09:20';
 
     var App = {
         endpoint: '',
@@ -1155,6 +1155,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     function saveNow(entity, record, payload, opts) {
         opts = opts || {};
+        /* نفس بصمة العملية: لو الضغط اتكرر مرتين السيرفر بيرجّع نفس السجل بدل ما يعمل اتنين */
+        try {
+            if (payload && payload.record && !payload.record.id && !payload.record.clientOpId) {
+                payload.record.clientOpId = opId();
+            }
+        } catch (e) {}
         var local = opts.local || localSave(entity, record);
         var attempt = 0;
         function tryIt() {
@@ -3307,6 +3313,17 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     };
                     if (!(Number(r.amount) > 0)) return done('اكتب مبلغ أكبر من صفر');
                     if (isSupplier) r.supplierId = refId; else r.clientId = refId;
+                    /* حماية من التكرار: نفس العميل ونفس المبلغ ونفس النوع في خلال دقيقتين */
+                    if (!rec && entity === 'transactions') {
+                        var nowMs = Date.now();
+                        var dup = U.arr('transactions').filter(function (t) {
+                            if (t.deletedAt || t.clientId !== refId || t.kind !== chosen) return false;
+                            if (Number(t.amount) !== Number(r.amount)) return false;
+                            var at = Date.parse(t.createdAt || '');
+                            return at && (nowMs - at) >= 0 && (nowMs - at) <= 120000;
+                        })[0];
+                        if (dup) return done('الحركة دي مسجلة خلاص من دقيقتين (' + A.fmt(dup.amount) + ' ج.م) — لو ده مبلغ تاني غيّر الرقم');
+                    }
                     if (geo) r.geo = geo;
                     var media = [];
                     if (newPhoto) media.push({ kind: 'photo', mime: newPhoto.mime, data: newPhoto.data });
