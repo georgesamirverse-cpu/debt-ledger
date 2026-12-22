@@ -422,6 +422,13 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .search1 .box.big{height:54px;border-radius:16px}
 .search1 .box.big input{font-size:17px}
 
+.ksearch{display:flex;gap:8px;align-items:center;margin:0 14px 10px}
+.kfilter{width:54px;height:54px;flex:0 0 auto;border-radius:16px;border:0;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
+.kfilter.on{background:var(--blue-soft-2)}
+.kbox{flex:1;display:flex;align-items:center;gap:8px;background:var(--blue-soft);border-radius:16px;padding:0 14px;height:54px}
+.kbox input{flex:1;border:0;background:none;outline:none;font-size:17px;color:var(--ink)}
+.kbox .kico{color:var(--blue);display:flex}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -452,7 +459,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v27 · 22/12 02:20';
+    var BUILD_STAMP = 'v28 · 22/12 02:26';
 
     var App = {
         endpoint: '',
@@ -1078,6 +1085,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         arr('transactions').forEach(function (t) { if (t.kind === kind) n += Number(t.amount || 0); });
         return n;
     }
+    /* ملاحظة كناش المستوردة مش بتتعرض في الشاشات ولا التقارير */
+    function visibleNotes(c) {
+        var n = String((c && c.notes) || '');
+        if (!n) return '';
+        if (n.indexOf('كناش') === 0) return '';
+        return n;
+    }
     /* إجماليات كناش المستوردة (رصيد أول المدة لكل عميل) — محفوظة في ملاحظة العميل
        لحد ما السيرفر يستقبلها كحقول مستقلة. */
     function knashOpening(c) {
@@ -1362,12 +1376,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             todayCard() +
             '<div class="sec"><h2>العملاء <span>(' + list.length + ')</span></h2>' +
             (isOwner() ? '<span class="muted">' + A.esc(d.regionName || 'كل المناطق') + '</span>' : '') + '</div>' +
-            '<div class="search1">' +
-            '<div class="box big"><span class="ic">' + A.ic('search', 20) + '</span><input id="q" placeholder="اسم العميل أو البلد أو الرقم" value="' + A.esc(q) + '" /></div>' +
-            '</div>' +
-            '<div class="searchrow">' +
-            '<button class="sq' + (A.state.reorder ? ' on' : '') + '" data-act="toggleReorder">' + A.ic('grid', 20) + '</button>' +
-            '<button class="sq" data-act="filterSheet">' + A.ic('filter', 20) + '</button>' +
+            '<div class="ksearch">' +
+            '<button class="kfilter' + (A.state.reorder ? ' on' : '') + '" data-act="filterSheet">' + A.ic('filter', 22) + '</button>' +
+            '<div class="kbox"><input id="q" placeholder="البحث" value="' + A.esc(q) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
             '</div>' +
             dueLine() +
             (isOwner() ? pendingCard() : collectorPendingLine()) +
@@ -1525,7 +1536,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="kv"><span class="k">إجمالي تحصيل</span><span class="v">' + A.fmt(c.collected) + '</span></div>' +
             '<div class="kv"><span class="k">رصيد أول المدة</span><span class="v">' + A.fmt(c.openingBalance) + '</span></div>' +
             (c.address ? '<div class="hr"></div><div class="kv"><span class="k">العنوان</span><span class="v">' + A.esc(c.address) + '</span></div>' : '') +
-            (c.notes ? '<div class="kv"><span class="k">ملاحظات</span><span class="v">' + A.esc(c.notes) + '</span></div>' : '') +
+            (visibleNotes(c) ? '<div class="kv"><span class="k">ملاحظات</span><span class="v">' + A.esc(visibleNotes(c)) + '</span></div>' : '') +
             '</div>' +
             '</div>';
     };
@@ -2159,7 +2170,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.actions.filterSheet = function () {
         var sort = A.state.sort || 'recent';
         var opts = [['area', 'القرية (مجموعات)'], ['recent', 'الأحدث حركة'], ['amount', 'الأكبر مبلغاً'], ['name', 'الاسم (أبجدي)']];
-        A.openSheet('<h3>ترتيب العملاء</h3><div class="seg" style="flex-direction:column">' +
+        A.openSheet('<h3>ترتيب العملاء</h3>' +
+            '<button class="btn soft" id="fl-reorder" style="margin-bottom:10px">' + (A.state.reorder ? 'إيقاف الترتيب اليدوي' : 'ترتيب يدوي (اسحب وافلت)') + '</button>' +
+            '<div class="seg" style="flex-direction:column">' +
             opts.map(function (o) {
                 return '<button data-sort="' + o[0] + '" class="' + (sort === o[0] ? 'on' : '') + '">' + o[1] + '</button>';
             }).join('') + '</div><button class="btn soft" id="fl-close" style="margin-top:12px">تم</button>',
@@ -2171,6 +2184,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     };
                 });
                 document.getElementById('fl-close').onclick = A.closeSheet;
+                var rb = document.getElementById('fl-reorder');
+                if (rb) rb.onclick = function () { A.closeSheet(); A.actions.toggleReorder(); };
             });
     };
 
