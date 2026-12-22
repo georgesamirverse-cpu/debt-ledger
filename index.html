@@ -521,6 +521,21 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .csheet .srow { position: sticky; bottom: 0; z-index: 2; margin: 0; padding: 10px 14px; background: var(--page, #f2f7fb); border-top: 1px solid var(--line); }
 .csheet .sbtn { border: 0; border-radius: 10px; padding: 16px 6px; font-size: 16px; }
 
+/* ---- v76: شاشة الحركة ---- */
+.msheet { z-index: 70; }
+.mcard .mtype { margin-top: 6px; font-size: 14px; font-weight: 800; }
+.mtype.give { color: var(--red); }
+.mtype.take { color: var(--green); }
+.mcard2 { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); margin: 10px 14px 0; padding: 2px 16px; }
+.mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.mrow:last-child { border-bottom: 0; }
+.mk { font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
+.mv { font-size: 14.5px; color: var(--ink); font-weight: 800; text-align: end; }
+.mv.give { color: var(--red); }
+.mv.take { color: var(--green); }
+.mk2 { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+.mv bdi { font-family: "IBM Plex Sans Arabic", "Noto Kufi Arabic", sans-serif !important; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -551,7 +566,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v75 · 22/12 04:15';
+    var BUILD_STAMP = 'v76 · 22/12 04:18';
 
     var App = {
         endpoint: '',
@@ -751,6 +766,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             clientSheetScroll = inner ? inner.scrollTop : 0;
             el.remove();
         }
+        var m = document.getElementById('msheet');
+        if (m) m.remove();
         document.documentElement.classList.remove('csheet-open');
     }
     function refreshClientSheet() {
@@ -769,6 +786,27 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     App.refreshClientSheet = refreshClientSheet;
     App.clientCardHtml = clientCardHtml;
     App.actions.closeClientSheet = function () { closeClientSheet(); };
+
+    /* ---------- شاشة الحركة كشباك فوق نافذة العميل ---------- */
+    function openMoveSheet(id) {
+        var old = document.getElementById('msheet');
+        if (old) old.remove();
+        var el = document.createElement('div');
+        el.className = 'csheet msheet';
+        el.id = 'msheet';
+        el.setAttribute('data-move-id', id);
+        el.innerHTML = '<div class="csheet-in">' + App.moveDetailHtml(id) + '</div>';
+        document.body.appendChild(el);
+        document.documentElement.classList.add('csheet-open');
+        if (App.afterRender) App.afterRender();
+    }
+    function closeMoveSheet() {
+        var el = document.getElementById('msheet');
+        if (el) el.remove();
+    }
+    App.openMoveSheet = openMoveSheet;
+    App.actions.openMove = function (d) { openMoveSheet(d.id); };
+    App.actions.closeMoveSheet = function () { closeMoveSheet(); };
 
     /* ---------- السيرفر ---------- */
     function endpoint() {
@@ -1667,7 +1705,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var lbl = isGive ? 'أعطيت' : (t.kind === 'collect' ? 'تحصيل' : 'أخذت');
             var arrow = isGive ? 'up' : 'down';
             var after = Number(o.after || 0);
-            return '<button class="krow" data-act="editMove" data-id="' + t.id + '">' +
+            return '<button class="krow" data-act="openMove" data-id="' + t.id + '">' +
                 '<span class="kcirc">' + A.ic(arrow, 18) + '</span>' +
                 '<span class="kmid">' +
                 '<span class="kwhen">' + A.esc(kWhen(t)) + '</span>' +
@@ -1701,6 +1739,59 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<button class="sbtn take" data-act="newMove" data-kind="collect" data-client="' + c.id + '">تحصيل</button>' +
                 '</div>') +
             '<button class="kback-btm" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
+            '</div>';
+    };
+
+    /* ================= شاشة الحركة ================= */
+    A.moveDetailHtml = function (id) {
+        var t = null;
+        arr('transactions').forEach(function (x) { if (x.id === id) t = x; });
+        if (!t) return '<div class="khead"><div class="ktitle">حركة</div></div>' +
+            '<div class="wrap"><div class="card"><div class="empty">الحركة مش موجودة</div></div></div>';
+        var c = clientById(t.clientId);
+        var isGive = t.kind === 'give';
+        var cls = isGive ? 'give' : 'take';
+        var lbl = isGive ? 'أعطيت' : (t.kind === 'collect' ? 'تحصيل' : 'أخذت');
+        var who = '';
+        (D().users || []).forEach(function (u) { if (u.id === t.createdBy) who = u.name || u.username || ''; });
+        var after = null;
+        if (c) {
+            var ordered = movesOf(c.id).slice().sort(function (a, b) {
+                var ka = String(a.date || '') + '|' + String(a.createdAt || '');
+                var kb = String(b.date || '') + '|' + String(b.createdAt || '');
+                return ka < kb ? -1 : ka > kb ? 1 : 0;
+            });
+            var run = Number(c.openingBalance || 0);
+            ordered.forEach(function (x) {
+                var v = Number(x.amount || 0);
+                if (x.kind === 'give') run += v; else run -= v;
+                if (x.id === t.id) after = run;
+            });
+        }
+        var regName = '';
+        if (c) (D().regions || []).forEach(function (r) { if (r.id === c.regionId) regName = r.name || ''; });
+        function kv(k, v, k2) {
+            return '<div class="mrow"><span class="mk">' + k + '</span><span class="mv ' + (k2 || '') + '">' + v + '</span></div>';
+        }
+        var when = A.dateLabel(t.date) || '';
+        var tm = timeOf(t.createdAt) || '';
+        return '<div class="khead">' +
+            '<button class="kback" data-act="closeMoveSheet">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
+            '<div class="ktitle">حركة</div></div>' +
+            '<div class="wrap">' +
+            '<div class="kbalcard mcard"><div class="kballbl">المبلغ</div>' +
+            '<div class="kbal ' + (isGive ? 'red' : 'green') + '"><bdi dir="ltr">' + A.fmt(t.amount) + '</bdi> <span class="kcur">' + A.cur + '</span></div>' +
+            '<div class="mtype ' + cls + '">' + lbl + '</div></div>' +
+            '<div class="mcard2">' +
+            (c ? kv('العميل', A.esc(c.name) + (regName ? ' <span class="mk2">' + A.esc(regName) + '</span>' : '')) : kv('العميل', 'عميل محذوف')) +
+            kv('النوع', lbl, cls) +
+            kv('سجّلها', A.esc(who || '—')) +
+            kv('التاريخ', A.esc(when || '—')) +
+            kv('الساعة', A.esc(tm || '—')) +
+            kv('الرصيد بعد الحركة', after === null ? '—' : '<bdi dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur, cls) +
+            (t.note ? kv('ملاحظة', A.esc(t.note)) : '') +
+            '</div>' +
+            '<button class="kback-btm" data-act="closeMoveSheet">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
             '</div>';
     };
 
