@@ -442,6 +442,9 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .who .reptile{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0}
 .who .reptile .ric{width:54px;height:54px;border-radius:16px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
 .who .reptile .rlb{font-size:12px;font-weight:600;color:var(--ink-2)}
+.khead.hasacts{padding-right:104px}
+.khead .khacts{position:absolute;right:8px;top:10px;display:flex;gap:6px}
+.khead .khacts .sq{width:40px;height:40px;border-radius:12px}
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
@@ -473,7 +476,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v41 · 22/12 02:58';
+    var BUILD_STAMP = 'v42 · 22/12 03:01';
 
     var App = {
         endpoint: '',
@@ -1260,6 +1263,16 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<span class="muted">عرض ›</span></button>';
     }
 
+    /* شريط علوي موحّد: رجوع بالسهم على الشمال زي كارت العميل */
+    function khead(title, backRoute, right, sub) {
+        return '<div class="khead' + (right ? ' hasacts' : '') + '">' +
+            '<button class="kback" data-act="go" data-route="' + backRoute + '">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
+            '<div class="ktitle">' + A.esc(title) + '</div>' +
+            (sub ? '<div class="ksub">' + sub + '</div>' : '') +
+            (right || '') + '</div>';
+    }
+    A.khead = khead;
+
     function bottombar(current) {
         var items = [['home', 'دفتر الديون', A.ic('book')], ['more', 'المزيد', A.ic('grid')]];
         return '<nav class="bottombar">' + items.map(function (i) {
@@ -1434,11 +1447,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">مستحق ' + A.esc(A.dateLabel(r.dueDate) || '') + '</span></span></div>';
         }).join('');
 
-        return '<div class="topbar"><div class="acts">' +
+        return khead('النهاردة', 'reports',
+            '<div class="khacts">' +
             '<button class="sq" data-act="toggleAmounts">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
-            '<button class="sq" data-act="go" data-route="map">' + A.ic('pin') + '</button></div>' +
-            '<div class="who"><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
-            '<div class="sec"><h2>النهاردة</h2><span class="muted">' + A.esc(A.dateLabel(A.todayStr())) + '</span></div>' +
+            '<button class="sq" data-act="go" data-route="map">' + A.ic('pin') + '</button>' +
+            '</div>', A.esc(A.dateLabel(A.todayStr()))) +
             '<div class="wrap" style="padding-top:0"><div class="stats">' +
             '<div class="stat good"><div class="k">حصّلت النهاردة</div><div class="v">' + A.fmt(collected) + '</div></div>' +
             '<div class="stat warn"><div class="k">مطلوب منك</div><div class="v">' + A.fmt(total) + '</div></div>' +
@@ -1548,7 +1561,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="kacts">' +
             (tel ? '<a class="kact" href="tel:' + tel + '">' + A.ic('phone', 20) + '<span>اتصل</span></a>' : '<button class="kact" disabled>' + A.ic('phone', 20) + '<span>اتصل</span></button>') +
             '<button class="kact" data-act="shareClient" data-id="' + c.id + '">' + A.ic('share', 20) + '<span>مشاركة</span></button>' +
-            '<button class="kact" data-act="newMove" data-kind="collect" data-client="' + c.id + '">' + A.ic('bell', 20) + '<span>تحصيل الدين</span></button>' +
             '<button class="kact" data-act="clientReport" data-id="' + c.id + '">' + A.ic('chart', 20) + '<span>تقرير</span></button>' +
             '</div>' +
             (isOwner() ? '<div class="btnrow three">' +
@@ -1823,7 +1835,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="mid"><span class="nm">' + A.esc(logLine(a)) + '</span>' +
                 '<span class="sub">' + subLine(a) + '</span></span></div>';
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
-        return head('التقارير', 'home') +
+        return A.khead('التقارير', 'home') +
             '<div class="wrap">' + regionChips + U.todayCard() + U.dueLine() +
             '<div class="btnrow"><div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل ' + A.esc(month) + '</div>' +
             '<div style="font-size:20px;font-weight:800;color:var(--green)">' + amount(monthCollect) + '</div></div>' +
@@ -2011,7 +2023,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
 
     A.views.collectors = function () {
-        if (!isOwner()) return head('تقارير المحصلين', 'more') + '<div class="wrap"><div class="card"><div class="empty">للمالك بس</div></div></div>';
+        if (!isOwner()) return A.khead('تقارير المحصلين', 'reports') + '<div class="wrap"><div class="card"><div class="empty">للمالك بس</div></div></div>';
         var m = U.D().master || { byCollector: [] };
         var list = (m.byCollector || []).slice().sort(function (a, b) { return Number(b.today) - Number(a.today); });
         var todaySum = list.reduce(function (n, c) { return n + Number(c.today || 0); }, 0);
@@ -2026,7 +2038,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="dir">' + (zero ? 'مفيش تحصيل' : 'النهاردة') + '</span></span></div>' +
                 areaBreakdown(c);
         }).join('') || '<div class="empty">مفيش محصلين لسه</div>';
-        return head('تقارير المحصلين', 'reports') +
+        return A.khead('تقارير المحصلين', 'reports') +
             '<div class="wrap">' +
             '<div class="card" style="text-align:center"><div class="muted">تحصيل المحصلين النهاردة</div>' +
             '<div style="font-size:26px;font-weight:800;color:var(--green)">' + A.fmt(todaySum) + ' <small>' + A.cur + '</small></div>' +
