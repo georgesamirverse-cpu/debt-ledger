@@ -168,7 +168,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .pill.geo { background: #eef7f1; color: #2c7a4b; }
 
 /* ---------- الشيت ---------- */
-.sheet { position: fixed; inset: 0; z-index: 60; background: rgba(20, 30, 45, .42); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { position: fixed; inset: 0; z-index: 90; background: rgba(20, 30, 45, .42); display: flex; align-items: flex-end; justify-content: center; }
 .sheet[hidden] { display: none; }
 .sheet .panel { background: #fff; width: 100%; max-width: 520px; border-radius: 22px 22px 0 0;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 92vh; overflow-y: auto; animation: up .18s ease-out; }
@@ -690,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v125 · 23/12 00:57';
+    var BUILD_STAMP = 'v126 · 23/12 01:00';
 
     var App = {
         endpoint: '',
@@ -875,6 +875,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</svg>';
     }
     function num(n) { return '<bdi dir="ltr">' + fmt(n) + '</bdi>'; }
+    /* البلد بتظهر بس لو الاسم مش شايلها أصلاً */
+    function hasPlace(name, place) {
+        var n = normAr(String(name || '')), pl = normAr(String(place || ''));
+        if (!pl) return true;
+        return n.indexOf(pl) >= 0;
+    }
+    App.hasPlace = hasPlace;
     App.ic = ic; App.num = num;
     App.cur = '<bdi dir="ltr">ج.م</bdi>';
     App.fmt = fmt; App.money = money; App.esc = esc; App.todayStr = todayStr;
@@ -992,6 +999,19 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var el = document.getElementById('msheet');
         if (el) el.remove();
     }
+    /* تحديث شاشة الحركة من غير ما تقفل */
+    function refreshMoveSheet() {
+        var el = document.getElementById('msheet');
+        if (!el) return;
+        var id = el.getAttribute('data-move-id');
+        var inner = el.querySelector('.csheet-in');
+        var sc = inner ? inner.scrollTop : 0;
+        el.innerHTML = '<div class="csheet-in">' + App.moveDetailHtml(id) + '</div>';
+        var n = el.querySelector('.csheet-in');
+        if (n) n.scrollTop = sc;
+        if (App.afterRender) App.afterRender();
+    }
+    App.refreshMoveSheet = refreshMoveSheet;
     App.openMoveSheet = openMoveSheet;
     App.actions.openMove = function (d) { openMoveSheet(d.id); };
     App.actions.closeMoveSheet = function () { closeMoveSheet(); };
@@ -1462,9 +1482,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var body = view ? view(st) : App.views.home(st);
         var alarm = st.alarm ? '<div class="alarmbar"><span>⏰ ' + esc(st.alarm.text) + '</span>' +
             '<button data-act="dismissAlarm">تم</button></div>' : '';
+        /* سيب مكان التمرير زي ما هو — الصفحة مش تنط لفوق مع كل تحديث */
+        var sc = window.scrollY || document.documentElement.scrollTop || 0;
         document.getElementById('app').innerHTML = banner() + alarm + errbar() + body;
         if (App.afterRender) App.afterRender();
         if (document.getElementById('csheet')) refreshClientSheet();
+        if (document.getElementById('msheet')) refreshMoveSheet();
+        try { window.scrollTo(0, sc); } catch (e) {}
     }
     App.render = render;
     App.actions = App.actions || {};
@@ -1888,7 +1912,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             return '<div class="entry' + (isLate ? ' late' : '') + '">' +
                 '<button class="mid" data-act="openClient" data-id="' + c.id + '" style="background:none;border:0;text-align:right;padding:0;color:inherit">' +
                 '<span class="nm">' + A.esc(c.name) + '</span>' +
-                '<span class="sub">' + (c.area ? A.esc(c.area) + ' · ' : '') + A.esc(daysSince(c.lastMove)) +
+                '<span class="sub">' + ((c.area && !A.hasPlace(c.name, c.area)) ? A.esc(c.area) + ' · ' : '') + A.esc(daysSince(c.lastMove)) +
                 (isLate ? ' · <b style="color:var(--red)">متأخر</b>' : '') + '</span></button>' +
                 '<span class="end" style="display:flex;align-items:center;gap:6px">' +
                 '<span class="amt ' + (isLate ? 'red' : '') + '" style="font-size:15px">' + amount(c.balance) + '</span>' +
@@ -2012,6 +2036,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '</span></button>';
         }).join('');
 
+        var subBits = [];
+        var placeName = regName || c.area || '';
+        if (placeName && !A.hasPlace(c.name, placeName)) subBits.push(placeName);
+        if (A.machinesOf(c).length) subBits.push('مكنة ' + A.machinesText(c));
         var tel = c.phone ? String(c.phone).replace(/[^\d+]/g, '') : '';
         var regName = '';
         (D().regions || []).forEach(function (r) { if (r.id === c.regionId) regName = r.name || ''; });
@@ -2024,9 +2052,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '</div>' +
             '<div class="ktitle">' + A.esc(c.name) + '</div>' +
             (isOwner()
-                ? '<button class="ksub kedit" data-act="editClient" data-id="' + c.id + '">' + A.esc(regName || c.area || '') +
-                  (A.machinesOf(c).length ? ' · مكنة ' + A.esc(A.machinesText(c)) : '') + '</button>'
-                : '<div class="ksub">' + A.esc(regName || c.area || '') + (A.machinesOf(c).length ? ' · مكنة ' + A.esc(A.machinesText(c)) : '') + '</div>') +
+                ? '<button class="ksub kedit" data-act="editClient" data-id="' + c.id + '">' + A.esc(subBits.join(' · ')) + '</button>'
+                : '<div class="ksub">' + A.esc(subBits.join(' · ')) + '</div>') +
             '</div>' +
             '<div class="wrap hascfoot">' +
             '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
@@ -2084,7 +2111,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="kbal ' + (isGive ? 'red' : 'green') + '"><bdi dir="ltr">' + A.fmt(t.amount) + '</bdi> <span class="kcur">' + A.cur + '</span></div>' +
             '<div class="mtype ' + cls + '">' + lbl + '</div></div>' +
             '<div class="mcard2">' +
-            (c ? kv('العميل', A.esc(c.name) + (regName ? ' <span class="mk2">' + A.esc(regName) + '</span>' : '')) : kv('العميل', 'عميل محذوف')) +
+            (c ? kv('العميل', A.esc(c.name) + (regName && !A.hasPlace(c.name, regName) ? ' <span class="mk2">' + A.esc(regName) + '</span>' : '')) : kv('العميل', 'عميل محذوف')) +
             kv('النوع', lbl, cls) +
             kv('سجّلها', A.esc(who || '—')) +
             kv('تاريخ التحويل', A.esc((A.fullDate(t.date) || '—') + (A.transferTime(t.date) ? ' · ' + A.time12(A.transferTime(t.date)) : ''))) +
