@@ -690,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v132 · 23/12 02:30';
+    var BUILD_STAMP = 'v133 · 23/12 02:45';
 
     var App = {
         endpoint: '',
@@ -2387,6 +2387,53 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return w.reset ? ('من آخر تصفير ' + A.esc(U.timeOf(w.start.toISOString()))) : 'من 00:00';
     }
 
+    /* الفترات: النهاردة / امبارح / الشهر / يوم معين — بتاريخ الحركة نفسه */
+    function ymdLocal(offsetDays) {
+        var d = new Date();
+        d.setDate(d.getDate() + (offsetDays || 0));
+        return A.localDate(d);
+    }
+    function periodState() {
+        var per = A.state.opsPeriod || '';
+        if (per === 'day' && !A.state.opsDay) per = '';
+        if (!per) {
+            var today = A.todayStr();
+            var has = U.arr('transactions').some(function (t) {
+                return !t.deletedAt && String(t.date || '').slice(0, 10) === today;
+            });
+            per = has ? 'today' : 'yesterday';
+        }
+        return per;
+    }
+    function periodMatch(t, per) {
+        var d = String(t.date || '').slice(0, 10);
+        if (per === 'today') return d === A.todayStr();
+        if (per === 'yesterday') return d === ymdLocal(-1);
+        if (per === 'month') return d.slice(0, 7) === A.todayStr().slice(0, 7);
+        if (per === 'day') return d === String(A.state.opsDay || '');
+        return true;
+    }
+    function dmShort(s) {
+        var p = String(s || '').split('-');
+        return p.length === 3 ? p[2] + '/' + p[1] : String(s || '');
+    }
+    function periodLabel(per) {
+        if (per === 'today') return 'النهاردة ' + dmShort(A.todayStr());
+        if (per === 'yesterday') return 'امبارح ' + dmShort(ymdLocal(-1));
+        if (per === 'month') { var p = A.todayStr().split('-'); return 'شهر ' + p[1] + '/' + p[0]; }
+        if (per === 'day') return dmShort(A.state.opsDay);
+        return 'كل الفترات';
+    }
+    function periodChips(per) {
+        var items = [['today', 'النهاردة'], ['yesterday', 'امبارح'], ['month', 'الشهر']];
+        return '<div class="chips">' + items.map(function (x) {
+            return '<button class="chip' + (per === x[0] ? ' on' : '') + '" data-act="opsPeriod" data-period="' + x[0] + '">' + x[1] + '</button>';
+        }).join('') +
+            '<input type="date" value="' + A.esc(per === 'day' ? (A.state.opsDay || '') : '') +
+            '" onchange="App.actions.opsDay(this.value)" style="flex:0 0 auto;border:1px solid #e3e7ee;background:#fff;border-radius:999px;padding:7px 10px;font-family:inherit;font-size:13px" />' +
+            '</div>';
+    }
+
     /* سطر تحت الجملة: المنطقة · الوقت · التاريخ — كل رقم معزول لوحده */
     function subLine(a) {
         var bits = [];
@@ -2442,10 +2489,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     /* تحصيل النهاردة مقسوم بالمنطقة — كل منطقة وإجمالي المناطق مع بعض */
     function dayRegionCard() {
         var w = dayStart();
+        var per = periodState();
         var sums = {};
         U.arr('transactions').forEach(function (t) {
             if (t.deletedAt || (t.kind !== 'collect' && t.kind !== 'take')) return;
-            if (!inDay(t, w)) return;
+            if (!periodMatch(t, per)) return;
+            if (per === 'today' && w.reset && !inDay(t, w)) return;
             var rid = t.regionId || '';
             var cur = sums[rid] || (sums[rid] = { all: 0, take: 0, collect: 0, n: 0 });
             cur.all += Number(t.amount || 0);
@@ -2464,7 +2513,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 (br.length ? '<br><small class="muted">' + br.join(' · ') + '</small>' : '') + '</span>' +
                 '<span class="v" style="color:var(--green)">' + amount(c.all) + ' ' + A.cur + '</span></div>';
         }).join('') || '<div class="empty">مفيش مناطق مسجلة</div>';
-        return '<div class="card"><h3>تحصيل النهاردة بالمنطقة <small class="muted">· ' + dayFromLabel(w) + ' · أخذت + تحصيل</small></h3>' + rows +
+        return '<div class="card"><h3>تحصيل ' + periodLabel(per) + ' بالمنطقة <small class="muted">· ' + (per === 'today' ? dayFromLabel(w) + ' · ' : '') + 'أخذت + تحصيل</small></h3>' + rows +
             '<div class="kva tot"><span class="k">الإجمالي' + (totN ? ' <small class="muted">· ' + totN + ' حركة</small>' : '') + '</span>' +
             '<span class="v" style="color:var(--green)">' + amount(tot) + ' ' + A.cur + '</span></div></div>';
     }
@@ -2569,8 +2618,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             s[k] += Number(t.amount || 0); s.n++;
         }
         var w = dayStart();
+        var per = periodState();
         var byReg = {}, tot = blank();
-        all.filter(function (t) { return inDay(t, w); }).forEach(function (t) {
+        all.filter(function (t) {
+            if (!periodMatch(t, per)) return false;
+            if (per === 'today' && w.reset && !inDay(t, w)) return false;
+            return true;
+        }).forEach(function (t) {
             var rid = t.regionId || '';
             if (!byReg[rid]) byReg[rid] = blank();
             addRow(byReg[rid], t); addRow(tot, t);
@@ -2598,13 +2652,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<td style="color:var(--green)">' + amount(tot.collect) + '</td>' +
             '<td style="color:var(--red)">' + amount(tot.give) + '</td>' +
             '<td style="color:var(--green)">' + amount(tot.take) + '</td></tr>';
-        var sumCard = '<div class="card"><h3>إجماليات النهاردة بالمنطقة <small class="muted">· ' + dayFromLabel(w) + '</small></h3>' +
+        var sumCard = '<div class="card"><h3>إجماليات ' + periodLabel(per) + ' بالمنطقة <small class="muted">· ' + (per === 'today' ? dayFromLabel(w) : 'بالتاريخ') + '</small></h3>' +
             '<table class="tbl"><thead><tr><th>المنطقة</th><th>حركات</th><th>تحصيل</th><th>أعطيت</th><th>أخذت</th></tr></thead>' +
             '<tbody>' + regRows + totRow + '</tbody></table>' +
-            '<div class="onote" style="padding:8px 0 0">العدّاد ده للنهاردة بس. التصفير بيبدأ عدّاد جديد — مابيمسحش ولا حركة، وكل الحركات تحت وفي تقارير الشهر زي ما هي.</div>' +
+            '<div class="onote" style="padding:8px 0 0">الإجماليات دي لـ' + periodLabel(per) + ' بس. التصفير بيبدأ عدّاد جديد — مابيمسحش ولا حركة، وكل الحركات تحت زي ما هي.</div>' +
             '<div style="display:flex;gap:8px;justify-content:center;padding:10px 0 4px">' +
-            '<button class="btn ghost" data-act="resetDay" style="width:auto;padding:8px 14px;margin:0">تصفير عدّاد النهاردة</button>' +
-            (w.reset ? '<button class="btn ghost" data-act="undoDayReset" style="width:auto;padding:8px 14px;margin:0">إلغاء التصفير</button>' : '') +
+            (per === 'today' ? '<button class="btn ghost" data-act="resetDay" style="width:auto;padding:8px 14px;margin:0">تصفير عدّاد النهاردة</button>' : '') +
+            (per === 'today' && w.reset ? '<button class="btn ghost" data-act="undoDayReset" style="width:auto;padding:8px 14px;margin:0">إلغاء التصفير</button>' : '') +
             '</div></div>';
 
         /* كل مبلغ دخل التطبيق لازم يبان في التقارير: موردين وعهدة ودفتر نقدية */
@@ -2654,7 +2708,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         }).join('');
         var pickTotal = list.reduce(function (n, t) { return n + Number(t.amount || 0); }, 0);
         return A.khead('تقارير مفصله', 'reports') +
-            '<div class="wrap">' + regionChips0(pick) + sumCard +
+            '<div class="wrap">' + periodChips(per) + regionChips0(pick) + sumCard +
             (list.length ? '<div class="card" style="padding:0 0 2px"><h3 style="padding:10px 14px 0;margin:0">' +
                 (pick ? 'حركات ' + A.esc(U.regionName(pick)) : 'كل الحركات') +
                 ' <small class="muted">· ' + list.length + ' حركة</small></h3>' +
@@ -2865,6 +2919,18 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
 
     /* ================= أفعال عامة ================= */
+    A.actions.opsPeriod = function (d) {
+        A.state.opsPeriod = d.period || '';
+        if (d.period !== 'day') A.state.opsDay = '';
+        A.render();
+    };
+
+    A.actions.opsDay = function (v) {
+        A.state.opsDay = v || '';
+        A.state.opsPeriod = v ? 'day' : '';
+        A.render();
+    };
+
     A.actions.resetDay = function () {
         A.LS.set('dl.dayReset', new Date().toISOString());
         A.toast('اتصفّر عدّاد النهاردة — الحركات كلها زي ما هي');
