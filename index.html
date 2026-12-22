@@ -640,7 +640,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v90 · 22/12 13:46';
+    var BUILD_STAMP = 'v91 · 22/12 15:05';
 
     var App = {
         endpoint: '',
@@ -1826,6 +1826,17 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="sq" data-act="toggleAmounts">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
             '<button class="sq" data-act="shareApp">' + A.ic('share') + '</button></div>' +
             '<div class="who"><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
+            (function () {
+                var sp = 0, sn = 0;
+                arr('suppliers').forEach(function (s) {
+                    var b = Number(s.balance || 0);
+                    if (b > 0) sp += b; else if (b < 0) sn += -b;
+                });
+                return '<div class="totals first"><div class="figs">' +
+                    '<div class="fig red"><span class="lbl">أعطيت</span><span class="val">' + amount(sp) + ' <small>' + A.cur + '</small></span></div>' +
+                    '<div class="fig green"><span class="lbl">أخذت</span><span class="val">' + amount(sn) + ' <small>' + A.cur + '</small></span></div>' +
+                    '</div></div>';
+            })() +
             '<div class="ksearch">' +
             '<button class="kfilter" data-act="supFilter">' + A.ic('sliders', 22) + '</button>' +
             '<div class="kbox" data-focus="qs"><input id="qs" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(sq) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
