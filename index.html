@@ -502,6 +502,10 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .kva .v, .kva .v bdi, .cnt, .stat .v, .totals .val, .tbl td, .bigamt, .entry .amt bdi,
 .mamt, .mamt bdi, .kbalrow .kbal bdi { font-family: "IBM Plex Sans Arabic", "Noto Kufi Arabic", sans-serif !important; }
 .kcur, .amt small, .oamt small, .kbal small, .fig .val small, .kva .v small, .tbl th { font-family: "Noto Kufi Arabic", sans-serif !important; }
+/* زر تسجيل ورقم المبلغ بلون النوع */
+.okbtn.give { background: var(--red); color: #fff; }
+.okbtn.take { background: var(--green); color: #fff; }
+.bigamt { font-weight: 800; }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
@@ -533,7 +537,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v68 · 22/12 04:01';
+    var BUILD_STAMP = 'v70 · 22/12 04:04';
 
     var App = {
         endpoint: '',
@@ -2832,12 +2836,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
         A.openSheet('<div class="shead"><button class="kback" data-act="closeSheetBtn">' + A.ic('back', 24) + '<span>رجوع</span></button>' +
             '<h3>' + (rec ? 'تعديل حركة' : 'تحصيلة جديدة') + '</h3></div>' +
-            '<div class="hint">اكتب المبلغ واضغط موافق — بيتحفظ على طول.</div><div id="f-err" class="err"></div>' +
+            '<div class="hint">اكتب المبلغ واضغط تسجيل — بيتحفظ على طول.</div><div id="f-err" class="err"></div>' +
             (segs ? '<div class="field"><label>نوع الحركة</label><div class="seg" id="f-kind">' + segs + '</div></div>' : '') +
             '<div class="amountrow">' +
             '<input id="fq1" name="n1" class="bigamt" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly placeholder="المبلغ" value="' +
             A.esc(rec ? rec.amount : '') + '" />' +
-            '<button class="btn okbtn" id="f-ok">موافق</button>' +
+            '<button class="btn okbtn ' + (cur === 'take' ? 'take' : 'give') + '" id="f-ok">تسجيل</button>' +
             '</div>' +
             '<div class="media" id="m-box"></div>' +
             '<input type="file" id="in-cam" accept="image/*" capture="environment" style="display:none" />' +
@@ -2845,12 +2849,20 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (rec ? '<button class="btn danger" id="f-del" style="margin-top:10px">نقل لسلة المحذوفات</button>' : ''),
             function () {
                 var chosen = cur;
+                function paintKind() {
+                    var ok = document.getElementById('f-ok');
+                    var amt = document.getElementById('fq1');
+                    if (ok) { ok.className = 'btn okbtn ' + (chosen === 'take' ? 'take' : 'give'); }
+                    if (amt) { amt.style.color = chosen === 'take' ? '#1f7a3a' : '#d9534f'; }
+                }
+                paintKind();
                 var seg = document.getElementById('f-kind');
                 if (seg) seg.querySelectorAll('button').forEach(function (b) {
                     b.onclick = function () {
                         chosen = b.getAttribute('data-kind');
                         seg.querySelectorAll('button').forEach(function (x) { x.className = ''; });
                         b.className = 'on ' + chosen;
+                        paintKind();
                     };
                 });
 
