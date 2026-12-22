@@ -632,6 +632,9 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .rows.search .row + .row { margin-top: 8px; }
 .rows.search .row:last-child { border-bottom: 1px solid #d7e3ee; }
 
+/* ---- v99: سطر المنطقة/المكنة بيفتح تعديل بيانات العميل ---- */
+.csheet .kedit { display: block; margin: 2px auto 0; background: none; border: 0; padding: 2px 6px; color: var(--ink-2); font-size: 12px; font-weight: 500; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -662,7 +665,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v98 · 22/12 19:12';
+    var BUILD_STAMP = 'v99 · 22/12 19:18';
 
     var App = {
         endpoint: '',
@@ -1927,7 +1930,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return '<div class="khead">' +
             '<button class="kback" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
             '<div class="ktitle">' + A.esc(c.name) + '</div>' +
-            '<div class="ksub">' + A.esc(regName || c.area || '') + (A.machineOf(c) ? ' · مكنة ' + A.esc(A.machineOf(c)) : '') + '</div>' +
+            (isOwner()
+                ? '<button class="ksub kedit" data-act="editClient" data-id="' + c.id + '">' + A.esc(regName || c.area || '') +
+                  (A.machineOf(c) ? ' · مكنة ' + A.esc(A.machineOf(c)) : '') + '</button>'
+                : '<div class="ksub">' + A.esc(regName || c.area || '') + (A.machineOf(c) ? ' · مكنة ' + A.esc(A.machineOf(c)) : '') + '</div>') +
             '</div>' +
             '<div class="wrap">' +
             '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
