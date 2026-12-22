@@ -690,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v127 · 23/12 01:20';
+    var BUILD_STAMP = 'v128 · 23/12 01:35';
 
     var App = {
         endpoint: '',
@@ -2419,7 +2419,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var t0 = A.todayStr();
         var sums = {};
         U.arr('transactions').forEach(function (t) {
-            if (t.kind !== 'collect' || String(t.date || '').slice(0, 10) !== t0) return;
+            if (t.deletedAt || t.kind !== 'collect' || String(t.date || '').slice(0, 10) !== t0) return;
             var rid = t.regionId || '';
             sums[rid] = (sums[rid] || 0) + Number(t.amount || 0);
         });
@@ -2442,7 +2442,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var inR = function (x) { return !pick || x.regionId === pick; };
         var monthCollect = 0;
         U.arr('transactions').forEach(function (t) {
-            if (t.kind === 'collect' && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
+            if (!t.deletedAt && t.kind === 'collect' && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
         });
         var regionChips = regionChips0(pick);
         /* تقرير التحصيل: قرى المنطقة ومحصّلها */
@@ -2513,7 +2513,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             if (dd.length < 16) dd = dd.slice(0, 10) + 'T00:00';
             return dd + '|' + String(t.createdAt || '');
         }
-        var all = U.arr('transactions').slice().sort(function (a, b) {
+        var all = U.arr('transactions').filter(function (t) { return !t.deletedAt; }).slice().sort(function (a, b) {
             var ka = sortKey(a), kb = sortKey(b);
             return ka < kb ? 1 : ka > kb ? -1 : 0;
         });
@@ -2561,6 +2561,39 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<table class="tbl"><thead><tr><th>المنطقة</th><th>حركات</th><th>تحصيل</th><th>أعطيت</th><th>أخذت</th></tr></thead>' +
             '<tbody>' + regRows + totRow + '</tbody></table></div>';
 
+        /* كل مبلغ دخل التطبيق لازم يبان في التقارير: موردين وعهدة ودفتر نقدية */
+        var supName = {}, usrName = {};
+        U.arr('suppliers').forEach(function (x) { supName[x.id] = x.name || ''; });
+        (d.users || []).forEach(function (u) { usrName[u.id] = u.name || u.username || ''; });
+        var KIND2 = { give: 'أعطيت', take: 'أخذت', collect: 'تحصيل', given: 'عهدة', returned: 'رد عهدة', collected: 'توريد عهدة' };
+        var other = [];
+        function pushOther(t, tag, who) {
+            if (!t || t.deletedAt) return;
+            if (pick && t.regionId !== pick) return;
+            other.push({ date: String(t.date || ''), kind: t.kind || '', tag: tag, who: who || '',
+                amount: Number(t.amount || 0), rid: t.regionId || '' });
+        }
+        U.arr('supplierTx').forEach(function (t) { pushOther(t, 'مورد', supName[t.supplierId]); });
+        U.arr('custody').forEach(function (t) { pushOther(t, 'عهدة', usrName[t.collectorId]); });
+        U.arr('cashbook').forEach(function (t) { pushOther(t, 'نقدية', t.name || t.note || ''); });
+        other.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+        var otherTot = other.reduce(function (n, t) { return n + t.amount; }, 0);
+        var otherCard = '';
+        if (other.length) {
+            otherCard = '<div class="card"><h3>مبالغ تانية مسجلة <small class="muted">· ' + other.length + '</small></h3>' +
+                other.map(function (t) {
+                    var rn = (d.regions || []).filter(function (r) { return r.id === t.rid; }).map(function (r) { return r.name; })[0] || '';
+                    return '<div class="orow">' +
+                        '<span class="otag ' + (t.kind === 'give' ? 'd' : 'c') + '">' + A.esc(KIND2[t.kind] || t.tag) + '</span>' +
+                        '<span class="omid"><span class="onm">' + A.esc(t.who || t.tag) + '</span>' +
+                        '<span class="osub">' + A.esc(A.fullDate(t.date) || t.date) + (rn ? ' · ' + A.esc(rn) : '') +
+                        ' · ' + A.esc(t.tag) + '</span></span>' +
+                        '<span class="oamt ' + (t.kind === 'give' ? 'd' : 'c') + '">' + A.fmt(t.amount) + ' <small>' + A.cur + '</small></span>' +
+                        '</div>';
+                }).join('') +
+                '<div class="kva tot"><span class="k">إجمالي المبالغ التانية</span><span class="v">' + amount(otherTot) + ' ' + A.cur + '</span></div></div>';
+        }
+
         var regName = {};
         regs.forEach(function (r) { regName[r.id] = r.name || ''; });
         var rows = list.map(function (t) {
@@ -2580,9 +2613,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 (pick ? 'حركات ' + A.esc(U.regionName(pick)) : 'كل الحركات') +
                 ' <small class="muted">· ' + list.length + ' حركة</small></h3>' +
                 '<div class="olist">' + rows + '</div></div>' +
-                '<div class="onote">الأحدث فوق · كل سطر: نوع الحركة والعميل وتاريخ التحويل والمنطقة</div>'
+                '<div class="onote">الأحدث فوق · كل سطر: نوع الحركة والعميل وتاريخ التحويل والمنطقة</div>' + otherCard
                 : '<div class="card"><div class="empty">مفيش حركات مسجلة لسه</div></div>' +
-                  '<div class="onote">أول ما تتسجل حركة أعطيت أو أخذت تظهر هنا فوق، الأحدث الأول</div>') +
+                  '<div class="onote">أول ما تتسجل حركة أعطيت أو أخذت تظهر هنا فوق، الأحدث الأول</div>' + otherCard) +
             '</div>';
     };
 
