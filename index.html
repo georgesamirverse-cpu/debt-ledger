@@ -690,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v130 · 23/12 02:00';
+    var BUILD_STAMP = 'v131 · 23/12 02:15';
 
     var App = {
         endpoint: '',
@@ -779,7 +779,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return String(s === null || s === undefined ? '' : s)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-    function todayStr() { return new Date().toISOString().slice(0, 10); }
+    /* تاريخ اليوم بتوقيت الموبايل نفسه — مش UTC */
+    function localDate(d) {
+        d = d || new Date();
+        var m = d.getMonth() + 1, dd = d.getDate();
+        return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+    }
+    App.localDate = localDate;
+    function todayStr() { return localDate(new Date()); }
     function dateOnly(d) { return String(d === null || d === undefined ? '' : d).slice(0, 10); }
     /* وقت التحويل بيتخزن جوه نفس خانة التاريخ بالشكل 2026-12-22T08:21 */
     function transferTime(d) {
@@ -819,7 +826,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (!d) return '';
         d = dateOnly(d);
         var t = todayStr();
-        var y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        var y = localDate(new Date(Date.now() - 86400000));
         if (d === t) return 'النهاردة';
         if (d === y) return 'امبارح';
         var parts = String(d).split('-');
