@@ -662,7 +662,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v97 · 22/12 19:06';
+    var BUILD_STAMP = 'v98 · 22/12 19:12';
 
     var App = {
         endpoint: '',
@@ -1694,7 +1694,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var list = clients.slice();
         if (q) list = list.filter(function (c) {
             return (c.name || '').indexOf(q) >= 0 || (c.phone || '').indexOf(q) >= 0 ||
-                (c.address || '').indexOf(q) >= 0 || (c.area || '').indexOf(q) >= 0;
+                (c.address || '').indexOf(q) >= 0 || (c.area || '').indexOf(q) >= 0 ||
+                (c.notes || '').indexOf(q) >= 0 || A.machineOf(c).indexOf(q) >= 0;
         });
         if (qa) list = list.filter(function (c) {
             return (c.area || '').indexOf(qa) >= 0 || (c.address || '').indexOf(qa) >= 0;
@@ -1727,7 +1728,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var al = areaLabel(c);
             return '<button class="row' + (late ? ' late' : '') + '" data-act="openClient" data-id="' + c.id + '" data-idx="' + idx + '">' +
                 handle +
-                '<span class="mid"><span class="nm">' + A.esc(c.name) + '</span></span>' +
+                '<span class="mid"><span class="nm">' + A.esc(c.name) + '</span>' +
+                (A.machineOf(c) ? '<span class="sub">مكنة ' + A.esc(A.machineOf(c)) + '</span>' : '') + '</span>' +
                 '<span class="end"><span class="amt ' + (late || bal > 0 ? 'red' : 'green') + '">' + amount(Math.abs(bal)) + ' ' + A.cur + '</span></span></button>';
         }
         var groupMode = !q && !qa && (!A.state.sort || A.state.sort === 'area');
@@ -1925,7 +1927,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return '<div class="khead">' +
             '<button class="kback" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
             '<div class="ktitle">' + A.esc(c.name) + '</div>' +
-            '<div class="ksub">' + A.esc(regName || c.area || '') + '</div>' +
+            '<div class="ksub">' + A.esc(regName || c.area || '') + (A.machineOf(c) ? ' · مكنة ' + A.esc(A.machineOf(c)) : '') + '</div>' +
             '</div>' +
             '<div class="wrap">' +
             '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
@@ -1994,6 +1996,20 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '</div>' +
             '<button class="kback-btm" data-act="closeMoveSheet">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
             '</div>';
+    };
+
+
+    /* ================= رقم المكنة ================= */
+    /* بيتحفظ جوه «ملاحظات» العميل بصيغة ثابتة: مكنة: 12345 */
+    A.machineOf = function (c) {
+        var m = String((c && c.notes) || '').match(/مكنة\s*:\s*([^\n]+)/);
+        return m ? String(m[1]).trim() : '';
+    };
+    A.withMachine = function (notes, machine) {
+        var base = String(notes || '').replace(/مكنة\s*:\s*[^\n]*/g, '').replace(/\n{2,}/g, '\n').trim();
+        var mach = String(machine || '').trim();
+        if (!mach) return base;
+        return (base ? base + '\n' : '') + 'مكنة: ' + mach;
     };
 
     /* ================= صفحة المورد ================= */
@@ -3070,6 +3086,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="hint">الاسم والتليفون يكفوا. الباقي اختياري.</div><div id="f-err" class="err"></div>' +
             field('اسم العميل', 'f-name', c.name, 'autofocus') +
             field('التليفون', 'f-phone', c.phone, 'inputmode="tel"') +
+            field('رقم المكنة', 'f-machine', (A.machineOf ? A.machineOf(c) : ''), 'inputmode="numeric"') +
             field('العنوان', 'f-address', c.address) +
             field('رصيد أول المدة', 'f-open', c.openingBalance, 'inputmode="decimal"') +
             regionPicker(c.regionId || (isOwner() ? (U.D().regions[0] || {}).id : U.user().regionId)) +
@@ -3108,7 +3125,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 submit('f-save', function (done) {
                     var rec = {
                         id: c.id, name: val('f-name'), phone: val('f-phone'), address: val('f-address'),
-                        openingBalance: val('f-open') || 0, notes: val('f-notes')
+                        openingBalance: val('f-open') || 0,
+                        notes: A.withMachine(val('f-notes'), val('f-machine'))
                     };
                     if (document.getElementById('f-area')) rec.areaId = val('f-area');
                     if (geo) rec.geo = geo;
