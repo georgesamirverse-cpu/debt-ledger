@@ -491,6 +491,11 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .osub { font-size: 11.5px; color: var(--ink-2); }
 .oamt { font-weight: 800; font-size: 15px; flex: 0 0 auto; }
 .onote { font-size: 11.5px; color: var(--ink-2); margin: 10px 4px 0; text-align: center; }
+/* رأس شيت الحركة: رجوع على الشمال والعنوان في النص */
+.shead { position: relative; text-align: center; padding: 0 0 8px; }
+.shead h3 { margin: 0; font-size: 17px; }
+.shead .kback { position: absolute; left: 0; top: -4px; display: flex; align-items: center; gap: 2px; background: none; border: 0; color: var(--blue); padding: 6px 4px; }
+.shead .kback span { font-size: 14px; font-weight: 700; }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
@@ -522,7 +527,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v61 · 22/12 03:46';
+    var BUILD_STAMP = 'v62 · 22/12 03:49';
 
     var App = {
         endpoint: '',
@@ -691,6 +696,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         el.innerHTML = '';
     }
     App.openSheet = openSheet; App.closeSheet = closeSheet;
+    App.actions.closeSheetBtn = function () { closeSheet(); };
 
     /* ---------- كارت العميل كشباك فوق القايمة ---------- */
     var clientSheetScroll = 0;
@@ -1936,6 +1942,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
 
 
+    function tOf(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        var h = d.getHours(), m = d.getMinutes(), ap = h >= 12 ? 'م' : 'ص', hh = h % 12;
+        if (hh === 0) hh = 12;
+        return hh + ':' + (m < 10 ? '0' + m : m) + ' ' + ap;
+    }
+
     /* ================= تقارير مفصله: كل حركة بوقتها ================= */
     A.views.ops = function () {
         var d = U.D();
@@ -1951,7 +1966,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var CLS = { give: 'd', take: 'c', collect: 'c' };
         var rows = list.map(function (t) {
             var who = users[t.createdBy] || '';
-            var when = (A.dateLabel(t.date) || '') + (timeOf(t.createdAt) ? ' · ' + timeOf(t.createdAt) : '');
+            var when = (A.dateLabel(t.date) || '') + (tOf(t.createdAt) ? ' · ' + tOf(t.createdAt) : '');
             return '<div class="orow">' +
                 '<span class="otag ' + (CLS[t.kind] || 'd') + '">' + (KIND[t.kind] || t.kind) + '</span>' +
                 '<span class="omid"><span class="onm">' + A.esc(clients[t.clientId] || 'عميل محذوف') + '</span>' +
@@ -2804,7 +2819,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var photo = (rec && rec.photoId) ? { id: rec.photoId } : null;
         var voice = (rec && rec.voiceId) ? { id: rec.voiceId } : null;
 
-        A.openSheet('<h3>' + (rec ? 'تعديل حركة' : 'حركة جديدة') + '</h3>' +
+        A.openSheet('<div class="shead"><button class="kback" data-act="closeSheetBtn">' + A.ic('back', 24) + '<span>رجوع</span></button>' +
+            '<h3>' + (rec ? 'تعديل حركة' : 'تحصيلة جديدة') + '</h3></div>' +
             '<div class="hint">اكتب المبلغ واضغط موافق — بيتحفظ على طول.</div><div id="f-err" class="err"></div>' +
             (segs ? '<div class="field"><label>نوع الحركة</label><div class="seg" id="f-kind">' + segs + '</div></div>' : '') +
             '<div class="amountrow">' +
