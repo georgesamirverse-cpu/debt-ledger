@@ -1401,7 +1401,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '</div>' +
             (isOwner() ? pendingCard() : collectorPendingLine()) +
             '<div class="rows">' + rows + '</div>' +
-            '<button class="addpill voice" data-act="voiceCollect">' + A.ic('mic', 18) + ' تحصيل بالصوت</button>' +
             (isOwner() ? '<button class="addpill" data-act="newClient">' + A.ic('plus', 18) + ' إضافة عميل</button>' : '') +
             bottombar('home');
     };
@@ -2894,7 +2893,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
 
     /* ================= تحصيل بالصوت (صندوق لوحده) ================= */
-    A.actions.voiceCollect = function () { voiceSheet(); };
+    A.actions.voiceCollect = function () { A.toast('التحصيل بالصوت اتشال — سجّل التحصيل بالكتابة'); };
 
     function voiceSheet() {
         var list = U.arr('clients').slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
