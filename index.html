@@ -469,7 +469,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v34 · 22/12 02:49';
+    var BUILD_STAMP = 'v35 · 22/12 02:50';
 
     var App = {
         endpoint: '',
@@ -482,7 +482,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             online: navigator.onLine !== false,
             busy: false,
             error: '',
-            search: ''
+            search: '',
+            filterStatus: LS.get('dl.fStatus', 'all') || 'all',
+            filterAreas: LS.get('dl.fAreas', []) || [],
+            sort: LS.get('dl.fSort', 'recent') || 'recent'
         },
         views: {},
         actions: {}
@@ -2238,7 +2241,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 if (apply) apply.onclick = function () {
                     A.state.filterStatus = curSt;
                     A.state.sort = curSort;
-                    A.state.filterAreas = picked;
+                    A.state.filterAreas = picked.slice();
+                    try {
+                        LS.set('dl.fStatus', curSt);
+                        LS.set('dl.fSort', curSort);
+                        LS.set('dl.fAreas', picked.slice());
+                    } catch (e) {}
                     A.closeSheet();
                     A.render();
                 };
