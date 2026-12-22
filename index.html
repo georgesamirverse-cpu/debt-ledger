@@ -468,6 +468,12 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .ibox { width: 54px; height: 54px; border-radius: 16px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; }
 .ibox.wa { background: var(--green-soft); color: var(--green); }
 .ilb { font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.2; }
+/* كارت العميل: الرصيد وتحته تقرير، وأعطيت/أخذت، ورجوع تحت */
+.kbalrow { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; }
+.kbalrow .kbal { margin: 0; }
+.krep { display: flex; align-items: center; gap: 4px; border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 12px; padding: 7px 10px; font-size: 12.5px; font-weight: 700; }
+.kback-btm { position: static; display: flex; align-items: center; justify-content: center; gap: 4px; width: calc(100% - 28px); margin: 16px 14px 8px; padding: 12px; border: 1px solid var(--line); background: #fff; border-radius: 14px; color: var(--blue); }
+.kback-btm span { font-size: 15px; font-weight: 700; }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
@@ -499,7 +505,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v52 · 22/12 03:26';
+    var BUILD_STAMP = 'v53 · 22/12 03:28';
 
     var App = {
         endpoint: '',
@@ -1620,20 +1626,20 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '</div>' +
             '<div class="wrap">' +
             '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
+            '<div class="kbalrow">' +
             '<div class="kbal ' + (bal > 0 ? 'red' : bal < 0 ? 'green' : 'zero') + '">' +
-            '<bdi dir="ltr">' + A.fmt(Math.abs(bal)) + '</bdi> <span class="kcur">' + A.cur + '</span></div></div>' +
-            '<div class="kacts">' +
-            (tel ? '<a class="kact" href="tel:' + tel + '">' + A.ic('phone', 20) + '<span>اتصل</span></a>' : '<button class="kact" disabled>' + A.ic('phone', 20) + '<span>اتصل</span></button>') +
-            '<button class="kact" data-act="shareClient" data-id="' + c.id + '">' + A.ic('share', 20) + '<span>مشاركة</span></button>' +
-            '<button class="kact" data-act="clientReport" data-id="' + c.id + '">' + A.ic('chart', 20) + '<span>تقرير</span></button>' +
-            '</div>' +
-            (isOwner() ? '<div class="btnrow three">' +
+            '<bdi dir="ltr">' + A.fmt(Math.abs(bal)) + '</bdi> <span class="kcur">' + A.cur + '</span></div>' +
+            '<button class="krep" data-act="clientReport" data-id="' + c.id + '">' + A.ic('chart', 18) + '<span>تقرير</span></button>' +
+            '</div></div>' +
+            (isOwner() ? '<div class="btnrow">' +
                 '<button class="btn danger" data-act="newMove" data-kind="give" data-client="' + c.id + '">أعطيت</button>' +
                 '<button class="btn ghost" data-act="newMove" data-kind="take" data-client="' + c.id + '">أخذت</button>' +
+                '</div>' : '<div class="btnrow">' +
                 '<button class="btn green" data-act="newMove" data-kind="collect" data-client="' + c.id + '">تحصيل</button>' +
-                '</div>' : '') +
+                '</div>') +
             '<div class="ksechead"><span class="ksecr">معاملات (' + list.length + ')</span></div>' +
             '<div class="klist">' + rows + '</div>' +
+            '<button class="kback kback-btm" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
                         '</div>';
     };
 
