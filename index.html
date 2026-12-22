@@ -669,7 +669,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v102 · 22/12 21:33';
+    var BUILD_STAMP = 'v103 · 22/12 21:37';
 
     var App = {
         endpoint: '',
@@ -765,12 +765,28 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var s = String(d || '');
         return s.length >= 16 ? s.slice(11, 16) : '';
     }
+    /* الساعة بالشكل اللي بنعرض بيه: 9:25 م */
+    function time12(hhmm) {
+        var s = String(hhmm || '');
+        var p = s.split(':');
+        if (p.length < 2) return '';
+        var h = Number(p[0]), m = p[1];
+        if (isNaN(h)) return '';
+        var ap = h >= 12 ? 'م' : 'ص';
+        var hh = h % 12; if (hh === 0) hh = 12;
+        return hh + ':' + m + ' ' + ap;
+    }
     /* وقت التسجيل (لحظة الحفظ) */
     function timeLabel(iso) {
         if (!iso) return '';
         var d = new Date(iso);
         if (isNaN(d.getTime())) return '';
-        return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+        return time12(('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2));
+    }
+    /* وقت الحركة اللي بيتعرض: وقت التحويل لو موجود، وإلا وقت التسجيل */
+    function moveTime(t) {
+        var tt = transferTime(t && t.date);
+        return tt ? time12(tt) : timeLabel(t && t.createdAt);
     }
     function fullDate(d) {
         d = dateOnly(d);
@@ -841,7 +857,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     App.cur = '<bdi dir="ltr">ج.م</bdi>';
     App.fmt = fmt; App.money = money; App.esc = esc; App.todayStr = todayStr;
     App.dateLabel = dateLabel; App.kindPill = kindPill; App.toast = toast;
-    App.dateOnly = dateOnly; App.transferTime = transferTime; App.timeLabel = timeLabel; App.fullDate = fullDate;
+    App.dateOnly = dateOnly; App.transferTime = transferTime; App.timeLabel = timeLabel; App.fullDate = fullDate; App.time12 = time12; App.moveTime = moveTime;
     App.parseAmount = parseAmount; App.matchClient = matchClient; App.normAr = normAr; App.fixDigits = fixDigits;
 
     /* ---------- الشيت (فورم) ---------- */
@@ -1556,7 +1572,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     function whenLabel(rec) {
         var parts = [A.dateLabel(rec.date)];
-        var t = A.transferTime(rec.date) || timeOf(rec.createdAt);
+        var t = A.moveTime(rec);
         if (t) parts.push(t);
         return parts.join(' · ');
     }
@@ -1923,7 +1939,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         function kWhen(t) {
             var today = A.todayStr ? A.todayStr() : '';
             var d = String(t.date || '').slice(0, 10);
-            var tm = A.transferTime(t.date) || timeOf(t.createdAt) || '';
+            var tm = A.moveTime(t) || '';
             var day = (d && today && d === today) ? 'اليوم' : A.dateLabel(d);
             return day + (tm ? ' ساعة ' + tm : '');
         }
@@ -2019,7 +2035,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (c ? kv('العميل', A.esc(c.name) + (regName ? ' <span class="mk2">' + A.esc(regName) + '</span>' : '')) : kv('العميل', 'عميل محذوف')) +
             kv('النوع', lbl, cls) +
             kv('سجّلها', A.esc(who || '—')) +
-            kv('تاريخ التحويل', A.esc((A.fullDate(t.date) || '—') + (A.transferTime(t.date) ? ' · ' + A.transferTime(t.date) : ''))) +
+            kv('تاريخ التحويل', A.esc((A.fullDate(t.date) || '—') + (A.transferTime(t.date) ? ' · ' + A.time12(A.transferTime(t.date)) : ''))) +
             kv('تاريخ التسجيل', A.esc((A.fullDate(String(t.createdAt || '').slice(0, 10)) || '—') + (A.timeLabel(t.createdAt) ? ' · ' + A.timeLabel(t.createdAt) : ''))) +
             kv('الرصيد بعد الحركة', after === null ? '—' : '<bdi dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur, cls) +
             (t.note ? kv('ملاحظة', A.esc(t.note)) : '') +
@@ -2394,7 +2410,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var CLS = { give: 'd', take: 'c', collect: 'c' };
         var rows = list.map(function (t) {
             var who = users[t.createdBy] || '';
-            var when = (A.dateLabel(t.date) || '') + ((A.transferTime(t.date) || tOf(t.createdAt)) ? ' · ' + (A.transferTime(t.date) || tOf(t.createdAt)) : '');
+            var when = (A.dateLabel(t.date) || '') + (A.moveTime(t) ? ' · ' + A.moveTime(t) : '');
             return '<div class="orow">' +
                 '<span class="otag ' + (CLS[t.kind] || 'd') + '">' + (KIND[t.kind] || t.kind) + '</span>' +
                 '<span class="omid"><span class="onm">' + A.esc(clients[t.clientId] || 'عميل محذوف') + '</span>' +
