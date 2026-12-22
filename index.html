@@ -506,6 +506,9 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .okbtn.give { background: var(--red); color: #fff; }
 .okbtn.take { background: var(--green); color: #fff; }
 .bigamt { font-weight: 800; }
+/* كشف الحساب: أحمر لأعطيت وأخضر لأخذت */
+.kv.give .k, .kv.give .v { color: var(--red); }
+.kv.take .k, .kv.take .v { color: #1f7a3a; }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
@@ -537,7 +540,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v70 · 22/12 04:04';
+    var BUILD_STAMP = 'v72 · 22/12 04:04';
 
     var App = {
         endpoint: '',
@@ -820,6 +823,16 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     /* ---------- الحالة ---------- */
     function setData(d) {
+        /* آخر حركة للعميل بتتاخد من الحركات نفسها بالوقت مش باليوم بس */
+        try {
+            var last = {};
+            (d.transactions || []).forEach(function (t) {
+                if (t.deletedAt || !t.clientId) return;
+                var stamp = String(t.createdAt || '') || String(t.date || '');
+                if (!last[t.clientId] || stamp > last[t.clientId]) last[t.clientId] = stamp;
+            });
+            (d.clients || []).forEach(function (c) { if (last[c.id]) c.lastMove = last[c.id]; });
+        } catch (e) {}
         App.state.data = d;
         LS.set('dl.cache', d);
     }
@@ -2332,7 +2345,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var lines = moves.map(function (t) {
             var v = Number(t.amount || 0);
             if (t.kind === 'give') run += v; else if (t.kind === 'take' || t.kind === 'collect') run -= v;
-            return '<div class="kv"><span class="k">' + A.esc(U.whenLabel(t)) + ' · ' + (t.kind === 'give' ? 'أعطيت' : t.kind === 'collect' ? 'تحصيل' : 'أخذت') + '</span>' +
+            var cls = t.kind === 'give' ? 'give' : 'take';
+            return '<div class="kv ' + cls + '"><span class="k">' + A.esc(U.whenLabel(t)) + ' · ' + (t.kind === 'give' ? 'أعطيت' : t.kind === 'collect' ? 'تحصيل' : 'أخذت') + '</span>' +
                 '<span class="v">' + A.fmt(v) + ' → ' + A.fmt(run) + '</span></div>';
         }).join('') || '<div class="empty">مفيش معاملات لسه</div>';
         A.openSheet('<h3>كشف حساب — ' + A.esc(c.name) + '</h3>' +
