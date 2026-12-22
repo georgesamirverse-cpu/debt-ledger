@@ -429,6 +429,13 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .kbox input{flex:1;border:0;background:none;outline:none;font-size:17px;color:var(--ink)}
 .kbox .kico{color:var(--blue);display:flex}
 
+.fshead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.fsx{width:34px;height:34px;border-radius:10px;border:0;background:var(--blue-soft);color:var(--blue);font-size:15px}
+.fsh{font-weight:800;font-size:14px;margin:14px 0 8px;color:var(--ink)}
+.fsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fsopt{padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:13px}
+.fsopt.on{background:var(--blue-soft);border-color:var(--blue-soft-2);color:var(--blue-d)}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -459,7 +466,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v28 · 22/12 02:26';
+    var BUILD_STAMP = 'v29 · 22/12 02:35';
 
     var App = {
         endpoint: '',
@@ -595,7 +602,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         wa: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M9 9.6c0 2.9 2.5 5.4 5.4 5.4"/>',
         up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
         down: '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>',
-        note: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h7M8 13h7M8 17h4"/>'
+        note: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h7M8 13h7M8 17h4"/>',
+        sliders: '<path d="M4 8h16"/><circle cx="16" cy="8" r="2.2"/><path d="M4 16h16"/><circle cx="8" cy="16" r="2.2"/>'
     };
     function ic(name, size) {
         var sz = size || 24;
@@ -1154,7 +1162,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.util = {
         D: D, isOwner: isOwner, arr: arr, user: user, userName: userName, regionName: regionName,
         clientById: clientById, movesOf: movesOf, totals: totals, todayCollections: todayCollections,
-        totalReceivable: totalReceivable, trashCount: trashCount, daysSince: daysSince, timeOf: timeOf, whenLabel: whenLabel
+        totalReceivable: totalReceivable, trashCount: trashCount, daysSince: daysSince, timeOf: timeOf, whenLabel: whenLabel,
+        dueLine: dueLine, visibleNotes: visibleNotes, knashOpening: knashOpening
     };
 
     var OVERDUE_DAYS = 7;
@@ -1303,10 +1312,18 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (qa) list = list.filter(function (c) {
             return (c.area || '').indexOf(qa) >= 0 || (c.address || '').indexOf(qa) >= 0;
         });
-        if (sort === 'amount') list.sort(function (a, b) { return Math.abs(Number(b.balance)) - Math.abs(Number(a.balance)); });
+        var st = A.state.filterStatus || 'all';
+        if (st === 'given') list = list.filter(function (c) { return Number(c.balance || 0) > 0.5; });
+        else if (st === 'taken') list = list.filter(function (c) { return Number(c.balance || 0) < -0.5; });
+        else if (st === 'settled') list = list.filter(function (c) { return Math.abs(Number(c.balance || 0)) <= 0.5; });
+        var pickAreas = A.state.filterAreas || [];
+        if (pickAreas.length) list = list.filter(function (c) { return pickAreas.indexOf(c.areaId) >= 0; });
+        if (sort === 'amount') list.sort(function (a, b) { return Number(b.balance) - Number(a.balance); });
+        else if (sort === 'small') list.sort(function (a, b) { return Number(a.balance) - Number(b.balance); });
         else if (sort === 'name') list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
-        else if (sort === 'recent') list.sort(function (a, b) { return String(b.lastMove || '').localeCompare(String(a.lastMove || '')); });
-        else list = orderClients(list);
+        else if (sort === 'old') list.sort(function (a, b) { return String(a.lastMove || '').localeCompare(String(b.lastMove || '')); });
+        else list.sort(function (a, b) { return String(b.lastMove || '').localeCompare(String(a.lastMove || '')); });
+        if (sort === 'custom') list = orderClients(list);
 
         function areaLabel(c) {
             if (c.areaId) {
@@ -1377,10 +1394,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="sec"><h2>العملاء <span>(' + list.length + ')</span></h2>' +
             (isOwner() ? '<span class="muted">' + A.esc(d.regionName || 'كل المناطق') + '</span>' : '') + '</div>' +
             '<div class="ksearch">' +
-            '<button class="kfilter' + (A.state.reorder ? ' on' : '') + '" data-act="filterSheet">' + A.ic('filter', 22) + '</button>' +
+            '<button class="kfilter' + (A.state.reorder ? ' on' : '') + '" data-act="filterSheet">' + A.ic('sliders', 22) + '</button>' +
             '<div class="kbox"><input id="q" placeholder="البحث" value="' + A.esc(q) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
             '</div>' +
-            dueLine() +
             (isOwner() ? pendingCard() : collectorPendingLine()) +
             '<div class="rows">' + rows + '</div>' +
             '<button class="addpill voice" data-act="voiceCollect">' + A.ic('mic', 18) + ' تحصيل بالصوت</button>' +
@@ -1830,7 +1846,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + subLine(a) + '</span></span></div>';
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return head('التقارير', 'home') +
-            '<div class="wrap">' + regionChips +
+            '<div class="wrap">' + regionChips + U.dueLine() +
             '<div class="btnrow"><div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل ' + A.esc(month) + '</div>' +
             '<div style="font-size:20px;font-weight:800;color:var(--green)">' + amount(monthCollect) + '</div></div>' +
             '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي مستحق</div>' +
@@ -2168,24 +2184,61 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
 
     A.actions.filterSheet = function () {
+        var st = A.state.filterStatus || 'all';
         var sort = A.state.sort || 'recent';
-        var opts = [['area', 'القرية (مجموعات)'], ['recent', 'الأحدث حركة'], ['amount', 'الأكبر مبلغاً'], ['name', 'الاسم (أبجدي)']];
-        A.openSheet('<h3>ترتيب العملاء</h3>' +
-            '<button class="btn soft" id="fl-reorder" style="margin-bottom:10px">' + (A.state.reorder ? 'إيقاف الترتيب اليدوي' : 'ترتيب يدوي (اسحب وافلت)') + '</button>' +
-            '<div class="seg" style="flex-direction:column">' +
-            opts.map(function (o) {
-                return '<button data-sort="' + o[0] + '" class="' + (sort === o[0] ? 'on' : '') + '">' + o[1] + '</button>';
-            }).join('') + '</div><button class="btn soft" id="fl-close" style="margin-top:12px">تم</button>',
+        if (sort === 'area') sort = 'recent';
+        var picked = (A.state.filterAreas || []).slice();
+        var STATUS = [['all', 'الكل'], ['taken', 'أخذت'], ['given', 'أعطيت'], ['settled', 'تمت تسويته']];
+        var SORTS = [['recent', 'المعاملات الجديدة'], ['old', 'المعاملات القديمة'], ['amount', 'أكبر مبلغ'], ['small', 'أصغر مبلغ'], ['name', 'الحروف الأبجدية']];
+        var areas = (U.D().areas || []);
+        var chips = areas.map(function (a) {
+            return '<button class="chip' + (picked.indexOf(a.id) >= 0 ? ' on' : '') + '" data-area="' + a.id + '">' + A.esc(a.name) + '</button>';
+        }).join('');
+        A.openSheet(
+            '<div class="fshead"><button class="fsx" id="fs-x">✕</button><h3 style="margin:0">فلتر العملاء</h3></div>' +
+            '<div class="fsh">فلتر حسب</div>' +
+            '<div class="fsgrid">' + STATUS.map(function (o) {
+                return '<button class="fsopt' + (st === o[0] ? ' on' : '') + '" data-st="' + o[0] + '">' + o[1] + '</button>';
+            }).join('') + '</div>' +
+            '<div class="fsh">ترتيب حسب</div>' +
+            '<div class="fsgrid">' + SORTS.map(function (o) {
+                return '<button class="fsopt' + (sort === o[0] ? ' on' : '') + '" data-so="' + o[0] + '">' + o[1] + '</button>';
+            }).join('') + '</div>' +
+            '<div class="fsh">التصنيفات</div>' +
+            '<div class="chips">' + chips + (isOwner() ? '<button class="chip" data-act="go" data-route="areas">إدارة التصنيفات</button>' : '') + '</div>' +
+            '<button class="btn" id="fs-apply" style="margin-top:14px">ترتيب</button>',
             function (panel) {
-                panel.querySelectorAll('[data-sort]').forEach(function (b) {
+                var curSt = st, curSort = sort;
+                panel.querySelectorAll('[data-st]').forEach(function (b) {
                     b.onclick = function () {
-                        A.state.sort = b.getAttribute('data-sort');
-                        A.closeSheet(); A.render();
+                        curSt = b.getAttribute('data-st');
+                        panel.querySelectorAll('[data-st]').forEach(function (x) { x.classList.toggle('on', x === b); });
                     };
                 });
-                document.getElementById('fl-close').onclick = A.closeSheet;
-                var rb = document.getElementById('fl-reorder');
-                if (rb) rb.onclick = function () { A.closeSheet(); A.actions.toggleReorder(); };
+                panel.querySelectorAll('[data-so]').forEach(function (b) {
+                    b.onclick = function () {
+                        curSort = b.getAttribute('data-so');
+                        panel.querySelectorAll('[data-so]').forEach(function (x) { x.classList.toggle('on', x === b); });
+                    };
+                });
+                panel.querySelectorAll('[data-area]').forEach(function (b) {
+                    b.onclick = function () {
+                        var id = b.getAttribute('data-area');
+                        var i = picked.indexOf(id);
+                        if (i >= 0) { picked.splice(i, 1); b.classList.remove('on'); }
+                        else { picked.push(id); b.classList.add('on'); }
+                    };
+                });
+                var apply = document.getElementById('fs-apply');
+                if (apply) apply.onclick = function () {
+                    A.state.filterStatus = curSt;
+                    A.state.sort = curSort;
+                    A.state.filterAreas = picked;
+                    A.closeSheet();
+                    A.render();
+                };
+                var x = document.getElementById('fs-x');
+                if (x) x.onclick = A.closeSheet;
             });
     };
 
