@@ -482,7 +482,9 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .kback-btm span { font-size: 15px; font-weight:600; }
 .khead .knav { position: absolute; left: 6px; top: 6px; display: flex; flex-direction: row; align-items: center; gap: 2px; }
 .khead .knav .kback { position: static; left: auto; top: auto; }
-.khead .kpen { background: none; border: 0; color: var(--blue); padding: 8px; line-height: 0; border-radius: 10px; }
+.khead .kpen { background: none; border: 0; color: var(--blue); padding: 6px 6px; border-radius: 10px; display: flex; align-items: center; gap: 3px; line-height: 1; }
+.khead .kpen svg { display: block; }
+.khead .kpen span { font-size: 14px; font-weight: 600; }
 .khead.haspen { padding-bottom: 6px; min-height: 46px; }
 /* كارت العميل البسيط — زي كارت فرست سويت */
 .srow { display: flex; gap: 10px; margin: 14px 14px 0; }
@@ -688,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v124 · 23/12 00:56';
+    var BUILD_STAMP = 'v125 · 23/12 00:57';
 
     var App = {
         endpoint: '',
@@ -2017,7 +2019,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="knav">' +
             '<button class="kback" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
             (isOwner()
-                ? '<button class="kpen" data-act="renameClient" data-id="' + c.id + '" aria-label="تعديل الاسم">' + A.ic('edit', 27) + '</button>'
+                ? '<button class="kpen" data-act="renameClient" data-id="' + c.id + '" aria-label="تعديل الاسم">' + A.ic('edit', 20) + '<span>تعديل</span></button>'
                 : '') +
             '</div>' +
             '<div class="ktitle">' + A.esc(c.name) + '</div>' +
