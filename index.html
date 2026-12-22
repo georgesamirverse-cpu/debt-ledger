@@ -671,7 +671,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v105 · 22/12 21:44';
+    var BUILD_STAMP = 'v106 · 22/12 21:45';
 
     var App = {
         endpoint: '',
@@ -2404,16 +2404,22 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         (d.users || []).forEach(function (u) { users[u.id] = u.name || u.username || ''; });
         var clients = {};
         U.arr('clients').forEach(function (c) { clients[c.id] = c.name || ''; });
+        function sortKey(t) {
+            var d = String(t.date || '');
+            if (d.length < 16) d = d.slice(0, 10) + 'T00:00';
+            return d + '|' + String(t.createdAt || '');
+        }
         var list = U.arr('transactions').slice().sort(function (a, b) {
-            var ka = String(a.date || '') + '|' + String(a.createdAt || '');
-            var kb = String(b.date || '') + '|' + String(b.createdAt || '');
+            var ka = sortKey(a), kb = sortKey(b);
             return ka < kb ? 1 : ka > kb ? -1 : 0;
         });
         var KIND = { give: 'أعطيت', take: 'أخذت', collect: 'تحصيل' };
         var CLS = { give: 'd', take: 'c', collect: 'c' };
         var rows = list.map(function (t) {
             /* السطر الرئيسي: تاريخ التحويل ووقته — وقت التسجيل مكانه شاشة الحركة بس */
-            var when = (A.dateLabel(t.date) || '') + (A.moveTime(t) ? ' · ' + A.moveTime(t) : '');
+            var dp = A.dateOnly(t.date).split('-');
+            var dm = dp.length === 3 ? dp[2] + '/' + dp[1] : A.dateOnly(t.date);
+            var when = dm + (A.moveTime(t) ? ' · ' + A.moveTime(t) : '');
             return '<div class="orow">' +
                 '<span class="otag ' + (CLS[t.kind] || 'd') + '">' + (KIND[t.kind] || t.kind) + '</span>' +
                 '<span class="omid"><span class="onm">' + A.esc(clients[t.clientId] || 'عميل محذوف') + '</span>' +
