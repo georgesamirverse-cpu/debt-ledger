@@ -533,7 +533,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v65 · 22/12 04:00';
+    var BUILD_STAMP = 'v68 · 22/12 04:01';
 
     var App = {
         endpoint: '',
@@ -691,7 +691,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     /* ---------- الشيت (فورم) ---------- */
     function openSheet(html, onMount) {
         var el = document.getElementById('sheet');
-        el.innerHTML = '<div class="panel">' + html + '</div>';
+        el.innerHTML = '<div class="panel" autocomplete="off">' + html + '</div>';
         el.hidden = false;
         el.onclick = function (e) { if (e.target === el) closeSheet(); };
         if (onMount) onMount(el.querySelector('.panel'));
@@ -2835,7 +2835,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="hint">اكتب المبلغ واضغط موافق — بيتحفظ على طول.</div><div id="f-err" class="err"></div>' +
             (segs ? '<div class="field"><label>نوع الحركة</label><div class="seg" id="f-kind">' + segs + '</div></div>' : '') +
             '<div class="amountrow">' +
-            '<input id="f-amount" class="bigamt" inputmode="decimal" autofocus placeholder="المبلغ" value="' +
+            '<input id="fq1" name="n1" class="bigamt" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly placeholder="المبلغ" value="' +
             A.esc(rec ? rec.amount : '') + '" />' +
             '<button class="btn okbtn" id="f-ok">موافق</button>' +
             '</div>' +
@@ -2910,7 +2910,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                                 sr.onresult = function (ev) {
                                     var txt = (ev.results && ev.results[0] && ev.results[0][0].transcript) || '';
                                     var amt = A.parseAmount(txt);
-                                    var el = document.getElementById('f-amount');
+                                    var el = document.getElementById('fq1');
                                     if (amt > 0 && el) el.value = String(amt);
                                     hint.textContent = 'سمعت: ' + txt + (amt > 0 ? ' — المبلغ ' + A.fmt(amt) : ' — اكتب المبلغ');
                                 };
@@ -2997,13 +2997,20 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                         { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
                 };
 
-                var amtEl = document.getElementById('f-amount');
+                var amtEl = document.getElementById('fq1');
+                /* الخانة مقفولة لحد أول لمسة — كده كروم ما بيعرضش شريط الحفظ */
+                if (amtEl) {
+                    var unlock = function () { amtEl.removeAttribute('readonly'); };
+                    amtEl.addEventListener('touchstart', unlock, { once: true });
+                    amtEl.addEventListener('mousedown', unlock, { once: true });
+                    amtEl.addEventListener('focus', unlock, { once: true });
+                }
                 if (amtEl) amtEl.onkeydown = function (e) {
                     if (e.key === 'Enter') { e.preventDefault(); var ok = document.getElementById('f-ok'); if (ok) ok.click(); }
                 };
                 submit('f-ok', function (done) {
                     var r = {
-                        id: rec ? rec.id : undefined, kind: chosen, amount: val('f-amount'),
+                        id: rec ? rec.id : undefined, kind: chosen, amount: val('fq1'),
                         /* التاريخ والوقت بيتسجلوا لوحدهم لحظة الحفظ */
                         date: (rec && rec.date) || A.todayStr(), note: (rec ? rec.note || '' : '')
                     };
