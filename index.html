@@ -665,7 +665,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v99 · 22/12 19:18';
+    var BUILD_STAMP = 'v100 · 22/12 19:22';
 
     var App = {
         endpoint: '',
@@ -1698,7 +1698,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (q) list = list.filter(function (c) {
             return (c.name || '').indexOf(q) >= 0 || (c.phone || '').indexOf(q) >= 0 ||
                 (c.address || '').indexOf(q) >= 0 || (c.area || '').indexOf(q) >= 0 ||
-                (c.notes || '').indexOf(q) >= 0 || A.machineOf(c).indexOf(q) >= 0;
+                (c.notes || '').indexOf(q) >= 0 || A.machinesOf(c).some(function (n) { return n.indexOf(q) >= 0; });
         });
         if (qa) list = list.filter(function (c) {
             return (c.area || '').indexOf(qa) >= 0 || (c.address || '').indexOf(qa) >= 0;
@@ -1732,7 +1732,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             return '<button class="row' + (late ? ' late' : '') + '" data-act="openClient" data-id="' + c.id + '" data-idx="' + idx + '">' +
                 handle +
                 '<span class="mid"><span class="nm">' + A.esc(c.name) + '</span>' +
-                (A.machineOf(c) ? '<span class="sub">مكنة ' + A.esc(A.machineOf(c)) + '</span>' : '') + '</span>' +
+                (A.machinesOf(c).length ? '<span class="sub">مكنة ' + A.esc(A.machinesText(c)) + '</span>' : '') + '</span>' +
                 '<span class="end"><span class="amt ' + (late || bal > 0 ? 'red' : 'green') + '">' + amount(Math.abs(bal)) + ' ' + A.cur + '</span></span></button>';
         }
         var groupMode = !q && !qa && (!A.state.sort || A.state.sort === 'area');
@@ -1932,8 +1932,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="ktitle">' + A.esc(c.name) + '</div>' +
             (isOwner()
                 ? '<button class="ksub kedit" data-act="editClient" data-id="' + c.id + '">' + A.esc(regName || c.area || '') +
-                  (A.machineOf(c) ? ' · مكنة ' + A.esc(A.machineOf(c)) : '') + '</button>'
-                : '<div class="ksub">' + A.esc(regName || c.area || '') + (A.machineOf(c) ? ' · مكنة ' + A.esc(A.machineOf(c)) : '') + '</div>') +
+                  (A.machinesOf(c).length ? ' · مكنة ' + A.esc(A.machinesText(c)) : '') + '</button>'
+                : '<div class="ksub">' + A.esc(regName || c.area || '') + (A.machinesOf(c).length ? ' · مكنة ' + A.esc(A.machinesText(c)) : '') + '</div>') +
             '</div>' +
             '<div class="wrap">' +
             '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
@@ -2007,15 +2007,31 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     /* ================= رقم المكنة ================= */
     /* بيتحفظ جوه «ملاحظات» العميل بصيغة ثابتة: مكنة: 12345 */
-    A.machineOf = function (c) {
-        var m = String((c && c.notes) || '').match(/مكنة\s*:\s*([^\n]+)/);
-        return m ? String(m[1]).trim() : '';
+    /* العميل ممكن يكون عنده أكتر من مكنة — بنخزنهم في سطر واحد: مكنة: 111، 222 */
+    A.machinesOf = function (c) {
+        var out = [], txt = String((c && c.notes) || '');
+        var re = /مكنة\s*:\s*([^\n]+)/g, m;
+        while ((m = re.exec(txt))) {
+            String(m[1]).split(/[\s,،/|]+/).forEach(function (x) {
+                x = String(x).trim();
+                if (x && out.indexOf(x) < 0) out.push(x);
+            });
+        }
+        return out;
     };
-    A.withMachine = function (notes, machine) {
+    A.machineOf = function (c) { return (A.machinesOf(c)[0] || ''); };
+    A.machinesText = function (c) { return A.machinesOf(c).join('، '); };
+    A.withMachines = function (notes, list) {
         var base = String(notes || '').replace(/مكنة\s*:\s*[^\n]*/g, '').replace(/\n{2,}/g, '\n').trim();
-        var mach = String(machine || '').trim();
-        if (!mach) return base;
-        return (base ? base + '\n' : '') + 'مكنة: ' + mach;
+        var nums = [];
+        (list || []).forEach(function (x) {
+            String(x).split(/[\s,،/|]+/).forEach(function (y) {
+                y = String(y).trim();
+                if (y && nums.indexOf(y) < 0) nums.push(y);
+            });
+        });
+        if (!nums.length) return base;
+        return (base ? base + '\n' : '') + 'مكنة: ' + nums.join('، ');
     };
 
     /* ================= صفحة المورد ================= */
@@ -3092,7 +3108,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="hint">الاسم والتليفون يكفوا. الباقي اختياري.</div><div id="f-err" class="err"></div>' +
             field('اسم العميل', 'f-name', c.name, 'autofocus') +
             field('التليفون', 'f-phone', c.phone, 'inputmode="tel"') +
-            field('رقم المكنة', 'f-machine', (A.machineOf ? A.machineOf(c) : ''), 'inputmode="numeric"') +
+            field('رقم المكنة (لو أكتر من واحد افصل بينهم بفاصلة)', 'f-machine', (A.machinesText ? A.machinesText(c) : ''), 'inputmode="numeric"') +
             field('العنوان', 'f-address', c.address) +
             field('رصيد أول المدة', 'f-open', c.openingBalance, 'inputmode="decimal"') +
             regionPicker(c.regionId || (isOwner() ? (U.D().regions[0] || {}).id : U.user().regionId)) +
@@ -3132,7 +3148,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     var rec = {
                         id: c.id, name: val('f-name'), phone: val('f-phone'), address: val('f-address'),
                         openingBalance: val('f-open') || 0,
-                        notes: A.withMachine(val('f-notes'), val('f-machine'))
+                        notes: A.withMachines(val('f-notes'), [val('f-machine')])
                     };
                     if (document.getElementById('f-area')) rec.areaId = val('f-area');
                     if (geo) rec.geo = geo;
