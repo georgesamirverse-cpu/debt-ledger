@@ -690,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v126 · 23/12 01:00';
+    var BUILD_STAMP = 'v127 · 23/12 01:20';
 
     var App = {
         endpoint: '',
@@ -2351,6 +2351,17 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         cashbook: 'دفتر النقدية', requests: 'طلب', custody: 'عهدة', users: 'مستخدم'
     };
 
+    /* شرايط المناطق — المالك بس */
+    function regionChips0(pick) {
+        if (!isOwner()) return '';
+        return '<div class="chips">' +
+            '<button class="chip' + (!pick ? ' on' : '') + '" data-act="repRegion" data-region="">كل المناطق</button>' +
+            (U.D().regions || []).map(function (r) {
+                return '<button class="chip' + (pick === r.id ? ' on' : '') + '" data-act="repRegion" data-region="' + r.id + '">' +
+                    A.esc(r.name) + '</button>';
+            }).join('') + '</div>';
+    }
+
     /* سطر تحت الجملة: المنطقة · الوقت · التاريخ — كل رقم معزول لوحده */
     function subLine(a) {
         var bits = [];
@@ -2403,6 +2414,28 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return bits.join(' ') + (tail.length ? ' · ' + tail.join(' · ') : '');
     }
     A.logLine = logLine;
+    /* تحصيل النهاردة مقسوم بالمنطقة — كل منطقة وإجمالي المناطق مع بعض */
+    function dayRegionCard() {
+        var t0 = A.todayStr();
+        var sums = {};
+        U.arr('transactions').forEach(function (t) {
+            if (t.kind !== 'collect' || String(t.date || '').slice(0, 10) !== t0) return;
+            var rid = t.regionId || '';
+            sums[rid] = (sums[rid] || 0) + Number(t.amount || 0);
+        });
+        var regs = (U.D().regions || []).filter(function (r) { return isOwner() || r.id === U.user().regionId; });
+        var tot = 0;
+        regs.forEach(function (r) { tot += sums[r.id] || 0; });
+        var rows = regs.map(function (r) {
+            var v = sums[r.id] || 0;
+            return '<div class="kva"><span class="k">' + A.esc(r.name) + '</span>' +
+                '<span class="v" style="color:var(--green)">' + amount(v) + ' ' + A.cur + '</span></div>';
+        }).join('') || '<div class="empty">مفيش مناطق مسجلة</div>';
+        return '<div class="card"><h3>تحصيل النهاردة بالمنطقة</h3>' + rows +
+            '<div class="kva tot"><span class="k">الإجمالي</span>' +
+            '<span class="v" style="color:var(--green)">' + amount(tot) + ' ' + A.cur + '</span></div></div>';
+    }
+
     A.views.reports = function () {
         var month = A.todayStr().slice(0, 7);
         var pick = A.state.repRegion || '';
@@ -2411,15 +2444,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         U.arr('transactions').forEach(function (t) {
             if (t.kind === 'collect' && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
         });
-        var regionChips = '';
-        if (isOwner()) {
-            regionChips = '<div class="chips">' +
-                '<button class="chip' + (!pick ? ' on' : '') + '" data-act="repRegion" data-region="">كل المناطق</button>' +
-                (U.D().regions || []).map(function (r) {
-                    return '<button class="chip' + (pick === r.id ? ' on' : '') + '" data-act="repRegion" data-region="' + r.id + '">' +
-                        A.esc(r.name) + '</button>';
-                }).join('') + '</div>';
-        }
+        var regionChips = regionChips0(pick);
         /* تقرير التحصيل: قرى المنطقة ومحصّلها */
         var areaRows = '';
         if (pick) {
@@ -2454,6 +2479,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="wrap">' + regionChips +
             '<button class="btn ghost" data-act="go" data-route="ops" style="margin-bottom:10px">تقارير مفصله</button>' +
             U.todayCard() + U.dueLine() +
+            dayRegionCard() +
             '<div class="btnrow"><div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل ' + A.esc(month) + '</div>' +
             '<div style="font-size:20px;font-weight:700;color:var(--green)">' + amount(monthCollect) + '</div></div>' +
             '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي مستحق</div>' +
@@ -2483,30 +2509,78 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var clients = {};
         U.arr('clients').forEach(function (c) { clients[c.id] = c.name || ''; });
         function sortKey(t) {
-            var d = String(t.date || '');
-            if (d.length < 16) d = d.slice(0, 10) + 'T00:00';
-            return d + '|' + String(t.createdAt || '');
+            var dd = String(t.date || '');
+            if (dd.length < 16) dd = dd.slice(0, 10) + 'T00:00';
+            return dd + '|' + String(t.createdAt || '');
         }
-        var list = U.arr('transactions').slice().sort(function (a, b) {
+        var all = U.arr('transactions').slice().sort(function (a, b) {
             var ka = sortKey(a), kb = sortKey(b);
             return ka < kb ? 1 : ka > kb ? -1 : 0;
         });
+        var pick = A.state.repRegion || '';
+        var list = all.filter(function (t) { return !pick || t.regionId === pick; });
         var KIND = { give: 'أعطيت', take: 'أخذت', collect: 'تحصيل' };
         var CLS = { give: 'd', take: 'c', collect: 'c' };
+
+        /* إجماليات كل منطقة: تحصيل وأعطيت وأخذت — والإجمالي مع بعض */
+        function blank() { return { collect: 0, give: 0, take: 0, n: 0 }; }
+        function addRow(s, t) {
+            var k = t.kind === 'give' ? 'give' : t.kind === 'collect' ? 'collect' : 'take';
+            s[k] += Number(t.amount || 0); s.n++;
+        }
+        var byReg = {}, tot = blank();
+        all.forEach(function (t) {
+            var rid = t.regionId || '';
+            if (!byReg[rid]) byReg[rid] = blank();
+            addRow(byReg[rid], t); addRow(tot, t);
+        });
+        var regs = (d.regions || []);
+        var regRows = regs.map(function (r) {
+            var s = byReg[r.id] || blank();
+            return '<tr' + (pick === r.id ? ' style="background:var(--blue-soft,#e8f0fe)"' : '') + '>' +
+                '<td>' + A.esc(r.name) + '</td>' +
+                '<td>' + s.n + '</td>' +
+                '<td style="color:var(--green)">' + amount(s.collect) + '</td>' +
+                '<td style="color:var(--red)">' + amount(s.give) + '</td>' +
+                '<td style="color:var(--green)">' + amount(s.take) + '</td></tr>';
+        }).join('');
+        var rest = blank();
+        Object.keys(byReg).forEach(function (rid) {
+            var known = regs.some(function (r) { return r.id === rid; });
+            if (!known) { var s = byReg[rid]; rest.collect += s.collect; rest.give += s.give; rest.take += s.take; rest.n += s.n; }
+        });
+        if (rest.n) regRows += '<tr><td class="muted">بدون منطقة</td><td>' + rest.n + '</td>' +
+            '<td style="color:var(--green)">' + amount(rest.collect) + '</td>' +
+            '<td style="color:var(--red)">' + amount(rest.give) + '</td>' +
+            '<td style="color:var(--green)">' + amount(rest.take) + '</td></tr>';
+        var totRow = '<tr style="font-weight:700;border-top:2px solid #eef1f5"><td>الإجمالي</td><td>' + tot.n + '</td>' +
+            '<td style="color:var(--green)">' + amount(tot.collect) + '</td>' +
+            '<td style="color:var(--red)">' + amount(tot.give) + '</td>' +
+            '<td style="color:var(--green)">' + amount(tot.take) + '</td></tr>';
+        var sumCard = '<div class="card"><h3>الإجماليات بالمنطقة</h3>' +
+            '<table class="tbl"><thead><tr><th>المنطقة</th><th>حركات</th><th>تحصيل</th><th>أعطيت</th><th>أخذت</th></tr></thead>' +
+            '<tbody>' + regRows + totRow + '</tbody></table></div>';
+
+        var regName = {};
+        regs.forEach(function (r) { regName[r.id] = r.name || ''; });
         var rows = list.map(function (t) {
-            /* السطر الرئيسي: تاريخ التحويل ووقته — وقت التسجيل مكانه شاشة الحركة بس */
             var when = (A.fullDate(t.date) || '') + (A.moveTime(t) ? ' · ' + A.moveTime(t) : '');
+            var rn = regName[t.regionId] || '';
             return '<div class="orow">' +
                 '<span class="otag ' + (CLS[t.kind] || 'd') + '">' + (KIND[t.kind] || t.kind) + '</span>' +
                 '<span class="omid"><span class="onm">' + A.esc(clients[t.clientId] || 'عميل محذوف') + '</span>' +
-                '<span class="osub">' + A.esc(when) + '</span></span>' +
+                '<span class="osub">' + A.esc(when) + (rn ? ' · ' + A.esc(rn) : '') + '</span></span>' +
                 '<span class="oamt ' + (CLS[t.kind] || 'd') + '">' + A.fmt(t.amount) + ' <small>' + A.cur + '</small></span>' +
                 '</div>';
         }).join('');
+        var pickTotal = list.reduce(function (n, t) { return n + Number(t.amount || 0); }, 0);
         return A.khead('تقارير مفصله', 'reports') +
-            '<div class="wrap">' +
-            (list.length ? '<div class="olist">' + rows + '</div>' +
-                '<div class="onote">الأحدث فوق · كل سطر: نوع الحركة والعميل وتاريخ التحويل والمبلغ</div>'
+            '<div class="wrap">' + regionChips0(pick) + sumCard +
+            (list.length ? '<div class="card" style="padding:0 0 2px"><h3 style="padding:10px 14px 0;margin:0">' +
+                (pick ? 'حركات ' + A.esc(U.regionName(pick)) : 'كل الحركات') +
+                ' <small class="muted">· ' + list.length + ' حركة</small></h3>' +
+                '<div class="olist">' + rows + '</div></div>' +
+                '<div class="onote">الأحدث فوق · كل سطر: نوع الحركة والعميل وتاريخ التحويل والمنطقة</div>'
                 : '<div class="card"><div class="empty">مفيش حركات مسجلة لسه</div></div>' +
                   '<div class="onote">أول ما تتسجل حركة أعطيت أو أخذت تظهر هنا فوق، الأحدث الأول</div>') +
             '</div>';
