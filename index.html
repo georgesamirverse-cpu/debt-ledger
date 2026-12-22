@@ -610,6 +610,11 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .kbox input { -webkit-appearance: none; appearance: none; }
 .bigamt { -webkit-user-select: text; user-select: text; }
 
+/* ---- v92: شريط الحركة يطلع فوق الكيبورد ---- */
+.sheet.sheet-top { align-items: flex-start; padding-top: 6vh; }
+.sheet.sheet-top .panel { border-radius: 22px; max-height: 74vh; animation: none; }
+@media (max-height: 700px) { .sheet.sheet-top { padding-top: 2vh; } .sheet.sheet-top .panel { max-height: 82vh; } }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -640,7 +645,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v91 · 22/12 15:05';
+    var BUILD_STAMP = 'v92 · 22/12 15:08';
 
     var App = {
         endpoint: '',
@@ -3349,6 +3354,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                         { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
                 };
 
+                /* الشريط يطلع لفوق عشان الكيبورد ما يغطيش الخانات */
+                try {
+                    var sh = document.querySelector('.sheet');
+                    if (sh) {
+                        sh.classList.add('sheet-top');
+                        var pn = sh.querySelector('.panel');
+                        if (pn) pn.classList.add('panel-top');
+                    }
+                } catch (e) {}
                 var amtEl = document.getElementById('fq1');
                 /* الخانة مفتوحة على طول: أول لمسة بتفتح كيبورد الأرقام من غير لمسة تانية */
                 if (amtEl) {
