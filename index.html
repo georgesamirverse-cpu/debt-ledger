@@ -635,6 +635,10 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 /* ---- v99: سطر المنطقة/المكنة بيفتح تعديل بيانات العميل ---- */
 .csheet .kedit { display: block; margin: 2px auto 0; background: none; border: 0; padding: 2px 6px; color: var(--ink-2); font-size: 12px; font-weight: 500; }
 
+.daterow{display:flex;gap:8px}
+.daterow input{flex:1;min-width:0}
+.hint2{font-size:12.5px;color:var(--ink-2);margin:2px 2px 10px}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -665,7 +669,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v100 · 22/12 19:22';
+    var BUILD_STAMP = 'v101 · 22/12 21:30';
 
     var App = {
         endpoint: '',
@@ -755,8 +759,22 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
     function todayStr() { return new Date().toISOString().slice(0, 10); }
+    function dateOnly(d) { return String(d === null || d === undefined ? '' : d).slice(0, 10); }
+    /* وقت التحويل بيتخزن جوه نفس خانة التاريخ بالشكل 2026-12-22T08:21 */
+    function transferTime(d) {
+        var s = String(d || '');
+        return s.length >= 16 ? s.slice(11, 16) : '';
+    }
+    /* وقت التسجيل (لحظة الحفظ) */
+    function timeLabel(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
     function dateLabel(d) {
         if (!d) return '';
+        d = dateOnly(d);
         var t = todayStr();
         var y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
         if (d === t) return 'النهاردة';
@@ -818,6 +836,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     App.cur = '<bdi dir="ltr">ج.م</bdi>';
     App.fmt = fmt; App.money = money; App.esc = esc; App.todayStr = todayStr;
     App.dateLabel = dateLabel; App.kindPill = kindPill; App.toast = toast;
+    App.dateOnly = dateOnly; App.transferTime = transferTime; App.timeLabel = timeLabel;
     App.parseAmount = parseAmount; App.matchClient = matchClient; App.normAr = normAr; App.fixDigits = fixDigits;
 
     /* ---------- الشيت (فورم) ---------- */
@@ -1497,7 +1516,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     function todayCollections() {
         var t = A.todayStr(), n = 0;
-        arr('transactions').forEach(function (x) { if (x.kind === 'collect' && x.date === t) n += Number(x.amount || 0); });
+        arr('transactions').forEach(function (x) { if (x.kind === 'collect' && String(x.date || '').slice(0, 10) === t) n += Number(x.amount || 0); });
         return n;
     }
     function totalReceivable() {
@@ -1532,7 +1551,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     function whenLabel(rec) {
         var parts = [A.dateLabel(rec.date)];
-        var t = timeOf(rec.createdAt);
+        var t = A.transferTime(rec.date) || timeOf(rec.createdAt);
         if (t) parts.push(t);
         return parts.join(' · ');
     }
@@ -1594,7 +1613,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var day = 0, dayCount = 0, monthSum = 0;
         arr('transactions').forEach(function (x) {
             if (x.kind !== 'collect') return;
-            var d = String(x.date || '');
+            var d = String(x.date || '').slice(0, 10);
             if (d === t) { day += Number(x.amount || 0); dayCount++; }
             if (d.slice(0, 7) === month) monthSum += Number(x.amount || 0);
         });
@@ -1898,8 +1917,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
         function kWhen(t) {
             var today = A.todayStr ? A.todayStr() : '';
-            var d = String(t.date || '');
-            var tm = timeOf(t.createdAt) || '';
+            var d = String(t.date || '').slice(0, 10);
+            var tm = A.transferTime(t.date) || timeOf(t.createdAt) || '';
             var day = (d && today && d === today) ? 'اليوم' : A.dateLabel(d);
             return day + (tm ? ' ساعة ' + tm : '');
         }
@@ -1995,8 +2014,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (c ? kv('العميل', A.esc(c.name) + (regName ? ' <span class="mk2">' + A.esc(regName) + '</span>' : '')) : kv('العميل', 'عميل محذوف')) +
             kv('النوع', lbl, cls) +
             kv('سجّلها', A.esc(who || '—')) +
-            kv('التاريخ', A.esc(when || '—')) +
-            kv('الساعة', A.esc(tm || '—')) +
+            kv('تاريخ التحويل', A.esc((A.dateLabel(t.date) || '—') + (A.transferTime(t.date) ? ' · ' + A.transferTime(t.date) : ''))) +
+            kv('تاريخ التسجيل', A.esc((A.dateLabel(String(t.createdAt || '').slice(0, 10)) || '—') + (A.timeLabel(t.createdAt) ? ' · ' + A.timeLabel(t.createdAt) : ''))) +
             kv('الرصيد بعد الحركة', after === null ? '—' : '<bdi dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur, cls) +
             (t.note ? kv('ملاحظة', A.esc(t.note)) : '') +
             '</div>' +
@@ -2370,7 +2389,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var CLS = { give: 'd', take: 'c', collect: 'c' };
         var rows = list.map(function (t) {
             var who = users[t.createdBy] || '';
-            var when = (A.dateLabel(t.date) || '') + (tOf(t.createdAt) ? ' · ' + tOf(t.createdAt) : '');
+            var when = (A.dateLabel(t.date) || '') + ((A.transferTime(t.date) || tOf(t.createdAt)) ? ' · ' + (A.transferTime(t.date) || tOf(t.createdAt)) : '');
             return '<div class="orow">' +
                 '<span class="otag ' + (CLS[t.kind] || 'd') + '">' + (KIND[t.kind] || t.kind) + '</span>' +
                 '<span class="omid"><span class="onm">' + A.esc(clients[t.clientId] || 'عميل محذوف') + '</span>' +
@@ -2547,7 +2566,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var sums = {};
         U.arr('transactions').forEach(function (x) {
             if (x.kind !== 'collect' || x.createdBy !== c.userId) return;
-            var d = String(x.date || ''), aid = clientArea[x.clientId] || '';
+            var d = String(x.date || '').slice(0, 10), aid = clientArea[x.clientId] || '';
             if (!sums[aid]) sums[aid] = { today: 0, month: 0, count: 0 };
             if (d === t) sums[aid].today += Number(x.amount || 0);
             if (d.slice(0, 7) === month) { sums[aid].month += Number(x.amount || 0); sums[aid].count++; }
@@ -3235,6 +3254,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var geo = (rec && rec.geo) || null;
         var photo = (rec && rec.photoId) ? { id: rec.photoId } : null;
         var voice = (rec && rec.voiceId) ? { id: rec.voiceId } : null;
+        /* تاريخ التحويل (زي ما هو في كناش) · تاريخ التسجيل (لحظة الحفظ عندنا) */
+        var nowD = new Date();
+        var nowTime = ('0' + nowD.getHours()).slice(-2) + ':' + ('0' + nowD.getMinutes()).slice(-2);
+        var tDate = rec ? A.dateOnly(rec.date) : A.todayStr();
+        var tTime = rec ? A.transferTime(rec.date) : nowTime;
+        var regLabel = rec ? (A.dateLabel(String(rec.createdAt || '').slice(0, 10)) + (A.timeLabel(rec.createdAt) ? ' · ' + A.timeLabel(rec.createdAt) : '')) : '';
 
         A.openSheet('<div class="shead">' +
             '<h3>' + (rec ? 'تعديل حركة' : 'تحصيلة جديدة') + '</h3></div>' +
@@ -3245,6 +3270,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             A.esc(rec ? rec.amount : '') + '" />' +
             '<button class="btn okbtn ' + (cur === 'take' ? 'take' : 'give') + '" id="f-ok">تسجيل</button>' +
             '</div>' +
+            (isSupplier ? '' :
+                '<div class="field"><label>تاريخ التحويل</label><div class="daterow">' +
+                '<input id="f-tdate" type="date" value="' + A.esc(tDate) + '" />' +
+                '<input id="f-ttime" type="time" value="' + A.esc(tTime) + '" />' +
+                '</div></div>' +
+                (regLabel ? '<div class="hint2">تاريخ التسجيل: ' + A.esc(regLabel) + '</div>' : '')
+            ) +
             '<div class="media" id="m-box"></div>' +
             '<input type="file" id="in-cam" accept="image/*" capture="environment" style="display:none" />' +
             '<input type="file" id="in-studio" accept="image/*" style="display:none" />' +
@@ -3431,8 +3463,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 submit('f-ok', function (done) {
                     var r = {
                         id: rec ? rec.id : undefined, kind: chosen, amount: val('fq1'),
-                        /* التاريخ والوقت بيتسجلوا لوحدهم لحظة الحفظ */
-                        date: (rec && rec.date) || A.todayStr(), note: (rec ? rec.note || '' : '')
+                        /* تاريخ التحويل اللي بيدخله، ووقت التسجيل بيتسجل لوحده من السيرفر */
+                        date: (function () {
+                            var d = (isSupplier ? '' : val('f-tdate')) || A.todayStr();
+                            var tm = isSupplier ? '' : val('f-ttime');
+                            return tm ? d + 'T' + tm : d;
+                        })(),
+                        note: (rec ? rec.note || '' : '')
                     };
                     if (!(Number(r.amount) > 0)) return done('اكتب مبلغ أكبر من صفر');
                     if (isSupplier) r.supplierId = refId; else r.clientId = refId;
