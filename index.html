@@ -390,7 +390,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 
 /* ---------- كارت العميل على شكل كناش ---------- */
 .khead{position:relative;text-align:center;padding:14px 46px 6px}
-.khead .kback{position:absolute;inset-inline-start:10px;top:10px;background:none;border:0;color:var(--blue);padding:6px}
+.khead .kback{position:absolute;left:6px;top:6px;background:none;border:0;color:var(--blue);padding:10px;line-height:0}
 .khead .ktitle{font-size:19px;font-weight:800;color:var(--blue)}
 .khead .ksub{font-size:12px;color:var(--ink-2);margin-top:2px}
 .kbalcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;text-align:center;margin:10px 14px 0}
@@ -436,6 +436,9 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .fsopt{padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:13px}
 .fsopt.on{background:var(--blue-soft);border-color:var(--blue-soft-2);color:var(--blue-d)}
 
+.khead .kback span{font-size:15px;font-weight:700;margin-inline-start:4px}
+.khead .kback{display:flex;align-items:center;gap:2px}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -466,7 +469,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v31 · 22/12 02:45';
+    var BUILD_STAMP = 'v32 · 22/12 02:47';
 
     var App = {
         endpoint: '',
@@ -1448,7 +1451,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     /* ================= الموردين ================= */
     A.views.suppliers = function () {
-        var list = arr('suppliers').slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+        var sq = String(A.state.supQ || '').trim();
+        var ssort = A.state.supSort || 'name';
+        var list = arr('suppliers').slice();
+        if (sq) list = list.filter(function (x) { return String(x.name || '').indexOf(sq) >= 0 || String(x.phone || '').indexOf(sq) >= 0; });
+        if (ssort === 'amount') list.sort(function (a, b) { return Number(b.balance || 0) - Number(a.balance || 0); });
+        else if (ssort === 'recent') list.sort(function (a, b) { return String(b.lastMove || '').localeCompare(String(a.lastMove || '')); });
+        else list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
         var rows = list.map(function (s) {
             var bal = Number(s.balance || 0);
             return '<button class="row" data-act="openSupplier" data-id="' + s.id + '">' +
@@ -1456,7 +1465,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="mid"><span class="nm">' + A.esc(s.name) + '</span>' +
                 '<span class="sub">' + A.esc(daysSince(s.lastMove) || 'مفيش حركات') + '</span></span>' +
                 '<span class="end"><span class="amt ' + (bal > 0 ? 'red' : bal < 0 ? 'green' : '') + '">' + amount(Math.abs(bal)) + ' ' + A.cur + '</span>' +
-                '<span class="dir">' + (bal > 0 ? 'عليه' : 'ليه') + '</span></span></button>';
+                '<span class="dir">' + (bal > 0 ? 'أعطيت' : bal < 0 ? 'أخذت' : 'مسدد') + '</span></span></button>';
         }).join('') || '<div class="empty">مفيش موردين — اضغط «إضافة مورد»</div>';
         return '<div class="topbar"><div class="acts">' +
             '<button class="sq" data-act="toggleAmounts">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
@@ -1465,6 +1474,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="seg2">' +
             '<button data-act="go" data-route="home">العملاء <span class="cnt">' + arr('clients').length + '</span></button>' +
             '<button class="on" data-act="go" data-route="suppliers">الموردين <span class="cnt">' + list.length + '</span></button>' +
+            '</div>' +
+            '<div class="ksearch">' +
+            '<button class="kfilter" data-act="supFilter">' + A.ic('sliders', 22) + '</button>' +
+            '<div class="kbox"><input id="qs" placeholder="البحث" value="' + A.esc(sq) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
             '</div>' +
             '<div class="sec"><h2>الموردين <span>(' + list.length + ')</span></h2></div>' +
             '<div class="rows">' + rows + '</div>' +
@@ -1523,7 +1536,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
         var tel = c.phone ? String(c.phone).replace(/[^\d+]/g, '') : '';
         return '<div class="khead">' +
-            '<button class="kback" data-act="go" data-route="home">' + A.ic('back', 20) + '</button>' +
+            '<button class="kback" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
             '<div class="ktitle">' + A.esc(c.name) + '</div>' +
             '<div class="ksub">' + (c.phone ? 'اضغط هنا لمعلومات الاتصال' : 'مفيش رقم مسجل') + '</div>' +
             '</div>' +
@@ -1639,6 +1652,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     A._afterSearch = function () {
         bindSearch('q', 'search');
+        bindSearch('qs', 'supQ');
         bindSearch('qa', 'searchArea');
     };
     function bindSearch(id, key) {
@@ -2238,6 +2252,29 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 };
                 var x = document.getElementById('fs-x');
                 if (x) x.onclick = A.closeSheet;
+            });
+    };
+
+    A.actions.supFilter = function () {
+        var cur = A.state.supSort || 'name';
+        var opts = [['name', 'الحروف الأبجدية'], ['amount', 'أكبر مبلغ'], ['recent', 'المعاملات الجديدة']];
+        A.openSheet('<div class="fshead"><button class="fsx" id="sf-x">✕</button><h3 style="margin:0">ترتيب الموردين</h3></div>' +
+            '<div class="fsgrid" style="grid-template-columns:1fr">' + opts.map(function (o) {
+                return '<button class="fsopt' + (cur === o[0] ? ' on' : '') + '" data-sf="' + o[0] + '">' + o[1] + '</button>';
+            }).join('') + '</div>' +
+            '<button class="btn" id="sf-apply" style="margin-top:14px">ترتيب</button>',
+            function (panel) {
+                var pick = cur;
+                panel.querySelectorAll('[data-sf]').forEach(function (b) {
+                    b.onclick = function () {
+                        pick = b.getAttribute('data-sf');
+                        panel.querySelectorAll('[data-sf]').forEach(function (x) { x.classList.toggle('on', x === b); });
+                    };
+                });
+                document.getElementById('sf-apply').onclick = function () {
+                    A.state.supSort = pick; A.closeSheet(); A.render();
+                };
+                document.getElementById('sf-x').onclick = A.closeSheet;
             });
     };
 
