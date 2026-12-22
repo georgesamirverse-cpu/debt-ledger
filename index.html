@@ -505,7 +505,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v56 · 22/12 03:35';
+    var BUILD_STAMP = 'v57 · 22/12 03:37';
 
     var App = {
         endpoint: '',
@@ -2761,7 +2761,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             A.esc(rec ? rec.amount : '') + '" />' +
             '<button class="btn okbtn" id="f-ok">موافق</button>' +
             '</div>' +
-            field('التاريخ', 'f-date', (rec && rec.date) || A.todayStr(), 'type="date"') +
             '<div class="media" id="m-box"></div>' +
             '<input type="file" id="in-cam" accept="image/*" capture="environment" style="display:none" />' +
             '<input type="file" id="in-studio" accept="image/*" style="display:none" />' +
@@ -2927,7 +2926,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 submit('f-ok', function (done) {
                     var r = {
                         id: rec ? rec.id : undefined, kind: chosen, amount: val('f-amount'),
-                        date: val('f-date'), note: (rec ? rec.note || '' : '')
+                        /* التاريخ والوقت بيتسجلوا لوحدهم لحظة الحفظ */
+                        date: (rec && rec.date) || A.todayStr(), note: (rec ? rec.note || '' : '')
                     };
                     if (!(Number(r.amount) > 0)) return done('اكتب مبلغ أكبر من صفر');
                     if (isSupplier) r.supplierId = refId; else r.clientId = refId;
