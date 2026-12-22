@@ -557,6 +557,10 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .csheet .krow .kmid { justify-self: center; align-items: center; text-align: center; min-width: 0; }
 .csheet .krow .kend { justify-self: start; align-items: flex-start; text-align: start; }
 
+/* ---- v80: حفظ فوري ---- */
+.kpend { font-size: 10px; font-weight: 700; color: var(--ink-2); }
+.kfail { font-size: 10px; font-weight: 700; color: var(--red); }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -587,7 +591,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v79 · 22/12 04:26';
+    var BUILD_STAMP = 'v80 · 22/12 04:31';
 
     var App = {
         endpoint: '',
@@ -954,7 +958,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var last = Number(LS.get('dl.snapAt') || 0), now = Date.now();
             if (now - last >= SNAP_EVERY_MS) {
                 LS.set('dl.snapAt', now);
-                api('snapshot', {}).catch(function (e) { fail('النسخة التلقائية فشلت: ' + ((e && e.message) || 'خطأ')); });
                 api('snapshot', {}).then(function (res) {
                     if (res && res.snapshot && App.state.data) {
                         App.state.data.lastSnapshot = { at: res.snapshot.at, id: res.snapshot.id };
@@ -1050,6 +1053,93 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         });
     }
     App.mutate = mutate;
+
+    /* ---------- حفظ فوري: السطر بيظهر على طول والطلب بيمشي في الخلفية ---------- */
+    function adjustBalance(entity, rec, dir) {
+        var d = App.state.data; if (!d || !rec) return;
+        var v = Number(rec.amount || 0) * (rec.kind === 'give' ? 1 : -1) * dir;
+        if (entity === 'transactions') {
+            (d.clients || []).forEach(function (c) { if (c.id === rec.clientId) c.balance = Number(c.balance || 0) + v; });
+        } else if (entity === 'supplierTx') {
+            (d.suppliers || []).forEach(function (s) { if (s.id === rec.supplierId) s.balance = Number(s.balance || 0) + v; });
+        }
+    }
+    function localSave(entity, record) {
+        var d = App.state.data; if (!d) return null;
+        var list = d[entity] || (d[entity] = []);
+        var rec = {};
+        for (var k in record) rec[k] = record[k];
+        rec.id = 'tmp-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+        rec.date = rec.date || App.todayStr();
+        rec.createdAt = new Date().toISOString();
+        rec.createdBy = (App.state.user || {}).id || '';
+        rec.deletedAt = '';
+        if (!rec.regionId) {
+            if (entity === 'transactions') (d.clients || []).forEach(function (c) { if (c.id === rec.clientId) rec.regionId = c.regionId; });
+            else if (entity === 'supplierTx') (d.suppliers || []).forEach(function (s) { if (s.id === rec.supplierId) rec.regionId = s.regionId; });
+        }
+        rec._pending = true;
+        list.push(rec);
+        adjustBalance(entity, rec, 1);
+        render();
+        return { rec: rec };
+    }
+    function localConfirm(entity, local, res) {
+        var d = App.state.data; if (!d || !local || !local.rec) return;
+        var srv = res && res.record;
+        if (srv && srv.id) {
+            var old = local.rec;
+            var i = (d[entity] || []).indexOf(old);
+            if (i >= 0) {
+                for (var k in srv) old[k] = srv[k];
+                old._pending = false;
+                old._failed = false;
+            }
+        } else if (local.rec) {
+            local.rec._pending = false;
+        }
+        render();
+    }
+    function localRevert(entity, local) {
+        var d = App.state.data; if (!d || !local || !local.rec) return;
+        var list = d[entity] || [];
+        var i = list.indexOf(local.rec);
+        if (i >= 0) { list.splice(i, 1); adjustBalance(entity, local.rec, -1); }
+        render();
+    }
+    function localFail(entity, local) {
+        if (!local || !local.rec) return;
+        local.rec._pending = false;
+        local.rec._failed = true;
+        render();
+    }
+    function saveNow(entity, record, payload, opts) {
+        opts = opts || {};
+        var local = opts.local || localSave(entity, record);
+        var attempt = 0;
+        function tryIt() {
+            attempt++;
+            return api('save', payload).then(function (res) {
+                localConfirm(entity, local, res);
+                if (opts.onDone) opts.onDone(null, res);
+                return res;
+            }).catch(function (err) {
+                if (attempt < 3) {
+                    return new Promise(function (r) { setTimeout(r, 2500 * attempt); }).then(tryIt);
+                }
+                try {
+                    App.state.queue.push({ op: 'save', payload: payload, at: Date.now() });
+                    saveQueue();
+                } catch (e) {}
+                localFail(entity, local);
+                if (opts.onDone) opts.onDone(err);
+                throw err;
+            });
+        }
+        return tryIt();
+    }
+    App.saveNow = saveNow;
+    App.localRevert = localRevert;
 
     function afterWrite(res, msg) {
         if (res && res.queued) toast('اتحفظ على الموبايل، هيتزامن لما النت يرجع');
@@ -1736,6 +1826,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="kend ' + cls + '">' +
                 '<span class="kamt">' + A.fmt(t.amount) + ' <span class="kcur">' + A.cur + '</span></span>' +
                 '<span class="klbl">' + lbl + '</span>' +
+                (t._pending ? '<span class="kpend">بيتحفظ…</span>' : (t._failed ? '<span class="kfail">مش محفوظ</span>' : '')) +
                 '</span></button>';
         }).join('');
 
@@ -2783,6 +2874,16 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     function saveRecord(entity, record, extra, onDone) {
         var payload = { entity: entity, record: record };
         if (extra) for (var k in extra) payload[k] = extra[k];
+        /* حركة جديدة: بتظهر على طول والسجل بيتبعت في الخلفية — مفيش انتظار للسيرفر */
+        if (!record.id && (entity === 'transactions' || entity === 'supplierTx') && A.saveNow) {
+            onDone(null);
+            A.saveNow(entity, record, payload, {
+                onDone: function (err) {
+                    if (err) A.toast('الحركة لسه مش محفوظة: ' + failText(err) + ' — بنحاول تاني لوحدنا');
+                }
+            }).catch(function () {});
+            return;
+        }
         A.mutate('save', payload).then(function (res) {
             onDone(null);
             A.afterWrite(res, record.id ? 'اتعدّل' : 'اتسجل');
