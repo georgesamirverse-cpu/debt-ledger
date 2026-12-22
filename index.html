@@ -669,7 +669,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v101 · 22/12 21:30';
+    var BUILD_STAMP = 'v102 · 22/12 21:33';
 
     var App = {
         endpoint: '',
@@ -772,6 +772,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (isNaN(d.getTime())) return '';
         return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
     }
+    function fullDate(d) {
+        d = dateOnly(d);
+        var p = d.split('-');
+        return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d;
+    }
     function dateLabel(d) {
         if (!d) return '';
         d = dateOnly(d);
@@ -836,7 +841,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     App.cur = '<bdi dir="ltr">ج.م</bdi>';
     App.fmt = fmt; App.money = money; App.esc = esc; App.todayStr = todayStr;
     App.dateLabel = dateLabel; App.kindPill = kindPill; App.toast = toast;
-    App.dateOnly = dateOnly; App.transferTime = transferTime; App.timeLabel = timeLabel;
+    App.dateOnly = dateOnly; App.transferTime = transferTime; App.timeLabel = timeLabel; App.fullDate = fullDate;
     App.parseAmount = parseAmount; App.matchClient = matchClient; App.normAr = normAr; App.fixDigits = fixDigits;
 
     /* ---------- الشيت (فورم) ---------- */
@@ -2014,8 +2019,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (c ? kv('العميل', A.esc(c.name) + (regName ? ' <span class="mk2">' + A.esc(regName) + '</span>' : '')) : kv('العميل', 'عميل محذوف')) +
             kv('النوع', lbl, cls) +
             kv('سجّلها', A.esc(who || '—')) +
-            kv('تاريخ التحويل', A.esc((A.dateLabel(t.date) || '—') + (A.transferTime(t.date) ? ' · ' + A.transferTime(t.date) : ''))) +
-            kv('تاريخ التسجيل', A.esc((A.dateLabel(String(t.createdAt || '').slice(0, 10)) || '—') + (A.timeLabel(t.createdAt) ? ' · ' + A.timeLabel(t.createdAt) : ''))) +
+            kv('تاريخ التحويل', A.esc((A.fullDate(t.date) || '—') + (A.transferTime(t.date) ? ' · ' + A.transferTime(t.date) : ''))) +
+            kv('تاريخ التسجيل', A.esc((A.fullDate(String(t.createdAt || '').slice(0, 10)) || '—') + (A.timeLabel(t.createdAt) ? ' · ' + A.timeLabel(t.createdAt) : ''))) +
             kv('الرصيد بعد الحركة', after === null ? '—' : '<bdi dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur, cls) +
             (t.note ? kv('ملاحظة', A.esc(t.note)) : '') +
             '</div>' +
