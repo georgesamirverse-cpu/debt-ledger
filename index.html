@@ -483,7 +483,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v43 · 22/12 03:04';
+    var BUILD_STAMP = 'v44 · 22/12 03:05';
 
     var App = {
         endpoint: '',
@@ -1372,10 +1372,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             return '<button class="row' + (late ? ' late' : '') + '" data-act="openClient" data-id="' + c.id + '" data-idx="' + idx + '">' +
                 handle +
                 '<span class="badge' + (late ? ' late' : '') + '">' + A.esc((c.name || '؟').trim().slice(0, 1)) + '</span>' +
-                '<span class="mid"><span class="nm">' + A.esc(c.name) + '</span>' +
-                '<span class="sub">' + (al ? A.esc(al) + ' · ' : '') + A.esc(daysSince(c.lastMove) || 'مفيش حركات') + '</span></span>' +
-                '<span class="end"><span class="amt ' + (late || bal > 0 ? 'red' : bal < 0 ? 'green' : '') + '">' + amount(Math.abs(bal)) + ' ' + A.cur + '</span>' +
-                '<span class="dir">' + (bal === 0 ? 'مسدد' : late ? 'متأخر' : dir) + '</span></span></button>';
+                '<span class="mid"><span class="nm">' + A.esc(c.name) + '</span></span>' +
+                '<span class="end"><span class="amt ' + (late || bal > 0 ? 'red' : bal < 0 ? 'green' : '') + '">' + amount(Math.abs(bal)) + ' ' + A.cur + '</span></span></button>';
         }
         var groupMode = !q && !qa && (!A.state.sort || A.state.sort === 'area');
         var rows;
