@@ -536,6 +536,13 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .mk2 { font-size: 12px; color: var(--ink-2); font-weight: 600; }
 .mv bdi { font-family: "IBM Plex Sans Arabic", "Noto Kufi Arabic", sans-serif !important; }
 
+/* ---- v77: نافذة العميل بتتمرر كصفحة واحدة، مفيش قص لآخر سطر ---- */
+.csheet { display: block; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.csheet .csheet-in { overflow: visible; }
+.csheet .srow { position: static; }
+.csheet .kback-btm { margin-bottom: 22px; }
+.csheet .klist { padding-bottom: 6px; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -566,7 +573,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v76 · 22/12 04:18';
+    var BUILD_STAMP = 'v77 · 22/12 04:21';
 
     var App = {
         endpoint: '',
