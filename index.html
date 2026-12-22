@@ -483,7 +483,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v44 · 22/12 03:05';
+    var BUILD_STAMP = 'v45 · 22/12 03:07';
 
     var App = {
         endpoint: '',
@@ -1454,7 +1454,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="khacts">' +
             '<button class="sq" data-act="toggleAmounts">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
             '<button class="sq" data-act="go" data-route="map">' + A.ic('pin') + '</button>' +
-            '</div>', A.esc(A.dateLabel(A.todayStr()))) +
+            '</div>') +
             '<div class="wrap" style="padding-top:0"><div class="stats">' +
             '<div class="stat good"><div class="k">حصّلت النهاردة</div><div class="v">' + A.fmt(collected) + '</div></div>' +
             '<div class="stat warn"><div class="k">مطلوب منك</div><div class="v">' + A.fmt(total) + '</div></div>' +
