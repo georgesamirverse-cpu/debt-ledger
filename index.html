@@ -669,7 +669,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v103 · 22/12 21:37';
+    var BUILD_STAMP = 'v104 · 22/12 21:43';
 
     var App = {
         endpoint: '',
@@ -2403,25 +2403,26 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var clients = {};
         U.arr('clients').forEach(function (c) { clients[c.id] = c.name || ''; });
         var list = U.arr('transactions').slice().sort(function (a, b) {
-            var ka = String(a.createdAt || a.date || ''), kb = String(b.createdAt || b.date || '');
+            var ka = String(a.date || '') + '|' + String(a.createdAt || '');
+            var kb = String(b.date || '') + '|' + String(b.createdAt || '');
             return ka < kb ? 1 : ka > kb ? -1 : 0;
         });
         var KIND = { give: 'أعطيت', take: 'أخذت', collect: 'تحصيل' };
         var CLS = { give: 'd', take: 'c', collect: 'c' };
         var rows = list.map(function (t) {
-            var who = users[t.createdBy] || '';
+            /* السطر الرئيسي: تاريخ التحويل ووقته — وقت التسجيل مكانه شاشة الحركة بس */
             var when = (A.dateLabel(t.date) || '') + (A.moveTime(t) ? ' · ' + A.moveTime(t) : '');
             return '<div class="orow">' +
                 '<span class="otag ' + (CLS[t.kind] || 'd') + '">' + (KIND[t.kind] || t.kind) + '</span>' +
                 '<span class="omid"><span class="onm">' + A.esc(clients[t.clientId] || 'عميل محذوف') + '</span>' +
-                '<span class="osub">' + A.esc(who || '—') + ' · ' + A.esc(when) + '</span></span>' +
+                '<span class="osub">' + A.esc(when) + '</span></span>' +
                 '<span class="oamt">' + A.fmt(t.amount) + ' <small>' + A.cur + '</small></span>' +
                 '</div>';
         }).join('');
         return A.khead('تقارير مفصله', 'reports') +
             '<div class="wrap">' +
             (list.length ? '<div class="olist">' + rows + '</div>' +
-                '<div class="onote">الأحدث فوق · كل سطر: نوع الحركة والعميل والمسجّل والمبلغ والوقت</div>'
+                '<div class="onote">الأحدث فوق · كل سطر: نوع الحركة والعميل وتاريخ التحويل والمبلغ</div>'
                 : '<div class="card"><div class="empty">مفيش حركات مسجلة لسه</div></div>' +
                   '<div class="onote">أول ما تتسجل حركة أعطيت أو أخذت تظهر هنا فوق، الأحدث الأول</div>') +
             '</div>';
