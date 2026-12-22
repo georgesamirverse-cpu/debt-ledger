@@ -456,6 +456,10 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 html, body { overflow-x: hidden; max-width: 100%; }
 /* صفوف البحث ما تطلعش بره الشاشة مهما كان الخط */
 .ksearch, .ksearch *, .rows, .row { max-width: 100%; }
+/* كارت العميل كشباك فوق القايمة */
+.csheet { position: fixed; inset: 0; z-index: 45; background: var(--page, #f2f7fb); display: flex; flex-direction: column; animation: up .18s ease-out; }
+.csheet-in { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+html.csheet-open, html.csheet-open body { overflow: hidden; }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
@@ -487,7 +491,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v49 · 22/12 03:17';
+    var BUILD_STAMP = 'v50 · 22/12 03:23';
 
     var App = {
         endpoint: '',
@@ -656,6 +660,54 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         el.innerHTML = '';
     }
     App.openSheet = openSheet; App.closeSheet = closeSheet;
+
+    /* ---------- كارت العميل كشباك فوق القايمة ---------- */
+    var clientSheetScroll = 0;
+    function clientCardHtml(id) {
+        var saved = App.state.route;
+        App.state.route = { name: 'client', id: id };
+        var html = App.views.client();
+        App.state.route = saved;
+        /* سهم الرجوع جوه الكارت يقفل الشباك بدل ما يغيّر الصفحة */
+        return html.replace(/data-act="go" data-route="home"/g, 'data-act="closeClientSheet"');
+    }
+    function openClientSheet(id) {
+        var old = document.getElementById('csheet');
+        if (old) old.remove();
+        var el = document.createElement('div');
+        el.className = 'csheet';
+        el.id = 'csheet';
+        el.setAttribute('data-client-id', id);
+        el.innerHTML = '<div class="csheet-in">' + clientCardHtml(id) + '</div>';
+        document.body.appendChild(el);
+        document.documentElement.classList.add('csheet-open');
+        if (App.afterRender) App.afterRender();
+    }
+    function closeClientSheet() {
+        var el = document.getElementById('csheet');
+        if (el) {
+            var inner = el.querySelector('.csheet-in');
+            clientSheetScroll = inner ? inner.scrollTop : 0;
+            el.remove();
+        }
+        document.documentElement.classList.remove('csheet-open');
+    }
+    function refreshClientSheet() {
+        var el = document.getElementById('csheet');
+        if (!el) return;
+        var id = el.getAttribute('data-client-id');
+        var inner = el.querySelector('.csheet-in');
+        var sc = inner ? inner.scrollTop : 0;
+        el.innerHTML = '<div class="csheet-in">' + clientCardHtml(id) + '</div>';
+        var n = el.querySelector('.csheet-in');
+        if (n) n.scrollTop = sc;
+        if (App.afterRender) App.afterRender();
+    }
+    App.openClientSheet = openClientSheet;
+    App.closeClientSheet = closeClientSheet;
+    App.refreshClientSheet = refreshClientSheet;
+    App.clientCardHtml = clientCardHtml;
+    App.actions.closeClientSheet = function () { closeClientSheet(); };
 
     /* ---------- السيرفر ---------- */
     function endpoint() {
@@ -1023,6 +1075,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button data-act="dismissAlarm">تم</button></div>' : '';
         document.getElementById('app').innerHTML = banner() + alarm + errbar() + body;
         if (App.afterRender) App.afterRender();
+        if (document.getElementById('csheet')) refreshClientSheet();
     }
     App.render = render;
     App.actions = App.actions || {};
@@ -2540,7 +2593,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
 
     /* ================= عميل ================= */
-    A.actions.openClient = function (d) { A.go('client', d.id); };
+    A.actions.openClient = function (d) { A.openClientSheet(d.id); };
     A.actions.openSupplier = function (d) { A.go('supplier', d.id); };
     A.actions.newClient = function () {
         if (!isOwner()) return A.toast('إضافة العملاء للمالك بس');
