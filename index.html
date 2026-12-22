@@ -483,7 +483,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v45 · 22/12 03:07';
+    var BUILD_STAMP = 'v46 · 22/12 03:11';
 
     var App = {
         endpoint: '',
@@ -1371,7 +1371,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var al = areaLabel(c);
             return '<button class="row' + (late ? ' late' : '') + '" data-act="openClient" data-id="' + c.id + '" data-idx="' + idx + '">' +
                 handle +
-                '<span class="badge' + (late ? ' late' : '') + '">' + A.esc((c.name || '؟').trim().slice(0, 1)) + '</span>' +
                 '<span class="mid"><span class="nm">' + A.esc(c.name) + '</span></span>' +
                 '<span class="end"><span class="amt ' + (late || bal > 0 ? 'red' : bal < 0 ? 'green' : '') + '">' + amount(Math.abs(bal)) + ' ' + A.cur + '</span></span></button>';
         }
