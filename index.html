@@ -469,7 +469,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v32 · 22/12 02:47';
+    var BUILD_STAMP = 'v34 · 22/12 02:49';
 
     var App = {
         endpoint: '',
@@ -1532,13 +1532,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="kamt">' + A.fmt(t.amount) + ' <span class="kcur">' + A.cur + '</span></span>' +
                 '<span class="klbl">' + lbl + '</span>' +
                 '</span></button>';
-        }).join('') || '<div class="empty">مفيش معاملات لسه</div>';
+        }).join('');
 
         var tel = c.phone ? String(c.phone).replace(/[^\d+]/g, '') : '';
         return '<div class="khead">' +
             '<button class="kback" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
             '<div class="ktitle">' + A.esc(c.name) + '</div>' +
-            '<div class="ksub">' + (c.phone ? 'اضغط هنا لمعلومات الاتصال' : 'مفيش رقم مسجل') + '</div>' +
+            (c.phone ? '<div class="ksub">اضغط هنا لمعلومات الاتصال</div>' : '') +
             '</div>' +
             '<div class="wrap">' +
             '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
@@ -1558,15 +1558,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '</div>' : '') +
             '<div class="ksechead"><span class="ksecr">معاملات (' + list.length + ')</span></div>' +
             '<div class="klist">' + rows + '</div>' +
-            '<div class="card"><h3>الحساب</h3>' +
-            '<div class="kv"><span class="k">إجمالي أعطيت</span><span class="v">' + A.fmt(Number(c.given || 0) + knashOpening(c).given) + '</span></div>' +
-            '<div class="kv"><span class="k">إجمالي أخذت</span><span class="v">' + A.fmt(Number(c.taken || 0) + knashOpening(c).taken) + '</span></div>' +
-            '<div class="kv"><span class="k">إجمالي تحصيل</span><span class="v">' + A.fmt(c.collected) + '</span></div>' +
-            '<div class="kv"><span class="k">رصيد أول المدة</span><span class="v">' + A.fmt(c.openingBalance) + '</span></div>' +
-            (c.address ? '<div class="hr"></div><div class="kv"><span class="k">العنوان</span><span class="v">' + A.esc(c.address) + '</span></div>' : '') +
-            (visibleNotes(c) ? '<div class="kv"><span class="k">ملاحظات</span><span class="v">' + A.esc(visibleNotes(c)) + '</span></div>' : '') +
-            '</div>' +
-            '</div>';
+                        '</div>';
     };
 
     /* ================= صفحة المورد ================= */
