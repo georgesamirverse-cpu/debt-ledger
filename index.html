@@ -1545,7 +1545,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="kbal ' + (bal > 0 ? 'red' : bal < 0 ? 'green' : 'zero') + '">' +
             '<bdi dir="ltr">' + A.fmt(Math.abs(bal)) + '</bdi> <span class="kcur">' + A.cur + '</span></div></div>' +
             '<div class="kacts">' +
-            '<button class="kact" data-act="editClient" data-id="' + c.id + '">' + A.ic('note', 20) + '<span>ملاحظة</span></button>' +
             (tel ? '<a class="kact" href="tel:' + tel + '">' + A.ic('phone', 20) + '<span>اتصل</span></a>' : '<button class="kact" disabled>' + A.ic('phone', 20) + '<span>اتصل</span></button>') +
             '<button class="kact" data-act="shareClient" data-id="' + c.id + '">' + A.ic('share', 20) + '<span>مشاركة</span></button>' +
             '<button class="kact" data-act="newMove" data-kind="collect" data-client="' + c.id + '">' + A.ic('bell', 20) + '<span>تحصيل الدين</span></button>' +
@@ -2159,11 +2158,30 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var c = U.clientById(d.id);
         if (!c) return;
         var bal = Number(c.balance || 0);
-        var txt = c.name + '\n' + (bal > 0 ? 'عليه ' : bal < 0 ? 'ليه ' : 'الحساب مسدد ') +
-            A.fmt(Math.abs(bal)) + ' ج.م' + (c.phone ? '\n' + c.phone : '') + '\n— تحصيل أمان';
+        var op = U.knashOpening(c);
+        var given = Number(c.given || 0) + op.given;
+        var taken = Number(c.taken || 0) + op.taken;
+        var lines = [
+            'كشف حساب — ' + c.name,
+            '',
+            'الرصيد: ' + A.fmt(Math.abs(bal)) + ' ج.م ' + (bal > 0 ? '(عليه)' : bal < 0 ? '(ليه)' : '(الحساب مسدد)'),
+            'إجمالي أعطيت: ' + A.fmt(given) + ' ج.م',
+            'إجمالي أخذت: ' + A.fmt(taken) + ' ج.م',
+            '',
+            '— تحصيل أمان'
+        ];
+        var txt = lines.join('\n');
+        var phone = String(c.phone || '').replace(/[^\d]/g, '');
+        if (phone) {
+            var intl = phone.charAt(0) === '0' ? '2' + phone : phone;
+            var url = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(txt);
+            try { window.open(url, '_blank'); } catch (e) {}
+            A.toast('فتحت واتساب بكشف الحساب');
+            return;
+        }
         if (navigator.share) navigator.share({ title: c.name, text: txt }).catch(function () {});
         else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { A.toast('اتنسخ كشف العميل'); });
-        else A.toast('مش قادر أشارك');
+        else A.toast(txt);
     };
 
     A.actions.clientReport = function (d) {
