@@ -676,7 +676,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v110 · 22/12 21:52';
+    var BUILD_STAMP = 'v111 · 22/12 21:55';
 
     var App = {
         endpoint: '',
@@ -792,8 +792,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     /* وقت الحركة اللي بيتعرض: وقت التحويل لو موجود، وإلا وقت التسجيل */
     function moveTime(t) {
+        /* وقت التحويل بس — لو الحركة متسجلة بتاريخ من غير وقت، منعرضش وقت التسجيل مكانه */
         var tt = transferTime(t && t.date);
-        return tt ? time12(tt) : timeLabel(t && t.createdAt);
+        return tt ? time12(tt) : '';
     }
     function fullDate(d) {
         d = dateOnly(d);
