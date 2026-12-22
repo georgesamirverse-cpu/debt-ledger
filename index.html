@@ -447,7 +447,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v23 · 22/12 02:12';
+    var BUILD_STAMP = 'v24 · 22/12 02:14';
 
     var App = {
         endpoint: '',
@@ -1073,9 +1073,23 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         arr('transactions').forEach(function (t) { if (t.kind === kind) n += Number(t.amount || 0); });
         return n;
     }
+    /* إجماليات كناش المستوردة (رصيد أول المدة لكل عميل) — محفوظة في ملاحظة العميل
+       لحد ما السيرفر يستقبلها كحقول مستقلة. */
+    function knashOpening(c) {
+        var n = String((c && c.notes) || '');
+        var g = n.match(/أعطيت\s*([\d,]+(?:\.\d+)?)/);
+        var t = n.match(/أخذت\s*([\d,]+(?:\.\d+)?)/);
+        var toNum = function (m) { return m ? Number(String(m[1]).replace(/,/g, '')) || 0 : 0; };
+        return { given: toNum(g), taken: toNum(t) };
+    }
     function totals() {
         var given = sumBy('give');
         var taken = sumBy('take') + sumBy('collect');
+        arr('clients').forEach(function (c) {
+            var o = knashOpening(c);
+            given += o.given;
+            taken += o.taken;
+        });
         return { given: given, taken: taken };
     }
     function todayCollections() {
@@ -1503,8 +1517,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="ksechead"><span class="ksecr">معاملات (' + list.length + ')</span></div>' +
             '<div class="klist">' + rows + '</div>' +
             '<div class="card"><h3>الحساب</h3>' +
-            '<div class="kv"><span class="k">إجمالي أعطيت</span><span class="v">' + A.fmt(c.given) + '</span></div>' +
-            '<div class="kv"><span class="k">إجمالي أخذت</span><span class="v">' + A.fmt(c.taken) + '</span></div>' +
+            '<div class="kv"><span class="k">إجمالي أعطيت</span><span class="v">' + A.fmt(Number(c.given || 0) + knashOpening(c).given) + '</span></div>' +
+            '<div class="kv"><span class="k">إجمالي أخذت</span><span class="v">' + A.fmt(Number(c.taken || 0) + knashOpening(c).taken) + '</span></div>' +
             '<div class="kv"><span class="k">إجمالي تحصيل</span><span class="v">' + A.fmt(c.collected) + '</span></div>' +
             '<div class="kv"><span class="k">رصيد أول المدة</span><span class="v">' + A.fmt(c.openingBalance) + '</span></div>' +
             (c.address ? '<div class="hr"></div><div class="kv"><span class="k">العنوان</span><span class="v">' + A.esc(c.address) + '</span></div>' : '') +
