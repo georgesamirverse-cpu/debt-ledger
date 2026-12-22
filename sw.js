@@ -1,5 +1,5 @@
 /* نسخة الكاش — بتتغير مع كل إصدار */
-const SW_VERSION = 'v95-2026-12-22';
+const SW_VERSION = 'v96-2026-12-22';
 
 self.addEventListener('install', function (e) {
     self.skipWaiting();
