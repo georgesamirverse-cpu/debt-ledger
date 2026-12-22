@@ -505,7 +505,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v54 · 22/12 03:30';
+    var BUILD_STAMP = 'v55 · 22/12 03:35';
 
     var App = {
         endpoint: '',
@@ -2761,8 +2761,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             A.esc(rec ? rec.amount : '') + '" />' +
             '<button class="btn okbtn" id="f-ok">موافق</button>' +
             '</div>' +
-            '<div class="field"><button class="tool wide" id="t-speak"><span class="ic">' + A.ic('mic', 19) +
-            '</span>تحصيل بالصوت</button><div class="hint" id="v-hint"></div></div>' +
             field('التاريخ', 'f-date', (rec && rec.date) || A.todayStr(), 'type="date"') +
             '<div class="field"><label>ملاحظة</label><input id="f-note" value="' + A.esc(rec ? rec.note || '' : '') + '" /></div>' +
             '<div class="tools">' +
