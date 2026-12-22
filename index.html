@@ -690,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v131 · 23/12 02:15';
+    var BUILD_STAMP = 'v132 · 23/12 02:30';
 
     var App = {
         endpoint: '',
@@ -892,7 +892,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     App.ic = ic; App.num = num;
     App.cur = '<bdi dir="ltr">ج.م</bdi>';
     App.fmt = fmt; App.money = money; App.esc = esc; App.todayStr = todayStr;
-    App.dateLabel = dateLabel; App.kindPill = kindPill; App.toast = toast;
+    App.dateLabel = dateLabel; App.kindPill = kindPill; App.toast = toast; App.LS = LS;
     /* تاريخ مكتوب 22/12/2026 -> 2026-12-22 */
     function parseDMY(v) {
         var s = String(v || '').trim();
@@ -2369,6 +2369,24 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             }).join('') + '</div>';
     }
 
+    /* عدّاد النهاردة: من أول اليوم أو من آخر تصفير — التصفير مابيمسحش أي حركة */
+    function dayStart() {
+        var d = new Date();
+        var midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+        var r = String((A.LS && A.LS.get('dl.dayReset', '')) || '');
+        var rd = r ? new Date(r) : null;
+        if (rd && !isNaN(rd.getTime()) && rd > midnight && rd <= d) return { start: rd, reset: true };
+        return { start: midnight, reset: false };
+    }
+    function inDay(t, w) {
+        var dt = new Date(t.createdAt || t.date || '');
+        if (isNaN(dt.getTime())) return false;
+        return dt >= w.start;
+    }
+    function dayFromLabel(w) {
+        return w.reset ? ('من آخر تصفير ' + A.esc(U.timeOf(w.start.toISOString()))) : 'من 00:00';
+    }
+
     /* سطر تحت الجملة: المنطقة · الوقت · التاريخ — كل رقم معزول لوحده */
     function subLine(a) {
         var bits = [];
@@ -2423,10 +2441,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.logLine = logLine;
     /* تحصيل النهاردة مقسوم بالمنطقة — كل منطقة وإجمالي المناطق مع بعض */
     function dayRegionCard() {
-        var t0 = A.todayStr();
+        var w = dayStart();
         var sums = {};
         U.arr('transactions').forEach(function (t) {
-            if (t.deletedAt || (t.kind !== 'collect' && t.kind !== 'take') || String(t.date || '').slice(0, 10) !== t0) return;
+            if (t.deletedAt || (t.kind !== 'collect' && t.kind !== 'take')) return;
+            if (!inDay(t, w)) return;
             var rid = t.regionId || '';
             var cur = sums[rid] || (sums[rid] = { all: 0, take: 0, collect: 0, n: 0 });
             cur.all += Number(t.amount || 0);
@@ -2445,7 +2464,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 (br.length ? '<br><small class="muted">' + br.join(' · ') + '</small>' : '') + '</span>' +
                 '<span class="v" style="color:var(--green)">' + amount(c.all) + ' ' + A.cur + '</span></div>';
         }).join('') || '<div class="empty">مفيش مناطق مسجلة</div>';
-        return '<div class="card"><h3>تحصيل النهاردة بالمنطقة <small class="muted">· ' + A.esc(A.dateLabel(t0) || t0) + ' · أخذت + تحصيل</small></h3>' + rows +
+        return '<div class="card"><h3>تحصيل النهاردة بالمنطقة <small class="muted">· ' + dayFromLabel(w) + ' · أخذت + تحصيل</small></h3>' + rows +
             '<div class="kva tot"><span class="k">الإجمالي' + (totN ? ' <small class="muted">· ' + totN + ' حركة</small>' : '') + '</span>' +
             '<span class="v" style="color:var(--green)">' + amount(tot) + ' ' + A.cur + '</span></div></div>';
     }
@@ -2549,8 +2568,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var k = t.kind === 'give' ? 'give' : t.kind === 'collect' ? 'collect' : 'take';
             s[k] += Number(t.amount || 0); s.n++;
         }
+        var w = dayStart();
         var byReg = {}, tot = blank();
-        all.forEach(function (t) {
+        all.filter(function (t) { return inDay(t, w); }).forEach(function (t) {
             var rid = t.regionId || '';
             if (!byReg[rid]) byReg[rid] = blank();
             addRow(byReg[rid], t); addRow(tot, t);
@@ -2578,9 +2598,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<td style="color:var(--green)">' + amount(tot.collect) + '</td>' +
             '<td style="color:var(--red)">' + amount(tot.give) + '</td>' +
             '<td style="color:var(--green)">' + amount(tot.take) + '</td></tr>';
-        var sumCard = '<div class="card"><h3>الإجماليات بالمنطقة</h3>' +
+        var sumCard = '<div class="card"><h3>إجماليات النهاردة بالمنطقة <small class="muted">· ' + dayFromLabel(w) + '</small></h3>' +
             '<table class="tbl"><thead><tr><th>المنطقة</th><th>حركات</th><th>تحصيل</th><th>أعطيت</th><th>أخذت</th></tr></thead>' +
-            '<tbody>' + regRows + totRow + '</tbody></table></div>';
+            '<tbody>' + regRows + totRow + '</tbody></table>' +
+            '<div class="onote" style="padding:8px 0 0">العدّاد ده للنهاردة بس. التصفير بيبدأ عدّاد جديد — مابيمسحش ولا حركة، وكل الحركات تحت وفي تقارير الشهر زي ما هي.</div>' +
+            '<div style="display:flex;gap:8px;justify-content:center;padding:10px 0 4px">' +
+            '<button class="btn ghost" data-act="resetDay" style="width:auto;padding:8px 14px;margin:0">تصفير عدّاد النهاردة</button>' +
+            (w.reset ? '<button class="btn ghost" data-act="undoDayReset" style="width:auto;padding:8px 14px;margin:0">إلغاء التصفير</button>' : '') +
+            '</div></div>';
 
         /* كل مبلغ دخل التطبيق لازم يبان في التقارير: موردين وعهدة ودفتر نقدية */
         var supName = {}, usrName = {};
@@ -2840,6 +2865,18 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
 
     /* ================= أفعال عامة ================= */
+    A.actions.resetDay = function () {
+        A.LS.set('dl.dayReset', new Date().toISOString());
+        A.toast('اتصفّر عدّاد النهاردة — الحركات كلها زي ما هي');
+        A.render();
+    };
+
+    A.actions.undoDayReset = function () {
+        A.LS.set('dl.dayReset', '');
+        A.toast('رجع عدّاد النهاردة من 00:00');
+        A.render();
+    };
+
     A.actions.repRegion = function (d) {
         A.state.repRegion = d.region || '';
         A.render();
