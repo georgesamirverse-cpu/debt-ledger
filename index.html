@@ -431,9 +431,6 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 window.DL_ENDPOINT = "https://script.google.com/macros/s/AKfycbww_5LuRynt73BR3PMJe1aBnrJ5oAcWhO--1jjfFsvMY7I_QkQ6E7Nz9kTRr0_JtzCD/exec";
 window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
-/* إجماليات كناش وقت الاستيراد (22/12/2026) — تُضاف عليها أي حركة جديدة.
-   أرقامه هو من هيدر تقرير كناش، والفرق 9 / 1 جنيه عن مجموع الصفوف فرق كناش نفسه. */
-window.DL_OPENING = { given: 34146244, taken: 33395996 };
 
 /* ---- app.js ---- */
 /* دفتر التحصيل — قلب التطبيق: الجلسة، الاتصال بالسيرفر، الطابور أوفلاين، والراوتر */
@@ -451,7 +448,7 @@ window.DL_OPENING = { given: 34146244, taken: 33395996 };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v25 · 22/12 02:16';
+    var BUILD_STAMP = 'v26 · 22/12 02:18';
 
     var App = {
         endpoint: '',
@@ -1086,9 +1083,14 @@ window.DL_OPENING = { given: 34146244, taken: 33395996 };
         var toNum = function (m) { return m ? Number(String(m[1]).replace(/,/g, '')) || 0 : 0; };
         return { given: toNum(g), taken: toNum(t) };
     }
+    /* اللي في الشارع: أعطيت = مجموع أرصدة العملاء اللي عليهم، أخذت = مجموع الأرصدة اللي ليهم */
     function totals() {
-        var op = window.DL_OPENING || { given: 0, taken: 0 };
-        return { given: Number(op.given || 0) + sumBy('give'), taken: Number(op.taken || 0) + sumBy('take') + sumBy('collect') };
+        var owed = 0, credit = 0;
+        arr('clients').forEach(function (c) {
+            var b = Number(c.balance || 0);
+            if (b > 0) owed += b; else if (b < 0) credit += -b;
+        });
+        return { given: owed, taken: credit };
     }
     function todayCollections() {
         var t = A.todayStr(), n = 0;
