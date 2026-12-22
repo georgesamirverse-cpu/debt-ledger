@@ -466,7 +466,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v30 · 22/12 02:37';
+    var BUILD_STAMP = 'v31 · 22/12 02:45';
 
     var App = {
         endpoint: '',
@@ -1163,7 +1163,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         D: D, isOwner: isOwner, arr: arr, user: user, userName: userName, regionName: regionName,
         clientById: clientById, movesOf: movesOf, totals: totals, todayCollections: todayCollections,
         totalReceivable: totalReceivable, trashCount: trashCount, daysSince: daysSince, timeOf: timeOf, whenLabel: whenLabel,
-        dueLine: dueLine, visibleNotes: visibleNotes, knashOpening: knashOpening
+        dueLine: dueLine, todayCard: todayCard, visibleNotes: visibleNotes, knashOpening: knashOpening
     };
 
     var OVERDUE_DAYS = 7;
@@ -1390,7 +1390,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="tilebtn" data-act="go" data-route="reports"><span class="ic">' + A.ic('chart', 22) + '</span><span class="tlabel">التقارير</span></button>' +
             '</div>' +
             '</div>' +
-            todayCard() +
             '<div class="sec"><h2>العملاء <span>(' + list.length + ')</span></h2>' +
             (isOwner() ? '<span class="muted">' + A.esc(d.regionName || 'كل المناطق') + '</span>' : '') + '</div>' +
             '<div class="ksearch">' +
@@ -1846,7 +1845,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + subLine(a) + '</span></span></div>';
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return head('التقارير', 'home') +
-            '<div class="wrap">' + regionChips + U.dueLine() +
+            '<div class="wrap">' + regionChips + U.todayCard() + U.dueLine() +
             '<div class="btnrow"><div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل ' + A.esc(month) + '</div>' +
             '<div style="font-size:20px;font-weight:800;color:var(--green)">' + amount(monthCollect) + '</div></div>' +
             '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي مستحق</div>' +
