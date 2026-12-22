@@ -690,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v129 · 23/12 01:45';
+    var BUILD_STAMP = 'v130 · 23/12 02:00';
 
     var App = {
         endpoint: '',
@@ -2419,20 +2419,27 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var t0 = A.todayStr();
         var sums = {};
         U.arr('transactions').forEach(function (t) {
-            if (t.deletedAt || t.kind !== 'collect' || String(t.date || '').slice(0, 10) !== t0) return;
+            if (t.deletedAt || (t.kind !== 'collect' && t.kind !== 'take') || String(t.date || '').slice(0, 10) !== t0) return;
             var rid = t.regionId || '';
-            sums[rid] = (sums[rid] || 0) + Number(t.amount || 0);
+            var cur = sums[rid] || (sums[rid] = { all: 0, take: 0, collect: 0, n: 0 });
+            cur.all += Number(t.amount || 0);
+            cur.n++;
+            if (t.kind === 'take') cur.take += Number(t.amount || 0); else cur.collect += Number(t.amount || 0);
         });
         var regs = (U.D().regions || []).filter(function (r) { return isOwner() || r.id === U.user().regionId; });
-        var tot = 0;
-        regs.forEach(function (r) { tot += sums[r.id] || 0; });
+        var tot = 0, totN = 0;
+        regs.forEach(function (r) { var c = sums[r.id]; if (c) { tot += c.all; totN += c.n; } });
         var rows = regs.map(function (r) {
-            var v = sums[r.id] || 0;
-            return '<div class="kva"><span class="k">' + A.esc(r.name) + '</span>' +
-                '<span class="v" style="color:var(--green)">' + amount(v) + ' ' + A.cur + '</span></div>';
+            var c = sums[r.id] || { all: 0, take: 0, collect: 0, n: 0 };
+            var br = [];
+            if (c.take) br.push('أخذت ' + A.fmt(c.take));
+            if (c.collect) br.push('تحصيل ' + A.fmt(c.collect));
+            return '<div class="kva"><span class="k">' + A.esc(r.name) +
+                (br.length ? '<br><small class="muted">' + br.join(' · ') + '</small>' : '') + '</span>' +
+                '<span class="v" style="color:var(--green)">' + amount(c.all) + ' ' + A.cur + '</span></div>';
         }).join('') || '<div class="empty">مفيش مناطق مسجلة</div>';
-        return '<div class="card"><h3>تحصيل النهاردة بالمنطقة</h3>' + rows +
-            '<div class="kva tot"><span class="k">الإجمالي</span>' +
+        return '<div class="card"><h3>تحصيل النهاردة بالمنطقة <small class="muted">· ' + A.esc(A.dateLabel(t0) || t0) + ' · أخذت + تحصيل</small></h3>' + rows +
+            '<div class="kva tot"><span class="k">الإجمالي' + (totN ? ' <small class="muted">· ' + totN + ' حركة</small>' : '') + '</span>' +
             '<span class="v" style="color:var(--green)">' + amount(tot) + ' ' + A.cur + '</span></div></div>';
     }
 
@@ -2440,9 +2447,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var month = A.todayStr().slice(0, 7);
         var pick = A.state.repRegion || '';
         var inR = function (x) { return !pick || x.regionId === pick; };
+        /* التحصيل = الفلوس اللي داخلة: أخذت + تحصيل */
+        function isIn(t) { return t.kind === 'collect' || t.kind === 'take'; }
         var monthCollect = 0;
         U.arr('transactions').forEach(function (t) {
-            if (!t.deletedAt && t.kind === 'collect' && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
+            if (!t.deletedAt && isIn(t) && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
         });
         var regionChips = regionChips0(pick);
         /* تقرير التحصيل: قرى المنطقة ومحصّلها */
