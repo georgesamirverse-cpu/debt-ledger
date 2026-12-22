@@ -583,6 +583,16 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .csheet .kend .klbl { font-size: 10.5px; }
 .csheet .krow { gap: 8px; }
 
+/* ---- v83: شيل الفراغات فوق وعلى الجنبين ---- */
+.csheet .khead { padding: 4px 46px 4px; }
+.csheet .khead .ktitle { font-size: 17px; }
+.csheet .khead .ksub { margin-top: 0; font-size: 11px; }
+.csheet .wrap { padding: 0; }
+.csheet .kbalcard { margin: 8px 0 0; padding: 10px 14px 11px; border-radius: 12px; }
+.csheet .srow { margin: 10px 12px 0; }
+.csheet .ksechead { margin: 12px 14px 4px; }
+.csheet .kback-btm { width: calc(100% - 24px); margin: 12px 12px 20px; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -613,7 +623,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v82 · 22/12 04:40';
+    var BUILD_STAMP = 'v83 · 22/12 04:44';
 
     var App = {
         endpoint: '',
