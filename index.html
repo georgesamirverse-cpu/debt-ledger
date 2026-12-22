@@ -445,6 +445,13 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .khead.hasacts{padding-right:104px}
 .khead .khacts{position:absolute;right:8px;top:10px;display:flex;gap:6px}
 .khead .khacts .sq{width:40px;height:40px;border-radius:12px}
+/* شريط «اتصل بجورج» جوه صف الرئيسية، جنب مربع التقارير */
+.topbar .ownerbar.inline{position:static;background:none;border:0;box-shadow:none;padding:0;margin:0;gap:8px;justify-content:flex-start}
+.topbar .ownerbar.inline .ob-who{order:2;margin-inline-start:0}
+.topbar .ownerbar.inline .ob-acts{order:1;gap:6px}
+.topbar .ownerbar.inline .ob-call{font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.topbar .ownerbar.inline .ob-btn{width:34px;height:34px;border-radius:11px}
+.topbar .who{gap:10px}
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
@@ -476,7 +483,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v42 · 22/12 03:01';
+    var BUILD_STAMP = 'v43 · 22/12 03:04';
 
     var App = {
         endpoint: '',
@@ -616,7 +623,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
         down: '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>',
         note: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h7M8 13h7M8 17h4"/>',
-        sliders: '<path d="M4 8h16"/><circle cx="16" cy="8" r="2.2"/><path d="M4 16h16"/><circle cx="8" cy="16" r="2.2"/>'
+        sliders: '<path d="M4 8h16"/><circle cx="16" cy="8" r="2.2"/><path d="M4 16h16"/><circle cx="8" cy="16" r="2.2"/>',
+        store: '<path d="M4 9.5h16l-1.3-4.2A1.5 1.5 0 0 0 17.3 4H6.7a1.5 1.5 0 0 0-1.4 1.3z"/><path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M10 20v-5h4v5"/>'
     };
     function ic(name, size) {
         var sz = size || 24;
@@ -913,19 +921,19 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             ' <button data-act="retry">جرّب تاني</button></div>';
     }
 
-    function ownerBar() {
+    /* شريط التواصل مع صاحب الوكالة — من غير ما الرقم يبان على الشاشة */
+    function ownerBar(inline) {
         var o = window.DL_OWNER || { phone: '' };
         var digits = String(o.phone || '').replace(/\D/g, '');
         if (!digits) return '';
         var wa = 'https://wa.me/' + digits;
-        return '<div class="ownerbar">' +
+        return '<div class="ownerbar' + (inline ? ' inline' : '') + '">' +
             '<span class="ob-acts">' +
             '<a class="ob-btn wa" href="' + wa + '" target="_blank" rel="noopener" aria-label="واتساب">' + ic('wa', 18) + '</a>' +
             '<a class="ob-btn" href="tel:+' + digits + '" aria-label="اتصال">' + ic('phone', 18) + '</a>' +
             '</span>' +
             '<a class="ob-who" href="tel:+' + digits + '">' +
             '<span class="ob-call">اتصل بجورج</span>' +
-            '<bdi class="ob-num" dir="ltr">+' + digits + '</bdi>' +
             '</a></div>';
     }
     App.ownerBar = ownerBar;
@@ -1011,7 +1019,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var body = view ? view(st) : App.views.home(st);
         var alarm = st.alarm ? '<div class="alarmbar"><span>⏰ ' + esc(st.alarm.text) + '</span>' +
             '<button data-act="dismissAlarm">تم</button></div>' : '';
-        document.getElementById('app').innerHTML = ownerBar() + banner() + alarm + errbar() + body;
+        document.getElementById('app').innerHTML = banner() + alarm + errbar() + body;
         if (App.afterRender) App.afterRender();
     }
     App.render = render;
@@ -1274,7 +1282,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.khead = khead;
 
     function bottombar(current) {
-        var items = [['home', 'دفتر الديون', A.ic('book')], ['more', 'المزيد', A.ic('grid')]];
+        var items = [['home', 'دفتر الديون', A.ic('book')], ['suppliers', 'الموردين', A.ic('store')], ['more', 'المزيد', A.ic('grid')]];
         return '<nav class="bottombar">' + items.map(function (i) {
             return '<button data-act="go" data-route="' + i[0] + '" class="' + (current === i[0] ? 'on' : '') + '">' +
                 '<span class="ic">' + i[2] + '</span><span>' + i[1] + '</span></button>';
@@ -1395,11 +1403,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="sq" data-act="toggleAmounts" title="إخفاء الأرصدة">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
             '<button class="sq" data-act="shareApp" title="مشاركة">' + A.ic('share') + '</button>' +
             '</div>' +
-            '<div class="who"><button class="reptile" data-act="go" data-route="reports"><span class="ric">' + A.ic('chart', 26) + '</span><span class="rlb">التقارير</span></button></div>' +
-            '</div>' +
-            '<div class="seg2">' +
-            '<button class="on" data-act="go" data-route="home">العملاء <span class="cnt">' + clients.length + '</span></button>' +
-            '<button data-act="go" data-route="suppliers">الموردين</button>' +
+            '<div class="who">' + A.ownerBar(true) +
+            '<button class="reptile" data-act="go" data-route="reports"><span class="ric">' + A.ic('chart', 26) + '</span><span class="rlb">التقارير</span></button></div>' +
             '</div>' +
             (!isOwner() ? collectorDayCard() : '') +
             '<div class="totals">' +
@@ -1484,11 +1489,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return '<div class="topbar"><div class="acts">' +
             '<button class="sq" data-act="toggleAmounts">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
             '<button class="sq" data-act="shareApp">' + A.ic('share') + '</button></div>' +
-            '<div class="who"><span class="ph">' + A.esc('+' + (user().phone || '')) + '</span><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
-            '<div class="seg2">' +
-            '<button data-act="go" data-route="home">العملاء <span class="cnt">' + arr('clients').length + '</span></button>' +
-            '<button class="on" data-act="go" data-route="suppliers">الموردين <span class="cnt">' + list.length + '</span></button>' +
-            '</div>' +
+            '<div class="who"><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
             '<div class="ksearch">' +
             '<button class="kfilter" data-act="supFilter">' + A.ic('sliders', 22) + '</button>' +
             '<div class="kbox"><input id="qs" placeholder="البحث" value="' + A.esc(sq) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
@@ -1496,7 +1497,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="sec"><h2>الموردين <span>(' + list.length + ')</span></h2></div>' +
             '<div class="rows">' + rows + '</div>' +
             '<button class="addpill" data-act="newSupplier">' + A.ic('plus', 18) + ' إضافة مورد</button>' +
-            bottombar('home');
+            bottombar('suppliers');
     };
 
     /* ================= صفحة العميل ================= */
@@ -1713,7 +1714,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return '<div class="topbar"><div class="acts">' +
             '<button class="sq" data-act="toggleAmounts">' + (A.state.hideAmounts ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
             '<button class="sq" data-act="shareApp">' + A.ic('share') + '</button></div>' +
-            '<div class="who"><span class="ph">' + A.esc('+' + (me.phone || '')) + '</span><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
+            '<div class="who"><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
             '<div class="sec"><h2>المزيد</h2><span class="muted">' + A.esc(me.name || '') + '</span></div>' +
             '<div class="rows">' + list + '</div>' +
             A.bottombar('more');
