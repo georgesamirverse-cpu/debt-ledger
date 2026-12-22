@@ -52,7 +52,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .sq { width: 46px; height: 46px; flex: 0 0 auto; border-radius: 13px; border: 0; background: var(--blue-soft);
   display: grid; place-items: center; color: var(--blue-d); font-size: 19px; }
 .sq.on { background: var(--blue-soft-2); }
-.who { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 400; font-size: 16px; }
+.who { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight:600; font-size: 16px; }
 .who .bk { color: var(--blue-d); font-size: 20px; }
 .who .ph { direction: ltr; unicode-bidi: embed; }
 
@@ -60,30 +60,30 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .seg2 { margin: 6px 14px 12px; background: #fff; border-radius: var(--r); box-shadow: var(--shadow);
   display: flex; padding: 5px; gap: 5px; }
 .seg2 button { flex: 1; border: 0; background: none; border-radius: 12px; padding: 11px 8px; color: var(--ink-2);
-  font-weight: 400; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+  font-weight:600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 7px; }
 .seg2 button.on { background: var(--blue-soft-2); color: var(--blue-d); }
-.seg2 .cnt { background: var(--blue); color: #fff; border-radius: 999px; font-size: 12px; padding: 1px 8px; font-weight: 400; }
+.seg2 .cnt { background: var(--blue); color: #fff; border-radius: 999px; font-size: 12px; padding: 1px 8px; font-weight:600; }
 .seg2 button.on .cnt { background: var(--blue); }
 
 /* ---------- كارت الأرقام ---------- */
 .totals { margin: 0 14px 14px; background: #fff; border-radius: var(--r); box-shadow: var(--shadow);
   padding: 14px; display: flex; align-items: stretch; gap: 10px; }
 .totals .figs { flex: 1; display: flex; flex-direction: column; gap: 12px; text-align: left; }
-.fig .lbl { display: block; color: var(--ink-2); font-size: 14px; font-weight: 400; }
-.fig .val { display: block; font-size: 25px; font-weight: 400; letter-spacing: -.6px; text-align: left; }
+.fig .lbl { display: block; color: var(--ink-2); font-size: 14px; font-weight:500; }
+.fig .val { display: block; font-size: 25px; font-weight:700; letter-spacing: -.6px; text-align: left; }
 .fig .val bdi, .row .amt bdi { unicode-bidi: isolate; }
-.fig .val small { font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.fig .val small { font-size: 13px; font-weight:500; color: var(--ink-2); }
 .fig.green .val { color: var(--green); }
 .fig.red .val { color: var(--red); }
 .totals .side { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
 .sidebtn { width: 62px; border: 0; background: var(--blue-soft); border-radius: 14px; padding: 9px 4px; color: var(--blue-d);
-  font-size: 11px; font-weight: 400; display: grid; gap: 4px; place-items: center; }
+  font-size: 11px; font-weight:600; display: grid; gap: 4px; place-items: center; }
 .sidebtn .ic { font-size: 20px; }
 
 /* ---------- عنوان القسم ---------- */
 .sec { display: flex; align-items: center; justify-content: space-between; margin: 6px 16px 8px; }
-.sec h2 { margin: 0; font-size: 17px; font-weight: 400; color: var(--blue-d); }
-.sec h2 span { font-weight: 400; }
+.sec h2 { margin: 0; font-size: 17px; font-weight:700; color: var(--blue-d); }
+.sec h2 span { font-weight:600; }
 
 /* ---------- البحث ---------- */
 .searchrow { display: flex; gap: 8px; margin: 0 14px 10px; align-items: center; }
@@ -97,20 +97,20 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
   border-bottom: 1px solid var(--line); padding: 13px 10px; text-align: right; color: inherit; }
 .row:last-child { border-bottom: 0; }
 .badge { width: 44px; height: 44px; border-radius: 13px; background: var(--blue-soft); color: var(--blue-d);
-  display: grid; place-items: center; font-weight: 400; font-size: 18px; flex: 0 0 auto; }
+  display: grid; place-items: center; font-weight:700; font-size: 18px; flex: 0 0 auto; }
 .badge.sup { background: #fdf1e0; color: #b6801f; }
 .row .mid { flex: 1; min-width: 0; }
-.row .nm { display: block; font-weight: 400; font-size: 16.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .nm { display: block; font-weight:600; font-size: 16.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .sub { display: block; color: var(--ink-2); font-size: 12.5px; margin-top: 2px; }
 .row .end { text-align: left; flex: 0 0 auto; }
-.row .amt { display: block; font-weight: 400; font-size: 16px; white-space: nowrap; }
+.row .amt { display: block; font-weight:700; font-size: 16px; white-space: nowrap; }
 .row .amt.red { color: var(--red); }
 .row .amt.green { color: var(--green); }
 .row .dir { display: block; font-size: 11.5px; color: var(--ink-2); margin-top: 1px; }
 
 /* ---------- زر الإضافة العائم ---------- */
 .addpill { position: fixed; bottom: calc(var(--bar) + 16px + env(safe-area-inset-bottom, 0px)); right: 16px;
-  background: var(--blue); color: #fff; border: 0; border-radius: 999px; padding: 14px 20px; font-weight: 400; font-size: 15.5px;
+  background: var(--blue); color: #fff; border: 0; border-radius: 999px; padding: 14px 20px; font-weight:700; font-size: 15.5px;
   box-shadow: 0 8px 20px rgba(74, 134, 232, .35); display: flex; align-items: center; gap: 8px; z-index: 20; }
 @media (min-width: 521px) { .addpill { right: calc(50% - 260px + 16px); } }
 
@@ -118,32 +118,32 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .bottombar { position: fixed; bottom: 0; left: 0; right: 0; width: 100%; max-width: 100%; height: calc(var(--bar) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px); background: #fff; border-top: 1px solid var(--line);
   display: flex; margin: 0 auto; z-index: 30; }
-.bottombar button { flex: 1; border: 0; background: none; color: var(--ink-2); font-size: 12px; font-weight: 400;
+.bottombar button { flex: 1; border: 0; background: none; color: var(--ink-2); font-size: 12px; font-weight:600;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 0; }
 .bottombar button .ic { font-size: 22px; line-height: 1; }
 .bottombar button.on { color: var(--blue); }
 
 /* ---------- هيدر الشاشات الداخلية ---------- */
 .pagehead { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-.pagehead h1 { margin: 0; font-size: 17px; font-weight: 400; flex: 1; }
-.pagehead .back { border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 12px; padding: 9px 12px; font-weight: 400; font-size: 13.5px; }
+.pagehead h1 { margin: 0; font-size: 17px; font-weight:700; flex: 1; }
+.pagehead .back { border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 12px; padding: 9px 12px; font-weight:600; font-size: 13.5px; }
 .wrap { padding: 14px; }
 .card { background: #fff; border-radius: var(--r); box-shadow: var(--shadow); padding: 14px; margin-bottom: 12px; border: 1px solid var(--line); }
 .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--ink); }
-.card h3 .more { float: left; border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight: 400; }
+.card h3 .more { float: left; border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight:600; }
 .muted { color: var(--ink-2); font-size: 13px; }
 .empty { text-align: center; color: var(--ink-2); font-size: 14px; padding: 22px 6px; }
 .kv { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 14px; }
 .kv .k { color: var(--ink-2); }
-.kv .v { font-weight: 400; }
+.kv .v { font-weight:600; }
 .hr { height: 1px; background: var(--line); margin: 10px 0; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tbl th, .tbl td { text-align: right; padding: 9px 4px; border-bottom: 1px solid var(--line); }
-.tbl th { color: var(--ink-2); font-weight: 400; font-size: 12.5px; }
+.tbl th { color: var(--ink-2); font-weight:500; font-size: 12.5px; }
 .tbl tr:last-child td { border-bottom: 0; }
 
 /* ---------- أزرار ---------- */
-.btn { border: 0; border-radius: 13px; padding: 13px 16px; font-weight: 400; font-size: 15px; background: var(--blue); color: #fff; width: 100%; }
+.btn { border: 0; border-radius: 13px; padding: 13px 16px; font-weight:700; font-size: 15px; background: var(--blue); color: #fff; width: 100%; }
 .btn.ghost { background: var(--blue-soft); color: var(--blue-d); }
 .btn.soft { background: #f1f3f6; color: var(--ink); }
 .btn.danger { background: var(--red-soft); color: var(--red); }
@@ -155,7 +155,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .fabrow { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-start; }
 
 /* ---------- شارات ---------- */
-.pill { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; font-weight: 400; }
+.pill { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; font-weight:600; }
 .pill.give { background: var(--red-soft); color: var(--red); }
 .pill.take { background: var(--blue-soft); color: var(--blue-d); }
 .pill.collect { background: var(--green-soft); color: #1f7a3a; }
@@ -171,32 +171,32 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .sheet h3 { margin: 0 0 4px; font-size: 17px; }
 .sheet .hint { font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
 .field { margin-bottom: 12px; }
-.field label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 5px; font-weight: 400; }
+.field label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 5px; font-weight:600; }
 .field input, .field select, .field textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 13px;
   padding: 12px; background: #fafbfd; color: var(--ink); }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--blue); background: #fff; }
 .field .err, .err { color: var(--red); font-size: 12.5px; margin: 4px 0; min-height: 1px; }
 .seg { display: flex; gap: 8px; }
-.seg button { flex: 1; border: 1.5px solid var(--line); background: #fafbfd; border-radius: 13px; padding: 11px 6px; font-weight: 400; color: var(--ink-2); }
+.seg button { flex: 1; border: 1.5px solid var(--line); background: #fafbfd; border-radius: 13px; padding: 11px 6px; font-weight:700; color: var(--ink-2); }
 .seg button.on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-d); }
 .seg button.on.give { border-color: var(--red); background: var(--red-soft); color: var(--red); }
 .seg button.on.take { border-color: var(--green); background: var(--green-soft); color: #1f7a3a; }
 .seg button.on.collect { border-color: var(--green); background: var(--green-soft); color: #1f7a3a; }
 .tools { display: flex; gap: 8px; margin: 4px 0 12px; }
 .tool { flex: 1; border: 1.5px dashed var(--line); background: #fafbfd; border-radius: 13px; padding: 10px 6px;
-  display: grid; gap: 3px; place-items: center; font-size: 11.5px; font-weight: 400; color: var(--ink-2); }
+  display: grid; gap: 3px; place-items: center; font-size: 11.5px; font-weight:600; color: var(--ink-2); }
 .tool.on { border-style: solid; border-color: var(--blue); background: var(--blue-soft); color: var(--blue-d); }
 .tool .ic { font-size: 19px; }
 .media { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .media .thumb { width: 74px; height: 74px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); }
 .media .chip { display: flex; align-items: center; gap: 6px; background: #f1f3f6; border-radius: 12px; padding: 8px 10px; font-size: 12.5px; }
-.media .chip button { border: 0; background: none; color: var(--red); font-weight: 400; }
+.media .chip button { border: 0; background: none; color: var(--red); font-weight:700; }
 
 /* ---------- الدخول ---------- */
 .login { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 22px; background: #fff; }
 .login .brand { text-align: center; margin-bottom: 16px; }
 .login .brand .logo { width: 76px; height: 76px; border-radius: 22px; margin: 0 auto 12px; display: block; box-shadow: var(--shadow); }
-.login .brand h1 { margin: 0; font-size: 23px; font-weight: 400; color: var(--blue-d); }
+.login .brand h1 { margin: 0; font-size: 23px; font-weight:700; color: var(--blue-d); }
 .login .brand p { margin: 6px 0 0; color: var(--ink-2); font-size: 13.5px; }
 .login .box { background: #fff; border-radius: 18px; box-shadow: var(--shadow); padding: 16px; border: 1px solid var(--line); }
 .login .note { font-size: 12.5px; color: var(--ink-2); margin-top: 12px; text-align: center; }
@@ -207,7 +207,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
   padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 90; max-width: 88vw; text-align: center; }
 .toast[hidden] { display: none; }
 .banner { background: #fff7e2; color: #8a6a12; font-size: 12.5px; padding: 8px 14px; text-align: center; border-bottom: 1px solid #f3e6bf; }
-.banner button { background: none; border: 0; color: #8a6a12; font-weight: 400; text-decoration: underline; }
+.banner button { background: none; border: 0; color: #8a6a12; font-weight:700; text-decoration: underline; }
 .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--ink-2); background: #f5f7fa; border-radius: 8px; padding: 2px 7px; margin-inline-start: 4px; }
 .entry { display: flex; gap: 10px; align-items: flex-start; padding: 11px 2px; border-bottom: 1px solid var(--line); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: right; color: inherit; }
 .entry:last-child { border-bottom: 0; }
@@ -218,14 +218,14 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .entry .mid { flex: 1 1 auto; min-width: 0; }
 .entry .nm { white-space: normal; }
 .entry .end { flex: 0 0 auto; white-space: nowrap; }
-.entry .amt { font-weight: 400; direction: ltr; }
+.entry .amt { font-weight:700; direction: ltr; }
 
 /* ---------- الخريطة ---------- */
 .mapwrap { padding: 10px 14px 0; }
 .map { position: relative; overflow: hidden; border-radius: var(--r); background: #eef2f5; border: 1px solid var(--line); }
 .map .tile { position: absolute; width: 256px; height: 256px; user-select: none; }
 .map .pin { position: absolute; transform: translate(-50%, -100%); background: var(--blue); color: #fff;
-  font-size: 11px; font-weight: 400; min-width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center;
+  font-size: 11px; font-weight:700; min-width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center;
   padding: 0 5px; box-shadow: 0 2px 6px rgba(20,40,70,.35); border: 2px solid #fff; }
 .map .pin.me { background: var(--green); }
 .map .attrib { position: absolute; bottom: 2px; left: 4px; font-size: 9px; color: #55606b; background: rgba(255,255,255,.7); padding: 0 3px; border-radius: 3px; }
@@ -240,8 +240,8 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 /* ---------- كروت الأرقام الصغيرة ---------- */
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .stat { background: #fff; border-radius: var(--r); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 12px; }
-.stat .k { font-size: 12.5px; color: var(--ink-2); font-weight: 400; }
-.stat .v { font-size: 20px; font-weight: 400; margin-top: 3px; color: var(--ink); }
+.stat .k { font-size: 12.5px; color: var(--ink-2); font-weight:500; }
+.stat .v { font-size: 20px; font-weight:700; margin-top: 3px; color: var(--ink); }
 .stat.warn .v { color: var(--red); }
 .stat.good .v { color: var(--green); }
 .entry .end { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
@@ -250,7 +250,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .ownerbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between;
   gap: 8px; padding: 7px 14px calc(7px + env(safe-area-inset-top, 0px) * 0); padding-top: max(7px, env(safe-area-inset-top, 0px));
   background: #fff; border-bottom: 1px solid var(--line); }
-.ownerbar .ob-num { color: var(--ink); font-weight: 400; font-size: 14.5px; text-decoration: none; letter-spacing: .2px; }
+.ownerbar .ob-num { color: var(--ink); font-weight:700; font-size: 14.5px; text-decoration: none; letter-spacing: .2px; }
 .ownerbar .ob-acts { display: flex; gap: 6px; }
 .ownerbar .ob-btn { width: 34px; height: 34px; border-radius: 11px; background: var(--blue-soft); color: var(--blue-d);
   display: grid; place-items: center; text-decoration: none; }
@@ -263,10 +263,10 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 
 /* إدخال سريع: المبلغ + موافق */
 .amountrow { display: flex; gap: 10px; align-items: stretch; margin: 6px 0 10px; width: 100%; box-sizing: border-box; }
-.bigamt { flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box; font-size: 24px; font-weight: 400;
+.bigamt { flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box; font-size: 24px; font-weight:700;
   text-align: center; padding: 10px 8px; border: 2px solid var(--line); border-radius: 14px; direction: ltr; }
 .bigamt:focus { border-color: var(--blue); outline: none; }
-.okbtn { flex: 0 0 92px; padding: 0 8px; background: var(--green); color: #fff; font-size: 17px; font-weight: 400; border-radius: 14px; }
+.okbtn { flex: 0 0 92px; padding: 0 8px; background: var(--green); color: #fff; font-size: 17px; font-weight:700; border-radius: 14px; }
 .tool.wide { width: 100%; justify-content: center; }
 .addpill.voice { right: auto; left: 16px; background: var(--green); box-shadow: 0 8px 20px rgba(52, 168, 83, .32); }
 @media (min-width: 521px) { .addpill.voice { left: calc(50% - 260px + 16px); } }
@@ -290,14 +290,14 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 
 /* العنوان والنص التحتي */
 .login .brand { text-align: center; margin: 18px auto 16px; padding: 0 20px; max-width: 400px; }
-.login .brand h1 { margin: 0; font-size: 22px; line-height: 1.35; font-weight: 400; color: var(--ink); letter-spacing: 0; }
+.login .brand h1 { margin: 0; font-size: 22px; line-height: 1.35; font-weight:700; color: var(--ink); letter-spacing: 0; }
 .login .brand p { margin: 6px 0 0; color: #98a0a8; font-size: 13px; line-height: 1.6; }
 
 /* الكارت والحقول */
 .login .box { max-width: 400px; margin: 0 auto; width: calc(100%% - 36px); background: #fff; border: 1px solid var(--line);
   border-radius: 16px; box-shadow: 0 1px 2px rgba(35,60,100,.05), 0 8px 24px rgba(35,60,100,.05); padding: 18px 16px 16px; }
 .login .field { margin: 0 0 14px; }
-.login .field label { display: block; font-size: 12.5px; font-weight: 400; color: #7b828b; margin: 0 2px 7px; text-align: right; }
+.login .field label { display: block; font-size: 12.5px; font-weight:600; color: #7b828b; margin: 0 2px 7px; text-align: right; }
 .login .field input { width: 100%%; height: 46px; padding: 0 14px; font-size: 15.5px; border: 1.5px solid var(--line);
   border-radius: 12px; background: #fbfcfd; color: var(--ink); }
 .login .field input:focus { border-color: var(--blue); background: #fff; }
@@ -318,7 +318,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .totals .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .tilebtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
   height: 84px; border: 0; background: var(--blue-soft); border-radius: 14px; color: var(--blue-d);
-  font-size: 13px; font-weight: 400; padding: 10px 6px; width: 100%; }
+  font-size: 13px; font-weight:700; padding: 10px 6px; width: 100%; }
 .tilebtn .ic { display: flex; }
 .tilebtn .tlabel { line-height: 1.25; }
 
@@ -328,8 +328,8 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .ownerbar .ob-acts { display: flex; gap: 10px; order: 1; }
 .ownerbar .ob-who { display: flex; align-items: baseline; gap: 10px; order: 2; margin-inline-start: auto;
   text-decoration: none; color: var(--ink); }
-.ownerbar .ob-call { font-size: 13.5px; font-weight: 400; color: var(--ink-2); }
-.ownerbar .ob-num { font-size: 17px; font-weight: 400; color: var(--ink); letter-spacing: .2px; }
+.ownerbar .ob-call { font-size: 13.5px; font-weight:600; color: var(--ink-2); }
+.ownerbar .ob-num { font-size: 17px; font-weight:700; color: var(--ink); letter-spacing: .2px; }
 .ownerbar .ob-btn { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center;
   justify-content: center; background: var(--blue-soft); color: var(--blue-d); text-decoration: none; }
 .ownerbar .ob-btn.wa { background: var(--green-soft); color: var(--green); }
@@ -344,38 +344,38 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 /* كارت تحصيل النهاردة للمحصل */
 .daycard { margin: 0 14px 10px; background: var(--green-soft); border-radius: var(--r); padding: 14px 16px;
   border: 1px solid #cdebd8; }
-.daycard .lbl { font-size: 13px; font-weight: 400; color: #1f7a3f; }
-.daycard .big { font-size: 30px; font-weight: 400; color: var(--green); direction: ltr; text-align: right; margin-top: 2px; }
-.daycard .big small { font-size: 13px; font-weight: 400; color: #1f7a3f; }
+.daycard .lbl { font-size: 13px; font-weight:600; color: #1f7a3f; }
+.daycard .big { font-size: 30px; font-weight:700; color: var(--green); direction: ltr; text-align: right; margin-top: 2px; }
+.daycard .big small { font-size: 13px; font-weight:600; color: #1f7a3f; }
 .daycard .meta { font-size: 12px; color: #2f7a4c; margin-top: 4px; }
 
 /* ---------- المناطق والقرى ---------- */
-.areahdr { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; font-size: 13px; color: #6b7280; font-weight: 400; }
-.areahdr .ac { font-weight: 400; font-size: 12px; color: #9aa3ad; }
+.areahdr { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; font-size: 13px; color: #6b7280; font-weight:700; }
+.areahdr .ac { font-weight:600; font-size: 12px; color: #9aa3ad; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; -webkit-overflow-scrolling: touch; }
-.chips .chip { flex: 0 0 auto; border: 1px solid #e3e7ee; background: #fff; color: #374151; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 400; font-family: inherit; }
-.chips .chip b { font-weight: 400; color: #9aa3ad; }
+.chips .chip { flex: 0 0 auto; border: 1px solid #e3e7ee; background: #fff; color: #374151; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight:600; font-family: inherit; }
+.chips .chip b { font-weight:700; color: #9aa3ad; }
 .chips .chip.on { background: var(--blue-soft, #e8f0fe); border-color: #c7d9fb; color: var(--blue-d, #1a56c4); }
 .kva { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #f1f3f6; font-size: 14px; }
 .kva:last-child { border-bottom: 0; }
-.kva .k { color: #4b5563; font-weight: 400; }
-.kva .v { font-weight: 400; color: #111827; }
+.kva .k { color: #4b5563; font-weight:600; }
+.kva .v { font-weight:700; color: #111827; }
 .kva.tot { border-top: 2px solid #eef1f5; margin-top: 4px; }
 .areabox { margin: 6px 0 4px 34px; padding: 6px 10px; background: #f8fafc; border-radius: 12px; }
 .areabox .kva { border-bottom: 0; padding: 4px 0; font-size: 13px; }
 
 /* ---------- المفروض تلم ---------- */
 .duecard { display: flex; align-items: center; justify-content: space-between; background: #eef6ff; border: 1px solid #d7e8ff; border-radius: 14px; padding: 12px 14px; margin: 4px 14px 10px; }
-.duecard .dk { font-weight: 400; color: #1a56c4; font-size: 13.5px; }
-.duecard .dv { font-weight: 400; color: #1a56c4; font-size: 16px; }
+.duecard .dk { font-weight:700; color: #1a56c4; font-size: 13.5px; }
+.duecard .dv { font-weight:700; color: #1a56c4; font-size: 16px; }
 .duebox { margin: 0 14px 10px; }
 .duebox h3 { margin: 0 0 6px; }
 .duebox .kva.off { opacity: .55; }
 
 /* ---------- الترحيل ---------- */
 .pendcard { display:flex; align-items:center; justify-content:space-between; background:#fff8e8; border:1px solid #ffe6b3; border-radius:14px; padding:11px 14px; margin:0 14px 10px; }
-.pendcard .pk { font-weight:400; color:#a26a00; font-size:13px; }
-.pendcard .pv { font-weight:400; color:#a26a00; font-size:14px; }
+.pendcard .pk { font-weight:700; color:#a26a00; font-size:13px; }
+.pendcard .pv { font-weight:700; color:#a26a00; font-size:14px; }
 .pendbox { margin:0 14px 12px; }
 .pendbox h3 { color:#a26a00; }
 .pendbox .kva.tot { border-top:2px solid #f4e6c8; }
@@ -383,39 +383,39 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 
 .pendcard.net { background:#fdeaea; border-color:#f6c9c9; }
 .pendcard.net .pk, .pendcard.net .pv { color:#a32b2b; }
-.alarmbar { position:sticky; top:0; z-index:40; background:#1a56c4; color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:400; }
-.alarmbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:8px 12px; font-family:inherit; font-weight:400; }
+.alarmbar { position:sticky; top:0; z-index:40; background:#1a56c4; color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:700; }
+.alarmbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:8px 12px; font-family:inherit; font-weight:700; }
 
-.errbar { position:sticky; top:0; z-index:45; background:#a32b2b; color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:400; font-size:13px; }
-.errbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:7px 11px; font-family:inherit; font-weight:400; }
+.errbar { position:sticky; top:0; z-index:45; background:#a32b2b; color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:600; font-size:13px; }
+.errbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:7px 11px; font-family:inherit; font-weight:700; }
 
 /* ---------- كارت العميل على شكل كناش ---------- */
 .khead{position:relative;text-align:center;padding:14px 46px 6px}
 .khead .kback{position:absolute;left:6px;top:6px;background:none;border:0;color:var(--blue);padding:10px;line-height:0}
-.khead .ktitle{font-size:19px;font-weight:400;color:var(--blue)}
+.khead .ktitle{font-size:19px;font-weight:700;color:var(--blue)}
 .khead .ksub{font-size:12px;color:var(--ink-2);margin-top:2px}
 .kbalcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;text-align:center;margin:10px 14px 0}
-.kbalcard .kballbl{font-size:14px;color:var(--ink-2);font-weight:400}
-.kbal{font-size:32px;font-weight:400;margin-top:4px;direction:ltr}
+.kbalcard .kballbl{font-size:14px;color:var(--ink-2);font-weight:500}
+.kbal{font-size:32px;font-weight:700;margin-top:4px;direction:ltr}
 .kbal.red{color:var(--red)} .kbal.green{color:var(--green)} .kbal.zero{color:var(--ink-2)}
-.kbal .kcur{font-size:15px;color:var(--ink-2);font-weight:400}
+.kbal .kcur{font-size:15px;color:var(--ink-2);font-weight:500}
 .kacts{display:flex;gap:8px;justify-content:space-between;margin:14px 14px 0}
-.kact{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;color:var(--blue);font-size:11px;font-weight:400;text-decoration:none}
+.kact{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;color:var(--blue);font-size:11px;font-weight:600;text-decoration:none}
 .kact svg{color:var(--blue)}
 .kact:disabled{opacity:.45}
 .ksechead{display:flex;align-items:center;justify-content:space-between;margin:18px 16px 8px}
-.ksecr{font-size:16px;font-weight:400;color:var(--blue)}
+.ksecr{font-size:16px;font-weight:700;color:var(--blue)}
 .klist{margin:0 14px}
 .krow{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:0;border-bottom:1px solid var(--line);padding:12px 2px;text-align:start}
 .kcirc{width:38px;height:38px;flex:0 0 auto;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
 .kmid{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.kwhen{font-size:14px;font-weight:400;color:var(--ink)}
+.kwhen{font-size:14px;font-weight:600;color:var(--ink)}
 .kafter{font-size:11.5px;color:var(--ink-2)}
 .knote{font-size:11px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kend{display:flex;flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap}
-.kend .kamt{font-size:15px;font-weight:400}
-.kend .kcur{font-size:10.5px;font-weight:400;color:var(--ink-2)}
-.kend .klbl{font-size:11px;font-weight:400}
+.kend .kamt{font-size:15px;font-weight:700}
+.kend .kcur{font-size:10.5px;font-weight:500;color:var(--ink-2)}
+.kend .klbl{font-size:11px;font-weight:600}
 .kend.give .kamt,.kend.give .klbl{color:var(--red)}
 .kend.take .kamt,.kend.take .klbl{color:var(--green)}
 
@@ -432,17 +432,17 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 
 .fshead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .fsx{width:34px;height:34px;border-radius:10px;border:0;background:var(--blue-soft);color:var(--blue);font-size:15px}
-.fsh{font-weight:400;font-size:14px;margin:14px 0 8px;color:var(--ink)}
+.fsh{font-weight:700;font-size:14px;margin:14px 0 8px;color:var(--ink)}
 .fsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.fsopt{padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:400;font-size:13px}
+.fsopt{padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px}
 .fsopt.on{background:var(--blue-soft);border-color:var(--blue-soft-2);color:var(--blue-d)}
 
-.khead .kback span{font-size:15px;font-weight:400;margin-inline-start:4px}
+.khead .kback span{font-size:15px;font-weight:600;margin-inline-start:4px}
 .khead .kback{display:flex;align-items:center;gap:2px}
 
 .who .reptile{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0}
 .who .reptile .ric{width:54px;height:54px;border-radius:16px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
-.who .reptile .rlb{font-size:12px;font-weight:400;color:var(--ink-2)}
+.who .reptile .rlb{font-size:12px;font-weight:500;color:var(--ink-2)}
 .khead.hasacts{padding-right:104px}
 .khead .khacts{position:absolute;right:8px;top:10px;display:flex;gap:6px}
 .khead .khacts .sq{width:40px;height:40px;border-radius:12px}
@@ -450,7 +450,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .topbar .ownerbar.inline{position:static;background:none;border:0;box-shadow:none;padding:0;margin:0;gap:8px;justify-content:flex-start}
 .topbar .ownerbar.inline .ob-who{order:2;margin-inline-start:0}
 .topbar .ownerbar.inline .ob-acts{order:1;gap:6px}
-.topbar .ownerbar.inline .ob-call{font-size:13px;font-weight:400;color:var(--ink-2);white-space:nowrap}
+.topbar .ownerbar.inline .ob-call{font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap}
 .topbar .ownerbar.inline .ob-btn{width:34px;height:34px;border-radius:11px}
 .topbar .who{gap:10px}
 /* مفيش سحب أفقي مهما كان الخط */
@@ -468,35 +468,35 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .icell { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 0; text-decoration: none; color: inherit; }
 .ibox { width: 54px; height: 54px; border-radius: 16px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; }
 .ibox.wa { background: var(--green-soft); color: var(--green); }
-.ilb { font-size: 12px; font-weight: 400; color: var(--ink-2); line-height: 1.2; }
+.ilb { font-size: 12px; font-weight:500; color: var(--ink-2); line-height: 1.2; }
 /* كارت العميل: الرصيد وتحته تقرير، وأعطيت/أخذت، ورجوع تحت */
 .kbalrow { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; }
 .kbalrow .kbal { margin: 0; }
-.krep { display: flex; align-items: center; gap: 4px; border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 12px; padding: 7px 10px; font-size: 12.5px; font-weight: 400; }
+.krep { display: flex; align-items: center; gap: 4px; border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 12px; padding: 7px 10px; font-size: 12.5px; font-weight:600; }
 .kback-btm { position: static; display: flex; align-items: center; justify-content: center; gap: 4px; width: calc(100% - 28px); margin: 16px 14px 8px; padding: 12px; border: 1px solid var(--line); background: #fff; border-radius: 14px; color: var(--blue); }
-.kback-btm span { font-size: 15px; font-weight: 400; }
+.kback-btm span { font-size: 15px; font-weight:600; }
 /* كارت العميل البسيط — زي كارت فرست سويت */
 .srow { display: flex; gap: 10px; margin: 14px 14px 0; }
-.sbtn { flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 16px 6px; font-size: 15px; font-weight: 400; color: var(--ink-2); }
+.sbtn { flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 16px 6px; font-size: 15px; font-weight:700; color: var(--ink-2); }
 .sbtn.give { border-color: var(--red); background: var(--red-soft); color: var(--red); }
 .sbtn.take { border-color: var(--green); background: var(--green-soft); color: #1f7a3a; }
 /* تقارير مفصله */
 .olist { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .orow { display: flex; align-items: center; gap: 10px; padding: 12px 12px; border-bottom: 1px solid var(--line); }
 .orow:last-child { border-bottom: 0; }
-.otag { font-size: 11.5px; font-weight: 400; padding: 4px 9px; border-radius: 9px; flex: 0 0 auto; }
+.otag { font-size: 11.5px; font-weight:700; padding: 4px 9px; border-radius: 9px; flex: 0 0 auto; }
 .otag.c { background: var(--green-soft); color: #1f7a3a; }
 .otag.d { background: var(--red-soft); color: var(--red); }
 .omid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.onm { font-weight: 400; font-size: 14.5px; }
+.onm { font-weight:600; font-size: 14.5px; }
 .osub { font-size: 11.5px; color: var(--ink-2); }
-.oamt { font-weight: 400; font-size: 15px; flex: 0 0 auto; }
+.oamt { font-weight:700; font-size: 15px; flex: 0 0 auto; }
 .onote { font-size: 11.5px; color: var(--ink-2); margin: 10px 4px 0; text-align: center; }
 /* رأس شيت الحركة: رجوع على الشمال والعنوان في النص */
 .shead { position: relative; text-align: center; padding: 0 0 8px; }
 .shead h3 { margin: 0; font-size: 17px; }
 .shead .kback { position: absolute; left: 0; top: -4px; display: flex; align-items: center; gap: 2px; background: none; border: 0; color: var(--blue); padding: 6px 4px; }
-.shead .kback span { font-size: 14px; font-weight: 400; }
+.shead .kback span { font-size: 14px; font-weight:600; }
 /* الأرقام بخط IBM Plex Sans Arabic — الكلام العربي بيفضل Noto Kufi */
 .kbal, .kbal bdi, .fig .val, .fig .val bdi, .row .amt bdi, .amt bdi, .oamt, .oamt bdi,
 .kva .v, .kva .v bdi, .cnt, .stat .v, .totals .val, .tbl td, .bigamt, .entry .amt bdi,
@@ -505,7 +505,7 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 /* زر تسجيل ورقم المبلغ بلون النوع */
 .okbtn.give { background: var(--red); color: #fff; }
 .okbtn.take { background: var(--green); color: #fff; }
-.bigamt { font-weight: 400; }
+.bigamt { font-weight:700; }
 /* كشف الحساب: أحمر لأعطيت وأخضر لأخذت */
 .kv.give .k, .kv.give .v { color: var(--red); }
 .kv.take .k, .kv.take .v { color: #1f7a3a; }
@@ -523,17 +523,17 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 
 /* ---- v76: شاشة الحركة ---- */
 .msheet { z-index: 70; }
-.mcard .mtype { margin-top: 6px; font-size: 14px; font-weight: 400; }
+.mcard .mtype { margin-top: 6px; font-size: 14px; font-weight:700; }
 .mtype.give { color: var(--red); }
 .mtype.take { color: var(--green); }
 .mcard2 { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); margin: 10px 14px 0; padding: 2px 16px; }
 .mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .mrow:last-child { border-bottom: 0; }
-.mk { font-size: 13.5px; color: var(--ink-2); font-weight: 400; }
-.mv { font-size: 14.5px; color: var(--ink); font-weight: 400; text-align: end; }
+.mk { font-size: 13.5px; color: var(--ink-2); font-weight:500; }
+.mv { font-size: 14.5px; color: var(--ink); font-weight:700; text-align: end; }
 .mv.give { color: var(--red); }
 .mv.take { color: var(--green); }
-.mk2 { font-size: 12px; color: var(--ink-2); font-weight: 400; }
+.mk2 { font-size: 12px; color: var(--ink-2); font-weight:500; }
 .mv bdi { font-family: "IBM Plex Sans Arabic", "Noto Kufi Arabic", sans-serif !important; }
 
 /* ---- v77: نافذة العميل بتتمرر كصفحة واحدة، مفيش قص لآخر سطر ---- */
@@ -558,8 +558,8 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .csheet .krow .kend { justify-self: start; align-items: flex-start; text-align: start; }
 
 /* ---- v80: حفظ فوري ---- */
-.kpend { font-size: 10px; font-weight: 400; color: var(--ink-2); }
-.kfail { font-size: 10px; font-weight: 400; color: var(--red); }
+.kpend { font-size: 10px; font-weight:600; color: var(--ink-2); }
+.kfail { font-size: 10px; font-weight:600; color: var(--red); }
 
 /* ---- v81: كارت الرصيد بحجم كناش ---- */
 .csheet .kbalcard { padding: 13px 16px 15px; }
@@ -645,7 +645,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'معاينة خط أرفع · 22/12 15:18';
+    var BUILD_STAMP = 'معاينة خط أرفع · 22/12 15:20';
 
     var App = {
         endpoint: '',
@@ -1592,7 +1592,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var late = due.filter(isOverdue);
         var total = due.reduce(function (n, c) { return n + Number(c.balance || 0); }, 0);
         return '<button class="card" style="width:calc(100% - 28px);margin:0 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line)" data-act="go" data-route="today">' +
-            '<span style="text-align:right"><span style="font-weight:400;font-size:15px">النهاردة</span>' +
+            '<span style="text-align:right"><span style="font-weight:700;font-size:15px">النهاردة</span>' +
             '<span class="muted" style="display:block">' + due.length + ' عميل مطلوب منهم ' + A.fmt(total) + ' ' + A.cur + '</span></span>' +
             '<span>' + (late.length ? '<span class="pill give">متأخر ' + late.length + '</span>' : '') +
             '<span class="muted" style="margin-inline-start:6px">›</span></span></button>';
@@ -1602,7 +1602,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var open = (D().requests || []).filter(function (r) { return r.status !== 'done'; });
         var late = open.filter(function (r) { return String(r.dueDate || '') < A.todayStr(); });
         return '<button class="card" style="width:calc(100% - 28px);margin:0 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line)" data-act="go" data-route="requests">' +
-            '<span style="font-weight:400;display:flex;align-items:center;gap:6px">' + A.ic('request', 18) + ' طلبات مفتوحة <span style="color:var(--blue-d)">' + open.length + '</span>' +
+            '<span style="font-weight:600;display:flex;align-items:center;gap:6px">' + A.ic('request', 18) + ' طلبات مفتوحة <span style="color:var(--blue-d)">' + open.length + '</span>' +
             (late.length ? ' <span class="pill give">متأخر ' + late.length + '</span>' : '') + '</span>' +
             '<span class="muted">عرض ›</span></button>';
     }
@@ -1998,7 +1998,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="back" data-act="editSupplier" data-id="' + s.id + '">تعديل</button></div>' +
             '<div class="wrap"><div class="card" style="text-align:center">' +
             '<div class="muted">رصيد المورد</div>' +
-            '<div style="font-size:28px;font-weight:400;direction:ltr;color:' + (Number(s.balance) > 0 ? 'var(--red)' : 'var(--green)') + '">' +
+            '<div style="font-size:28px;font-weight:700;direction:ltr;color:' + (Number(s.balance) > 0 ? 'var(--red)' : 'var(--green)') + '">' +
             amount(Math.abs(Number(s.balance))) + ' <span style="font-size:14px;color:var(--ink-2)">' + A.cur + '</span></div></div>' +
             '<div class="btnrow">' +
             '<button class="btn danger" data-act="newSupplierMove" data-kind="give" data-supplier="' + s.id + '">أعطيت</button>' +
@@ -2149,13 +2149,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return head('الدفتر الرئيسي', 'more') +
             '<div class="wrap">' +
             '<div class="card" style="text-align:center"><div class="muted">إجمالي مستحق على العملاء</div>' +
-            '<div style="font-size:29px;font-weight:400;direction:ltr;color:var(--red)">' + amount(m.totals.receivable) +
+            '<div style="font-size:29px;font-weight:700;direction:ltr;color:var(--red)">' + amount(m.totals.receivable) +
             ' <span style="font-size:14px;color:var(--ink-2)">' + A.cur + '</span></div></div>' +
             '<div class="btnrow">' +
             '<div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل النهاردة</div>' +
-            '<div style="font-size:20px;font-weight:400;color:var(--green)">' + amount(m.totals.collectedToday) + '</div></div>' +
+            '<div style="font-size:20px;font-weight:700;color:var(--green)">' + amount(m.totals.collectedToday) + '</div></div>' +
             '<div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل الشهر</div>' +
-            '<div style="font-size:20px;font-weight:400;color:var(--green)">' + amount(m.totals.collectedMonth) + '</div></div>' +
+            '<div style="font-size:20px;font-weight:700;color:var(--green)">' + amount(m.totals.collectedMonth) + '</div></div>' +
             '</div>' +
             '<div class="card"><h3>المناطق</h3><table class="tbl"><thead><tr><th>المنطقة</th><th>مستحق</th><th>اليوم</th><th>الشهر</th></tr></thead>' +
             '<tbody>' + regRows + '</tbody></table></div>' +
@@ -2280,9 +2280,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="btn ghost" data-act="go" data-route="ops" style="margin-bottom:10px">تقارير مفصله</button>' +
             U.todayCard() + U.dueLine() +
             '<div class="btnrow"><div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل ' + A.esc(month) + '</div>' +
-            '<div style="font-size:20px;font-weight:400;color:var(--green)">' + amount(monthCollect) + '</div></div>' +
+            '<div style="font-size:20px;font-weight:700;color:var(--green)">' + amount(monthCollect) + '</div></div>' +
             '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي مستحق</div>' +
-            '<div style="font-size:20px;font-weight:400;color:var(--red)">' + amount(U.arr('clients').filter(inR).reduce(function (n, c) { return n + Math.max(0, Number(c.balance || 0)); }, 0)) + '</div></div></div>' +
+            '<div style="font-size:20px;font-weight:700;color:var(--red)">' + amount(U.arr('clients').filter(inR).reduce(function (n, c) { return n + Math.max(0, Number(c.balance || 0)); }, 0)) + '</div></div></div>' +
             areaRows +
             (isOwner() ? '<button class="btn ghost" data-act="go" data-route="collectors" style="margin-bottom:10px">تقارير المحصلين</button>' : '') +
             '<div class="card"><h3>أكبر الأرصدة</h3><table class="tbl"><thead><tr><th>العميل</th><th>الرصيد</th><th>تحصيل</th></tr></thead>' +
@@ -2525,7 +2525,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return A.khead('تقارير المحصلين', 'reports') +
             '<div class="wrap">' +
             '<div class="card" style="text-align:center"><div class="muted">تحصيل المحصلين النهاردة</div>' +
-            '<div style="font-size:26px;font-weight:400;color:var(--green)">' + A.fmt(todaySum) + ' <small>' + A.cur + '</small></div>' +
+            '<div style="font-size:26px;font-weight:700;color:var(--green)">' + A.fmt(todaySum) + ' <small>' + A.cur + '</small></div>' +
             '<div class="muted">' + list.length + ' محصل · ' + A.esc(A.dateLabel(A.todayStr())) + '</div></div>' +
             '<div class="card" style="padding:0 14px">' + rows + '</div>' +
             '</div>';
@@ -3815,7 +3815,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var b = mine || { given: 0, returned: 0, collected: 0, balance: 0 };
             return '<div class="pagehead"><button class="back" data-act="go" data-route="more">رجوع</button><h1>عهدتي</h1></div>' +
                 '<div class="wrap"><div class="card" style="text-align:center"><div class="muted">العهدة الحالية</div>' +
-                '<div style="font-size:30px;font-weight:400;color:var(--blue-d)">' + A.fmt(b.balance) + ' ' + A.cur + '</div>' +
+                '<div style="font-size:30px;font-weight:700;color:var(--blue-d)">' + A.fmt(b.balance) + ' ' + A.cur + '</div>' +
                 '<div class="muted">اللي معاك دلوقتي من فلوس الوكالة</div></div>' +
                 '<div class="card"><div class="kv"><span class="k">استلمت عهدة</span><span class="v">' + A.fmt(b.given) + '</span></div>' +
                 '<div class="kv"><span class="k">حصّلت من العملاء</span><span class="v">' + A.fmt(b.collected) + '</span></div>' +
