@@ -388,6 +388,36 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .errbar { position:sticky; top:0; z-index:45; background:#a32b2b; color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:700; font-size:13px; }
 .errbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:7px 11px; font-family:inherit; font-weight:800; }
 
+/* ---------- كارت العميل على شكل كناش ---------- */
+.khead{position:relative;text-align:center;padding:14px 46px 6px}
+.khead .kback{position:absolute;inset-inline-start:10px;top:10px;background:none;border:0;color:var(--blue);padding:6px}
+.khead .ktitle{font-size:19px;font-weight:800;color:var(--blue)}
+.khead .ksub{font-size:12px;color:var(--ink-2);margin-top:2px}
+.kbalcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;text-align:center;margin:10px 14px 0}
+.kbalcard .kballbl{font-size:14px;color:var(--ink-2);font-weight:600}
+.kbal{font-size:32px;font-weight:800;margin-top:4px;direction:ltr}
+.kbal.red{color:var(--red)} .kbal.green{color:var(--green)} .kbal.zero{color:var(--ink-2)}
+.kbal .kcur{font-size:15px;color:var(--ink-2);font-weight:600}
+.kacts{display:flex;gap:8px;justify-content:space-between;margin:14px 14px 0}
+.kact{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;color:var(--blue);font-size:11px;font-weight:700;text-decoration:none}
+.kact svg{color:var(--blue)}
+.kact:disabled{opacity:.45}
+.ksechead{display:flex;align-items:center;justify-content:space-between;margin:18px 16px 8px}
+.ksecr{font-size:16px;font-weight:800;color:var(--blue)}
+.klist{margin:0 14px}
+.krow{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:0;border-bottom:1px solid var(--line);padding:12px 2px;text-align:start}
+.kcirc{width:38px;height:38px;flex:0 0 auto;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
+.kmid{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kwhen{font-size:14px;font-weight:700;color:var(--ink)}
+.kafter{font-size:11.5px;color:var(--ink-2)}
+.knote{font-size:11px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kend{display:flex;flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap}
+.kend .kamt{font-size:15px;font-weight:800}
+.kend .kcur{font-size:10.5px;font-weight:600;color:var(--ink-2)}
+.kend .klbl{font-size:11px;font-weight:700}
+.kend.give .kamt,.kend.give .klbl{color:var(--red)}
+.kend.take .kamt,.kend.take .klbl{color:var(--green)}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -417,7 +447,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v22 · 22/12 02:08';
+    var BUILD_STAMP = 'v23 · 22/12 02:12';
 
     var App = {
         endpoint: '',
@@ -550,7 +580,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         back: '<path d="M15 5l-7 7 7 7"/>',
         request: '<path d="M6 3h9l4 4v14H6z"/><path d="M9.5 12h5M9.5 16h3"/>',
         phone: '<path d="M5 4h3.5l1.8 4.5-2 1.2a11 11 0 0 0 6 6l1.2-2L20 15.5V19a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
-        wa: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M9 9.6c0 2.9 2.5 5.4 5.4 5.4"/>'
+        wa: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M9 9.6c0 2.9 2.5 5.4 5.4 5.4"/>',
+        up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
+        down: '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>',
+        note: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h7M8 13h7M8 17h4"/>'
     };
     function ic(name, size) {
         var sz = size || 24;
@@ -1403,40 +1436,72 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="wrap"><div class="card"><div class="empty">العميل مش موجود</div></div></div>';
         var bal = Number(c.balance || 0);
         var moves = movesOf(c.id);
-        var rows = moves.map(function (t) {
-            var badges = '';
-            if (t.photoId) badges += '<span class="tag">' + A.ic('camera', 12) + ' صورة</span>';
-            if (t.voiceId) badges += '<span class="tag">' + A.ic('mic', 12) + ' فويس</span>';
-            if (t.geo && t.geo.lat) badges += '<span class="tag">' + A.ic('pin', 12) + ' ' + A.esc(t.geo.place || 'موقع') + '</span>';
-            if (!t.postedAt && t.createdBy && t.createdBy !== (user() || {}).id) badges += '<span class="tag pend">مستنية ترحيل الليل</span>';
-            return '<button class="entry" data-act="editMove" data-id="' + t.id + '">' +
-                '<span class="mid">' +
-                '<span class="line1">' + A.kindPill(t.kind) + '<span class="when">' + A.esc(whenLabel(t)) + '</span></span>' +
-                (t.note ? '<span class="sub">' + A.esc(t.note) + '</span>' : '') +
-                '<span class="tags">' + badges +
-                (isOwner() && t.createdBy ? '<span class="tag">' + A.esc(userName(t.createdBy)) + '</span>' : '') + '</span>' +
-                '</span>' +
-                '<span class="end"><span class="amt" style="color:' + (t.kind === 'give' ? 'var(--red)' : 'var(--green)') + '">' +
-                (t.kind === 'give' ? '+' : '-') + amount(t.amount) + '</span></span></button>';
-        }).join('') || '<div class="empty">مفيش حركات على العميل ده</div>';
+        /* ترتيب من الأقدم للأحدث لحساب الرصيد بعد كل حركة، ثم العرض من الأحدث */
+        var ordered = moves.slice().sort(function (a, b) {
+            var ka = String(a.date || '') + '|' + String(a.createdAt || '');
+            var kb = String(b.date || '') + '|' + String(b.createdAt || '');
+            return ka < kb ? -1 : ka > kb ? 1 : 0;
+        });
+        var running = Number(c.openingBalance || 0);
+        var withAfter = ordered.map(function (t) {
+            var v = Number(t.amount || 0);
+            if (t.kind === 'give') running += v;
+            else if (t.kind === 'take' || t.kind === 'collect') running -= v;
+            return { t: t, after: running };
+        });
+        var list = withAfter.slice().reverse();
 
-        return '<div class="pagehead"><button class="back" data-act="go" data-route="home">رجوع</button>' +
-            '<h1>' + A.esc(c.name) + '</h1>' +
-            (isOwner() ? '<button class="back" data-act="editClient" data-id="' + c.id + '">تعديل</button>' : '') +
-            (c.phone && Number(c.balance) > 0 ? '<a class="back" href="' + waLink(c) + '" target="_blank" rel="noopener" style="text-decoration:none">واتساب</a>' : '') + '</div>' +
+        function kWhen(t) {
+            var today = A.todayStr ? A.todayStr() : '';
+            var d = String(t.date || '');
+            var tm = timeOf(t.createdAt) || '';
+            var day = (d && today && d === today) ? 'اليوم' : A.dateLabel(d);
+            return day + (tm ? ' ساعة ' + tm : '');
+        }
+
+        var rows = list.map(function (o) {
+            var t = o.t, isGive = t.kind === 'give';
+            var cls = isGive ? 'give' : 'take';
+            var lbl = isGive ? 'أعطيت' : (t.kind === 'collect' ? 'تحصيل' : 'أخذت');
+            var arrow = isGive ? 'up' : 'down';
+            var after = Number(o.after || 0);
+            return '<button class="krow" data-act="editMove" data-id="' + t.id + '">' +
+                '<span class="kcirc">' + A.ic(arrow, 18) + '</span>' +
+                '<span class="kmid">' +
+                '<span class="kwhen">' + A.esc(kWhen(t)) + '</span>' +
+                '<span class="kafter">الرصيد <bdi dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur + '</span>' +
+                (t.note ? '<span class="knote">' + A.esc(t.note) + '</span>' : '') +
+                '</span>' +
+                '<span class="kend ' + cls + '">' +
+                '<span class="kamt">' + A.fmt(t.amount) + ' <span class="kcur">' + A.cur + '</span></span>' +
+                '<span class="klbl">' + lbl + '</span>' +
+                '</span></button>';
+        }).join('') || '<div class="empty">مفيش معاملات لسه</div>';
+
+        var tel = c.phone ? String(c.phone).replace(/[^\d+]/g, '') : '';
+        return '<div class="khead">' +
+            '<button class="kback" data-act="go" data-route="home">' + A.ic('back', 20) + '</button>' +
+            '<div class="ktitle">' + A.esc(c.name) + '</div>' +
+            '<div class="ksub">' + (c.phone ? 'اضغط هنا لمعلومات الاتصال' : 'مفيش رقم مسجل') + '</div>' +
+            '</div>' +
             '<div class="wrap">' +
-            '<div class="card" style="text-align:center">' +
-            '<div class="muted">إجمالي حساب العميل</div>' +
-            '<div style="font-size:30px;font-weight:800;direction:ltr;color:' + (bal > 0 ? 'var(--red)' : 'var(--green)') + '">' +
-            amount(Math.abs(bal)) + ' <span style="font-size:14px;color:var(--ink-2)">' + A.cur + '</span></div>' +
-            '<div class="muted">' + (bal > 0 ? 'عليه' : bal < 0 ? 'ليه' : 'الحساب مسدد') +
-            (c.phone ? ' · ' + A.esc(c.phone) : '') + '</div>' +
+            '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
+            '<div class="kbal ' + (bal > 0 ? 'red' : bal < 0 ? 'green' : 'zero') + '">' +
+            '<bdi dir="ltr">' + A.fmt(Math.abs(bal)) + '</bdi> <span class="kcur">' + A.cur + '</span></div></div>' +
+            '<div class="kacts">' +
+            '<button class="kact" data-act="editClient" data-id="' + c.id + '">' + A.ic('note', 20) + '<span>ملاحظة</span></button>' +
+            (tel ? '<a class="kact" href="tel:' + tel + '">' + A.ic('phone', 20) + '<span>اتصل</span></a>' : '<button class="kact" disabled>' + A.ic('phone', 20) + '<span>اتصل</span></button>') +
+            '<button class="kact" data-act="shareClient" data-id="' + c.id + '">' + A.ic('share', 20) + '<span>مشاركة</span></button>' +
+            '<button class="kact" data-act="newMove" data-kind="collect" data-client="' + c.id + '">' + A.ic('bell', 20) + '<span>تحصيل الدين</span></button>' +
+            '<button class="kact" data-act="clientReport" data-id="' + c.id + '">' + A.ic('chart', 20) + '<span>تقرير</span></button>' +
             '</div>' +
-            '<div class="btnrow three">' +
-            (isOwner() ? '<button class="btn danger" data-act="newMove" data-kind="give" data-client="' + c.id + '">أعطيت</button>' +
-                '<button class="btn ghost" data-act="newMove" data-kind="take" data-client="' + c.id + '">أخذت</button>' : '') +
-            '<button class="btn green" data-act="newMove" data-kind="collect" data-client="' + c.id + '">تحصيل</button>' +
-            '</div>' +
+            (isOwner() ? '<div class="btnrow three">' +
+                '<button class="btn danger" data-act="newMove" data-kind="give" data-client="' + c.id + '">أعطيت</button>' +
+                '<button class="btn ghost" data-act="newMove" data-kind="take" data-client="' + c.id + '">أخذت</button>' +
+                '<button class="btn green" data-act="newMove" data-kind="collect" data-client="' + c.id + '">تحصيل</button>' +
+                '</div>' : '') +
+            '<div class="ksechead"><span class="ksecr">معاملات (' + list.length + ')</span></div>' +
+            '<div class="klist">' + rows + '</div>' +
             '<div class="card"><h3>الحساب</h3>' +
             '<div class="kv"><span class="k">إجمالي أعطيت</span><span class="v">' + A.fmt(c.given) + '</span></div>' +
             '<div class="kv"><span class="k">إجمالي أخذت</span><span class="v">' + A.fmt(c.taken) + '</span></div>' +
@@ -1445,7 +1510,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (c.address ? '<div class="hr"></div><div class="kv"><span class="k">العنوان</span><span class="v">' + A.esc(c.address) + '</span></div>' : '') +
             (c.notes ? '<div class="kv"><span class="k">ملاحظات</span><span class="v">' + A.esc(c.notes) + '</span></div>' : '') +
             '</div>' +
-            '<div class="card"><h3>الحركات (' + moves.length + ')</h3>' + rows + '</div>' +
             '</div>';
     };
 
@@ -2040,6 +2104,39 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (navigator.share) navigator.share({ title: 'تحصيل أمان', url: url }).catch(function () {});
         else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { A.toast('اتنسخ اللينك'); });
         else A.toast(url);
+    };
+
+    A.actions.shareClient = function (d) {
+        var c = U.clientById(d.id);
+        if (!c) return;
+        var bal = Number(c.balance || 0);
+        var txt = c.name + '\n' + (bal > 0 ? 'عليه ' : bal < 0 ? 'ليه ' : 'الحساب مسدد ') +
+            A.fmt(Math.abs(bal)) + ' ج.م' + (c.phone ? '\n' + c.phone : '') + '\n— تحصيل أمان';
+        if (navigator.share) navigator.share({ title: c.name, text: txt }).catch(function () {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { A.toast('اتنسخ كشف العميل'); });
+        else A.toast('مش قادر أشارك');
+    };
+
+    A.actions.clientReport = function (d) {
+        var c = U.clientById(d.id);
+        if (!c) return;
+        var moves = U.movesOf(c.id).slice().sort(function (a, b) {
+            var ka = String(a.date || '') + '|' + String(a.createdAt || '');
+            var kb = String(b.date || '') + '|' + String(b.createdAt || '');
+            return ka < kb ? -1 : ka > kb ? 1 : 0;
+        });
+        var run = Number(c.openingBalance || 0);
+        var lines = moves.map(function (t) {
+            var v = Number(t.amount || 0);
+            if (t.kind === 'give') run += v; else if (t.kind === 'take' || t.kind === 'collect') run -= v;
+            return '<div class="kv"><span class="k">' + A.esc(U.whenLabel(t)) + ' · ' + (t.kind === 'give' ? 'أعطيت' : t.kind === 'collect' ? 'تحصيل' : 'أخذت') + '</span>' +
+                '<span class="v">' + A.fmt(v) + ' → ' + A.fmt(run) + '</span></div>';
+        }).join('') || '<div class="empty">مفيش معاملات لسه</div>';
+        A.openSheet('<h3>كشف حساب — ' + A.esc(c.name) + '</h3>' +
+            '<div class="hint">رصيد أول المدة ' + A.fmt(c.openingBalance) + ' · الرصيد الحالي ' + A.fmt(c.balance) + '</div>' +
+            '<div class="card" style="box-shadow:none;border:1px solid var(--line)">' + lines + '</div>' +
+            '<button class="btn soft" id="cr-close" style="margin-top:12px">تم</button>',
+            function (panel) { document.getElementById('cr-close').onclick = A.closeSheet; });
     };
 
     A.actions.filterSheet = function () {
