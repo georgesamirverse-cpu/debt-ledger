@@ -645,7 +645,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v92 · 22/12 15:08';
+    var BUILD_STAMP = 'v93 · 22/12 15:12';
 
     var App = {
         endpoint: '',
@@ -1830,7 +1830,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return '<div class="topbar"><div class="acts">' +
             '<button class="sq" data-act="toggleAmounts">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
             '<button class="sq" data-act="shareApp">' + A.ic('share') + '</button></div>' +
-            '<div class="who"><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
+            '<div class="who"></div></div>' +
             (function () {
                 var sp = 0, sn = 0;
                 arr('suppliers').forEach(function (s) {
@@ -3179,7 +3179,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var photo = (rec && rec.photoId) ? { id: rec.photoId } : null;
         var voice = (rec && rec.voiceId) ? { id: rec.voiceId } : null;
 
-        A.openSheet('<div class="shead"><button class="kback" data-act="closeSheetBtn">' + A.ic('back', 24) + '<span>رجوع</span></button>' +
+        A.openSheet('<div class="shead">' +
             '<h3>' + (rec ? 'تعديل حركة' : 'تحصيلة جديدة') + '</h3></div>' +
             '<div class="hint">اكتب المبلغ واضغط تسجيل — بيتحفظ على طول.</div><div id="f-err" class="err"></div>' +
             (segs ? '<div class="field"><label>نوع الحركة</label><div class="seg" id="f-kind">' + segs + '</div></div>' : '') +
