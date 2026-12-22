@@ -686,7 +686,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v118 · 23/12 00:23';
+    var BUILD_STAMP = 'v120 · 23/12 00:26';
 
     var App = {
         endpoint: '',
@@ -875,6 +875,17 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     App.cur = '<bdi dir="ltr">ج.م</bdi>';
     App.fmt = fmt; App.money = money; App.esc = esc; App.todayStr = todayStr;
     App.dateLabel = dateLabel; App.kindPill = kindPill; App.toast = toast;
+    /* تاريخ مكتوب 22/12/2026 -> 2026-12-22 */
+    function parseDMY(v) {
+        var s = String(v || '').trim();
+        s = s.replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); });
+        var m = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+        if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+        var m2 = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+        if (m2) return m2[1] + '-' + ('0' + m2[2]).slice(-2) + '-' + ('0' + m2[3]).slice(-2);
+        return '';
+    }
+    App.parseDMY = parseDMY;
     App.dateOnly = dateOnly; App.transferTime = transferTime; App.timeLabel = timeLabel; App.fullDate = fullDate; App.time12 = time12; App.moveTime = moveTime;
     App.parseAmount = parseAmount; App.matchClient = matchClient; App.normAr = normAr; App.fixDigits = fixDigits;
 
@@ -3337,9 +3348,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             A.esc(rec ? rec.amount : '') + '" />' +
             '<button class="btn okbtn ' + ((cur === 'take' || cur === 'collect') ? 'take' : 'give') + '" id="f-ok">تسجيل</button>' +
             '</div>' +
-            (isSupplier ? '' :
+            ((isSupplier || !isOwner()) ? '' :
                 '<div class="field"><label>تاريخ التحويل</label><div class="daterow">' +
-                '<input id="f-tdate" type="date" value="' + A.esc(tDate) + '" />' +
+                '<input id="f-tdate" type="text" inputmode="numeric" autocomplete="off" placeholder="22/12/2026" value="' + A.esc(A.fullDate(tDate)) + '" />' +
                 '<input id="f-ttime" type="time" value="' + A.esc(tTime) + '" />' +
                 '</div></div>' +
                 (regLabel ? '<div class="hint2">تاريخ التسجيل: ' + A.esc(regLabel) + '</div>' : '')
@@ -3533,8 +3544,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                         id: rec ? rec.id : undefined, kind: chosen, amount: val('fq1'),
                         /* تاريخ التحويل اللي بيدخله، ووقت التسجيل بيتسجل لوحده من السيرفر */
                         date: (function () {
-                            var d = (isSupplier ? '' : val('f-tdate')) || A.todayStr();
-                            var tm = isSupplier ? '' : val('f-ttime');
+                            if (isSupplier) return '';
+                            if (!isOwner()) {
+                                var n2 = new Date();
+                                var t2 = ('0' + n2.getHours()).slice(-2) + ':' + ('0' + n2.getMinutes()).slice(-2);
+                                return A.todayStr() + 'T' + t2;
+                            }
+                            var d = A.parseDMY(val('f-tdate')) || A.todayStr();
+                            var tm = val('f-ttime');
                             return tm ? d + 'T' + tm : d;
                         })(),
                         note: (rec ? rec.note || '' : '')
