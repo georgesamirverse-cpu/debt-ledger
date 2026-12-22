@@ -540,7 +540,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v72 · 22/12 04:04';
+    var BUILD_STAMP = 'v73 · 22/12 04:10';
 
     var App = {
         endpoint: '',
@@ -1681,10 +1681,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
             '<div class="kbal ' + (bal > 0 ? 'red' : bal < 0 ? 'green' : 'zero') + '">' +
             '<bdi dir="ltr">' + A.fmt(Math.abs(bal)) + '</bdi> <span class="kcur">' + A.cur + '</span></div></div>' +
+            '<div class="ksechead"><div class="ksecr">معاملات (' + list.length + ')</div></div>' +
+            '<div class="klist">' + (rows || '<div class="empty">مفيش حركات</div>') + '</div>' +
             (isOwner() ? '<div class="srow">' +
                 '<button class="sbtn give" data-act="newMove" data-kind="give" data-client="' + c.id + '">أعطيت</button>' +
                 '<button class="sbtn take" data-act="newMove" data-kind="take" data-client="' + c.id + '">أخذت</button>' +
-                '<button class="sbtn" data-act="clientReport" data-id="' + c.id + '">تقارير</button>' +
                 '</div>' : '<div class="srow">' +
                 '<button class="sbtn take" data-act="newMove" data-kind="collect" data-client="' + c.id + '">تحصيل</button>' +
                 '</div>') +
