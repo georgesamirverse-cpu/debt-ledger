@@ -671,7 +671,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v107 · 22/12 21:46';
+    var BUILD_STAMP = 'v108 · 22/12 21:47';
 
     var App = {
         endpoint: '',
@@ -1820,7 +1820,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (isOwner() ? '<span class="muted">' + A.esc(d.regionName || 'كل المناطق') + '</span>' : '') + '</div>' +
             '<div class="ksearch">' +
             '<button class="kfilter' + (A.state.reorder ? ' on' : '') + '" data-act="filterSheet">' + A.ic('sliders', 22) + '</button>' +
-            '<div class="kbox" data-focus="q"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(q) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
+            '<div class="kbox" data-focus="q"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(A.state.search || '') + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
             '</div>' +
             (isOwner() ? pendingCard() : collectorPendingLine()) +
             '<div class="rows' + (q ? ' search' : '') + '">' + rows + '</div>' +
@@ -1908,7 +1908,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             })() +
             '<div class="ksearch">' +
             '<button class="kfilter" data-act="supFilter">' + A.ic('sliders', 22) + '</button>' +
-            '<div class="kbox" data-focus="qs"><input id="qs" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(sq) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
+            '<div class="kbox" data-focus="qs"><input id="qs" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(A.state.supQ || '') + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
             '</div>' +
             '<div class="sec"><h2>الموردين <span>(' + list.length + ')</span></h2></div>' +
             '<div class="rows">' + rows + '</div>' +
