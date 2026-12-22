@@ -690,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v128 · 23/12 01:35';
+    var BUILD_STAMP = 'v129 · 23/12 01:45';
 
     var App = {
         endpoint: '',
@@ -2508,10 +2508,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         (d.users || []).forEach(function (u) { users[u.id] = u.name || u.username || ''; });
         var clients = {};
         U.arr('clients').forEach(function (c) { clients[c.id] = c.name || ''; });
+        /* الترتيب بوقت التسجيل — اللي اتسجل لسه فوق، مش بتاريخ التحويل */
         function sortKey(t) {
-            var dd = String(t.date || '');
-            if (dd.length < 16) dd = dd.slice(0, 10) + 'T00:00';
-            return dd + '|' + String(t.createdAt || '');
+            var c = String(t.createdAt || '');
+            if (!c) {
+                var dd = String(t.date || '');
+                if (dd.length < 16) dd = dd.slice(0, 10) + 'T00:00';
+                c = dd;
+            }
+            return c + '|' + String(t.date || '');
         }
         var all = U.arr('transactions').filter(function (t) { return !t.deletedAt; }).slice().sort(function (a, b) {
             var ka = sortKey(a), kb = sortKey(b);
