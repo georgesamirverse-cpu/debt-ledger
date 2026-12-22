@@ -604,6 +604,12 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 /* ---- v87: زر الرجوع على الشمال ---- */
 .csheet .khead .kback { left: 6px; right: auto; }
 
+/* ---- v90: الكيبورد يفتح على أول لمسة ---- */
+.kbox { cursor: text; }
+.kbox input, .bigamt, input[type="search"] { -webkit-user-select: text; user-select: text; touch-action: manipulation; }
+.kbox input { -webkit-appearance: none; appearance: none; }
+.bigamt { -webkit-user-select: text; user-select: text; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -634,7 +640,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v89 · 22/12 13:40';
+    var BUILD_STAMP = 'v90 · 22/12 13:46';
 
     var App = {
         endpoint: '',
@@ -1745,7 +1751,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (isOwner() ? '<span class="muted">' + A.esc(d.regionName || 'كل المناطق') + '</span>' : '') + '</div>' +
             '<div class="ksearch">' +
             '<button class="kfilter' + (A.state.reorder ? ' on' : '') + '" data-act="filterSheet">' + A.ic('sliders', 22) + '</button>' +
-            '<div class="kbox"><input id="q" placeholder="البحث" value="' + A.esc(q) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
+            '<div class="kbox" data-focus="q"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(q) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
             '</div>' +
             (isOwner() ? pendingCard() : collectorPendingLine()) +
             '<div class="rows">' + rows + '</div>' +
@@ -1822,7 +1828,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="who"><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
             '<div class="ksearch">' +
             '<button class="kfilter" data-act="supFilter">' + A.ic('sliders', 22) + '</button>' +
-            '<div class="kbox"><input id="qs" placeholder="البحث" value="' + A.esc(sq) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
+            '<div class="kbox" data-focus="qs"><input id="qs" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(sq) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
             '</div>' +
             '<div class="sec"><h2>الموردين <span>(' + list.length + ')</span></h2></div>' +
             '<div class="rows">' + rows + '</div>' +
@@ -2046,6 +2052,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     function bindSearch(id, key) {
         var el = document.getElementById(id);
         if (!el) return;
+        /* اللمس على أي حتة في الصندوق يفتح الكيبورد على طول */
+        var box = el.closest('.kbox');
+        if (box && !box._bound) {
+            box._bound = true;
+            box.addEventListener('click', function (e) {
+                if (e.target === el) return;
+                try { el.focus({ preventScroll: true }); } catch (er) { el.focus(); }
+            });
+        }
         el.oninput = function () {
             A.state[key] = el.value;
             clearTimeout(A._qt);
@@ -3153,7 +3168,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="hint">اكتب المبلغ واضغط تسجيل — بيتحفظ على طول.</div><div id="f-err" class="err"></div>' +
             (segs ? '<div class="field"><label>نوع الحركة</label><div class="seg" id="f-kind">' + segs + '</div></div>' : '') +
             '<div class="amountrow">' +
-            '<input id="fq1" name="n1" class="bigamt" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly placeholder="المبلغ" value="' +
+            '<input id="fq1" name="n1" class="bigamt" type="text" inputmode="decimal" enterkeyhint="done" pattern="[0-9.,]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="المبلغ" value="' +
             A.esc(rec ? rec.amount : '') + '" />' +
             '<button class="btn okbtn ' + (cur === 'take' ? 'take' : 'give') + '" id="f-ok">تسجيل</button>' +
             '</div>' +
@@ -3324,12 +3339,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 };
 
                 var amtEl = document.getElementById('fq1');
-                /* الخانة مقفولة لحد أول لمسة — كده كروم ما بيعرضش شريط الحفظ */
+                /* الخانة مفتوحة على طول: أول لمسة بتفتح كيبورد الأرقام من غير لمسة تانية */
                 if (amtEl) {
-                    var unlock = function () { amtEl.removeAttribute('readonly'); };
-                    amtEl.addEventListener('touchstart', unlock, { once: true });
-                    amtEl.addEventListener('mousedown', unlock, { once: true });
-                    amtEl.addEventListener('focus', unlock, { once: true });
+                    try { amtEl.focus({ preventScroll: true }); } catch (e) { try { amtEl.focus(); } catch (e2) {} }
                 }
                 if (amtEl) amtEl.onkeydown = function (e) {
                     if (e.key === 'Enter') { e.preventDefault(); var ok = document.getElementById('f-ok'); if (ok) ok.click(); }
