@@ -688,7 +688,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v122 · 23/12 00:30';
+    var BUILD_STAMP = 'v123 · 23/12 00:32';
 
     var App = {
         endpoint: '',
@@ -3356,6 +3356,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var tDate = rec ? A.dateOnly(rec.date) : A.todayStr();
         var tTime = rec ? A.transferTime(rec.date) : nowTime;
         var regLabel = rec ? (A.dateLabel(String(rec.createdAt || '').slice(0, 10)) + (A.timeLabel(rec.createdAt) ? ' · ' + A.timeLabel(rec.createdAt) : '')) : '';
+        var tDateLabel = A.fullDate(tDate) || '';
+        var tTimeLabel = A.time12(tTime) || '';
 
         A.openSheet('<div class="shead">' +
             '<h3>' + (rec ? 'تعديل حركة' : 'تحصيلة جديدة') + '</h3></div>' +
@@ -3366,13 +3368,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             A.esc(rec ? rec.amount : '') + '" />' +
             '<button class="btn okbtn ' + ((cur === 'take' || cur === 'collect') ? 'take' : 'give') + '" id="f-ok">تسجيل</button>' +
             '</div>' +
-            ((isSupplier || !isOwner()) ? '' :
-                '<div class="field"><label>تاريخ التحويل</label><div class="daterow">' +
-                '<input id="f-tdate" type="text" inputmode="numeric" autocomplete="off" placeholder="22/12/2026" value="' + A.esc(A.fullDate(tDate)) + '" />' +
-                '<input id="f-ttime" type="text" inputmode="numeric" autocomplete="off" placeholder="10:11 م" value="' + A.esc(A.time12(tTime) || A.time12(nowTime)) + '" />' +
-                '</div></div>' +
-                (regLabel ? '<div class="hint2">تاريخ التسجيل: ' + A.esc(regLabel) + '</div>' : '')
-            ) +
+            (isSupplier ? '' : (regLabel ? '<div class="hint2">تاريخ التحويل: ' + A.esc(tDateLabel) + (tTimeLabel ? ' · ' + tTimeLabel : '') + '</div>' : '')) +
             '<div class="media" id="m-box"></div>' +
             '<input type="file" id="in-cam" accept="image/*" capture="environment" style="display:none" />' +
             '<input type="file" id="in-studio" accept="image/*" style="display:none" />' +
@@ -3563,14 +3559,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                         /* تاريخ التحويل اللي بيدخله، ووقت التسجيل بيتسجل لوحده من السيرفر */
                         date: (function () {
                             if (isSupplier) return '';
-                            if (!isOwner()) {
-                                var n2 = new Date();
-                                var t2 = ('0' + n2.getHours()).slice(-2) + ':' + ('0' + n2.getMinutes()).slice(-2);
-                                return A.todayStr() + 'T' + t2;
-                            }
-                            var d = A.parseDMY(val('f-tdate')) || A.todayStr();
-                            var tm = A.parseTime12(val('f-ttime')) || '';
-                            return tm ? d + 'T' + tm : d;
+                            /* في التعديل بنسيب تاريخ التحويل زي ما هو */
+                            if (rec) return rec.date || '';
+                            var n2 = new Date();
+                            var t2 = ('0' + n2.getHours()).slice(-2) + ':' + ('0' + n2.getMinutes()).slice(-2);
+                            return A.todayStr() + 'T' + t2;
                         })(),
                         note: (rec ? rec.note || '' : '')
                     };
