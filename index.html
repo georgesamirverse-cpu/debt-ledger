@@ -473,7 +473,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v40 · 22/12 02:57';
+    var BUILD_STAMP = 'v41 · 22/12 02:58';
 
     var App = {
         endpoint: '',
@@ -1261,7 +1261,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
 
     function bottombar(current) {
-        var items = [['home', 'دفتر الديون', A.ic('book')], ['cash', 'دفتر النقدية', A.ic('wallet')], ['more', 'المزيد', A.ic('grid')]];
+        var items = [['home', 'دفتر الديون', A.ic('book')], ['more', 'المزيد', A.ic('grid')]];
         return '<nav class="bottombar">' + items.map(function (i) {
             return '<button data-act="go" data-route="' + i[0] + '" class="' + (current === i[0] ? 'on' : '') + '">' +
                 '<span class="ic">' + i[2] + '</span><span>' + i[1] + '</span></button>';
@@ -1676,33 +1676,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<h1>' + A.esc(title) + '</h1>' + (right || '') + '</div>';
     }
     function amount(n) { return A.state.hideAmounts ? '••••' : A.num(n); }
-
-    /* ================= دفتر النقدية ================= */
-    A.views.cash = function () {
-        var t = A.todayStr();
-        var rows = (U.D().cashbook || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 14);
-        var list = rows.map(function (r) {
-            var diff = Number(r.counted || 0) - (Number(r.opening || 0) + Number(r.cashIn || 0) - Number(r.cashOut || 0));
-            var ok = Math.abs(diff) < 0.01;
-            return '<button class="row" data-act="editCash" data-id="' + r.id + '">' +
-                '<span class="badge" style="background:' + (ok ? 'var(--green-soft)' : 'var(--red-soft)') + ';color:' + (ok ? 'var(--green)' : 'var(--red)') + '">' +
-                (ok ? '✓' : '!') + '</span>' +
-                '<span class="mid"><span class="nm">' + A.esc(A.dateLabel(r.date)) +
-                (isOwner() ? ' · ' + A.esc(U.regionName(r.regionId)) : '') + '</span>' +
-                '<span class="sub">داخل ' + A.fmt(r.cashIn) + ' · خارج ' + A.fmt(r.cashOut) + ' · في الدرج ' + A.fmt(r.counted) + '</span></span>' +
-                '<span class="end"><span class="amt ' + (ok ? 'green' : 'red') + '">' + (ok ? 'مطابق' : A.fmt(diff)) + '</span>' +
-                '<span class="dir">' + (r.note ? A.esc(r.note) : '') + '</span></span></button>';
-        }).join('') || '<div class="empty">مفيش دفتر نقدية لسه</div>';
-
-        return '<div class="topbar"><div class="acts">' +
-            '<button class="sq" data-act="toggleAmounts">' + (A.state.hideAmounts ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
-            '<button class="sq" data-act="shareApp">' + A.ic('share') + '</button></div>' +
-            '<div class="who"><span class="ph">' + A.esc('+' + (U.user().phone || '')) + '</span><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
-            '<div class="sec"><h2>دفتر النقدية</h2><span class="muted">تحصيل النهاردة ' + A.fmt(U.todayCollections()) + '</span></div>' +
-            '<div class="rows">' + list + '</div>' +
-            '<button class="addpill" data-act="newCash">' + A.ic('plus', 18) + ' نقدية النهاردة</button>' +
-            A.bottombar('cash');
-    };
 
     /* ================= المزيد ================= */
     A.views.more = function () {
@@ -2259,9 +2232,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     A.state.sort = curSort;
                     A.state.filterAreas = picked.slice();
                     try {
-                        LS.set('dl.fStatus', curSt);
-                        LS.set('dl.fSort', curSort);
-                        LS.set('dl.fAreas', picked.slice());
+                        localStorage.setItem('dl.fStatus', JSON.stringify(curSt));
+                        localStorage.setItem('dl.fSort', JSON.stringify(curSort));
+                        localStorage.setItem('dl.fAreas', JSON.stringify(picked.slice()));
                     } catch (e) {}
                     A.closeSheet();
                     A.render();
