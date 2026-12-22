@@ -480,6 +480,8 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .krep { display: flex; align-items: center; gap: 4px; border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 12px; padding: 7px 10px; font-size: 12.5px; font-weight:600; }
 .kback-btm { position: static; display: flex; align-items: center; justify-content: center; gap: 4px; width: calc(100% - 28px); margin: 16px 14px 8px; padding: 12px; border: 1px solid var(--line); background: #fff; border-radius: 14px; color: var(--blue); }
 .kback-btm span { font-size: 15px; font-weight:600; }
+.krename { margin-top: 0; color: var(--ink-2); }
+.krename span { font-weight: 600; }
 /* كارت العميل البسيط — زي كارت فرست سويت */
 .srow { display: flex; gap: 10px; margin: 14px 14px 0; }
 .sbtn { flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 16px 6px; font-size: 15px; font-weight:700; color: var(--ink-2); }
@@ -676,7 +678,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v112 · 22/12 22:10';
+    var BUILD_STAMP = 'v113 · 22/12 22:22';
 
     var App = {
         endpoint: '',
@@ -1995,6 +1997,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="ksechead"><div class="ksecr">معاملات (' + list.length + ')</div></div>' +
             '<div class="klist">' + (rows || '<div class="empty">مفيش حركات</div>') + '</div>' +
             '<button class="kback-btm" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
+            (isOwner()
+                ? '<button class="kback-btm krename" data-act="renameClient" data-id="' + c.id + '"><span>تعديل الاسم</span></button>'
+                : '') +
             '</div>';
     };
 
@@ -3152,6 +3157,25 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.actions.editClient = function (d) {
         if (!isOwner()) return A.toast('تعديل بيانات العميل للمالك بس');
         clientForm(U.clientById(d.id));
+    };
+    /* تعديل الاسم بس — مبيلمسش الرصيد ولا رقم المكنة ولا بيعمل عميل جديد */
+    A.actions.renameClient = function (d) {
+        if (!isOwner()) return A.toast('تعديل الاسم للمالك بس');
+        var c = U.clientById(d.id);
+        if (!c) return;
+        A.openSheet('<h3>تعديل الاسم</h3>' +
+            '<div class="hint">الاسم بس اللي بيتغير — الرصيد ورقم المكنة زي ما هما.</div>' +
+            '<div id="f-err" class="err"></div>' +
+            field('اسم العميل', 'f-name', c.name, 'autofocus') +
+            '<button class="btn" id="f-save">حفظ الاسم</button>',
+            function () {
+                submit('f-save', function (done) {
+                    var n = val('f-name');
+                    if (!n) return done('اكتب اسم العميل');
+                    if (n === c.name) return done();
+                    saveRecord('clients', { id: c.id, name: n }, null, done);
+                });
+            });
     };
 
     function clientForm(c) {
