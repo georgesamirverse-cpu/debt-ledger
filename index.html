@@ -671,7 +671,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v106 · 22/12 21:45';
+    var BUILD_STAMP = 'v107 · 22/12 21:46';
 
     var App = {
         endpoint: '',
@@ -1942,8 +1942,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var today = A.todayStr ? A.todayStr() : '';
             var d = String(t.date || '').slice(0, 10);
             var tm = A.moveTime(t) || '';
-            var day = (d && today && d === today) ? 'اليوم' : A.dateLabel(d);
-            return day + (tm ? ' ساعة ' + tm : '');
+            return (A.fullDate(d) || '') + (tm ? ' · ' + tm : '');
         }
 
         var rows = list.map(function (o) {
@@ -2417,9 +2416,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var CLS = { give: 'd', take: 'c', collect: 'c' };
         var rows = list.map(function (t) {
             /* السطر الرئيسي: تاريخ التحويل ووقته — وقت التسجيل مكانه شاشة الحركة بس */
-            var dp = A.dateOnly(t.date).split('-');
-            var dm = dp.length === 3 ? dp[2] + '/' + dp[1] : A.dateOnly(t.date);
-            var when = dm + (A.moveTime(t) ? ' · ' + A.moveTime(t) : '');
+            var when = (A.fullDate(t.date) || '') + (A.moveTime(t) ? ' · ' + A.moveTime(t) : '');
             return '<div class="orow">' +
                 '<span class="otag ' + (CLS[t.kind] || 'd') + '">' + (KIND[t.kind] || t.kind) + '</span>' +
                 '<span class="omid"><span class="onm">' + A.esc(clients[t.clientId] || 'عميل محذوف') + '</span>' +
