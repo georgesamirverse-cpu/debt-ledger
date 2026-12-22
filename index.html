@@ -10,7 +10,7 @@
 <title>تحصيل أمان</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;700;800&display=swap" />
 <style>
 /* دفتر التحصيل — ستايل على شكل كنّاش: خلفية فاتحة، كروت بيضاء، أزرق، أخضر، أحمر */
 :root {
@@ -36,7 +36,7 @@ html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: "Tajawal", "Cairo", "SF Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  font-family: "Noto Kufi Arabic", "Tajawal", "Cairo", "SF Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
   font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
 }
 .app { max-width: 520px; margin: 0 auto; min-height: 100vh; background: #fff; position: relative;
@@ -483,7 +483,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v46 · 22/12 03:11';
+    var BUILD_STAMP = 'v47 · 22/12 03:12';
 
     var App = {
         endpoint: '',
@@ -932,9 +932,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<a class="ob-btn wa" href="' + wa + '" target="_blank" rel="noopener" aria-label="واتساب">' + ic('wa', 18) + '</a>' +
             '<a class="ob-btn" href="tel:+' + digits + '" aria-label="اتصال">' + ic('phone', 18) + '</a>' +
             '</span>' +
-            '<a class="ob-who" href="tel:+' + digits + '">' +
-            '<span class="ob-call">اتصل بجورج</span>' +
-            '</a></div>';
+            '</div>';
     }
     App.ownerBar = ownerBar;
 
@@ -1398,7 +1396,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return '<div class="topbar">' +
             '<div class="acts">' +
             '<button class="sq" data-act="toggleAmounts" title="إخفاء الأرصدة">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
-            '<button class="sq" data-act="shareApp" title="مشاركة">' + A.ic('share') + '</button>' +
             '</div>' +
             '<div class="who">' + A.ownerBar(true) +
             '<button class="reptile" data-act="go" data-route="reports"><span class="ric">' + A.ic('chart', 26) + '</span><span class="rlb">التقارير</span></button></div>' +
