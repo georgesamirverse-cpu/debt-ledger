@@ -561,6 +561,12 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .kpend { font-size: 10px; font-weight: 700; color: var(--ink-2); }
 .kfail { font-size: 10px; font-weight: 700; color: var(--red); }
 
+/* ---- v81: كارت الرصيد بحجم كناش ---- */
+.csheet .kbalcard { padding: 13px 16px 15px; }
+.csheet .kbalcard .kballbl { font-size: 13px; }
+.csheet .kbal { font-size: 26px; }
+.csheet .kbal .kcur { font-size: 13px; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -591,7 +597,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v80 · 22/12 04:31';
+    var BUILD_STAMP = 'v81 · 22/12 04:36';
 
     var App = {
         endpoint: '',
