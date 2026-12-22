@@ -505,7 +505,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v55 · 22/12 03:35';
+    var BUILD_STAMP = 'v56 · 22/12 03:35';
 
     var App = {
         endpoint: '',
@@ -2762,13 +2762,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="btn okbtn" id="f-ok">موافق</button>' +
             '</div>' +
             field('التاريخ', 'f-date', (rec && rec.date) || A.todayStr(), 'type="date"') +
-            '<div class="field"><label>ملاحظة</label><input id="f-note" value="' + A.esc(rec ? rec.note || '' : '') + '" /></div>' +
-            '<div class="tools">' +
-            '<button class="tool" id="t-voice"><span class="ic">' + A.ic('mic', 19) + '</span>تسجيل صوتي</button>' +
-            '<button class="tool" id="t-cam"><span class="ic">' + A.ic('camera', 19) + '</span>كاميرا</button>' +
-            '<button class="tool" id="t-studio"><span class="ic">' + A.ic('image', 19) + '</span>الاستوديو</button>' +
-            '<button class="tool" id="t-geo"><span class="ic">' + A.ic('pin', 19) + '</span>الموقع</button>' +
-            '</div>' +
             '<div class="media" id="m-box"></div>' +
             '<input type="file" id="in-cam" accept="image/*" capture="environment" style="display:none" />' +
             '<input type="file" id="in-studio" accept="image/*" style="display:none" />' +
@@ -2856,7 +2849,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 /* صوت */
                 var rec1 = null, chunks = [], tmr = null, startedAt = 0;
                 var voiceBtn = document.getElementById('t-voice');
-                voiceBtn.onclick = function () {
+                if (voiceBtn) voiceBtn.onclick = function () {
                     if (rec1 && rec1.state === 'recording') { rec1.stop(); return; }
                     if (!navigator.mediaDevices || !window.MediaRecorder) { A.toast('التسجيل مش متاح على الجهاز ده'); return; }
                     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
@@ -2901,11 +2894,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     };
                     inp.click();
                 }
-                document.getElementById('t-cam').onclick = function () { pick('in-cam', true); };
-                document.getElementById('t-studio').onclick = function () { pick('in-studio', false); };
+                var camBtn = document.getElementById('t-cam');
+                if (camBtn) camBtn.onclick = function () { pick('in-cam', true); };
+                var stuBtn = document.getElementById('t-studio');
+                if (stuBtn) stuBtn.onclick = function () { pick('in-studio', false); };
 
                 /* موقع */
-                document.getElementById('t-geo').onclick = function () {
+                var geoBtn = document.getElementById('t-geo');
+                if (geoBtn) geoBtn.onclick = function () {
                     if (!navigator.geolocation) { A.toast('الموقع مش متاح على الجهاز ده'); return; }
                     A.toast('بجيب الموقع…');
                     navigator.geolocation.getCurrentPosition(function (pos) {
@@ -2931,7 +2927,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 submit('f-ok', function (done) {
                     var r = {
                         id: rec ? rec.id : undefined, kind: chosen, amount: val('f-amount'),
-                        date: val('f-date'), note: val('f-note')
+                        date: val('f-date'), note: (rec ? rec.note || '' : '')
                     };
                     if (!(Number(r.amount) > 0)) return done('اكتب مبلغ أكبر من صفر');
                     if (isSupplier) r.supplierId = refId; else r.clientId = refId;
