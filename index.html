@@ -499,7 +499,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v51 · 22/12 03:25';
+    var BUILD_STAMP = 'v52 · 22/12 03:26';
 
     var App = {
         endpoint: '',
@@ -1461,12 +1461,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var ownerDigits = String(((window.DL_OWNER || {}).phone) || '').replace(/\D/g, '');
         var iconRow = '<div class="icrow">' +
             (ownerDigits ? '<div class="icgrp">' +
-                '<a class="icell" href="tel:+' + ownerDigits + '" aria-label="اتصال"><span class="ibox">' + A.ic('phone', 26) + '</span><span class="ilb">اتصال</span></a>' +
+                '<a class="icell" href="tel:+' + ownerDigits + '" aria-label="اتصال"><span class="ibox">' + A.ic('phone', 26) + '</span><span class="ilb">إتصال</span></a>' +
                 '<a class="icell" href="https://wa.me/' + ownerDigits + '" target="_blank" rel="noopener" aria-label="واتس"><span class="ibox wa">' + A.ic('wa', 26) + '</span><span class="ilb">واتس</span></a>' +
                 '</div>' : '<div class="icgrp"></div>') +
             '<div class="icgrp">' +
             '<button class="icell" data-act="go" data-route="reports"><span class="ibox">' + A.ic('chart', 26) + '</span><span class="ilb">التقارير</span></button>' +
-            '<button class="icell" data-act="toggleAmounts"><span class="ibox">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</span><span class="ilb">اخفاء</span></button>' +
+            '<button class="icell" data-act="toggleAmounts"><span class="ibox">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</span><span class="ilb">إخفاء</span></button>' +
             '</div></div>';
         return '<div class="totals first">' +
             '<div class="figs">' +
