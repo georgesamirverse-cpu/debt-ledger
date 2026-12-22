@@ -686,7 +686,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v120 · 23/12 00:26';
+    var BUILD_STAMP = 'v121 · 23/12 00:28';
 
     var App = {
         endpoint: '',
@@ -886,6 +886,22 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return '';
     }
     App.parseDMY = parseDMY;
+    /* وقت مكتوب 10:11 م -> 22:11 */
+    function parseTime12(v) {
+        var s = String(v || '').trim().replace(/\u00a0/g, ' ');
+        s = s.replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); });
+        var m = s.match(/^(\d{1,2}):(\d{2})\s*([\u0635\u0645]|am|pm|AM|PM)?$/);
+        if (!m) return '';
+        var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+        if (h > 23 || mi > 59) return '';
+        var ap = m[3] || '';
+        var pm = (ap === '\u0645' || /pm/i.test(ap));
+        var am = (ap === '\u0635' || /am/i.test(ap));
+        if (pm && h < 12) h += 12;
+        if (am && h === 12) h = 0;
+        return ('0' + h).slice(-2) + ':' + ('0' + mi).slice(-2);
+    }
+    App.parseTime12 = parseTime12;
     App.dateOnly = dateOnly; App.transferTime = transferTime; App.timeLabel = timeLabel; App.fullDate = fullDate; App.time12 = time12; App.moveTime = moveTime;
     App.parseAmount = parseAmount; App.matchClient = matchClient; App.normAr = normAr; App.fixDigits = fixDigits;
 
@@ -3351,7 +3367,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             ((isSupplier || !isOwner()) ? '' :
                 '<div class="field"><label>تاريخ التحويل</label><div class="daterow">' +
                 '<input id="f-tdate" type="text" inputmode="numeric" autocomplete="off" placeholder="22/12/2026" value="' + A.esc(A.fullDate(tDate)) + '" />' +
-                '<input id="f-ttime" type="time" value="' + A.esc(tTime) + '" />' +
+                '<input id="f-ttime" type="text" inputmode="numeric" autocomplete="off" placeholder="10:11 م" value="' + A.esc(A.time12(tTime) || A.time12(nowTime)) + '" />' +
                 '</div></div>' +
                 (regLabel ? '<div class="hint2">تاريخ التسجيل: ' + A.esc(regLabel) + '</div>' : '')
             ) +
@@ -3551,7 +3567,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                                 return A.todayStr() + 'T' + t2;
                             }
                             var d = A.parseDMY(val('f-tdate')) || A.todayStr();
-                            var tm = val('f-ttime');
+                            var tm = A.parseTime12(val('f-ttime')) || '';
                             return tm ? d + 'T' + tm : d;
                         })(),
                         note: (rec ? rec.note || '' : '')
