@@ -635,7 +635,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     App.BUILD_STAMP = BUILD_STAMP;
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v87 · 22/12 13:34';
+    var BUILD_STAMP = 'v88 · 22/12 13:36';
 
     var App = {
         endpoint: '',
@@ -2141,7 +2141,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
     var KIND_AR = { give: 'أعطيت', take: 'أخذت', collect: 'تحصيل', given: 'عهدة', returned: 'رد عهدة', collected: 'توريد عهدة' };
     var ENTITY_AR = {
-        clients: 'عميل', suppliers: 'مورد', transactions: 'حركة عميل', supplierTx: 'حركة مورد',
+        clients: 'عميل', suppliers: 'مورد',
         cashbook: 'دفتر النقدية', requests: 'طلب', custody: 'عهدة', users: 'مستخدم'
     };
 
@@ -2155,8 +2155,33 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
 
     /* سطر واحد: «إضافة — جورج · تحصيل · 5,000 ج.م» */
+    function moveLine(a) {
+        var isTx = a.entity === 'transactions', isSup = a.entity === 'supplierTx';
+        if (!isTx && !isSup) return '';
+        var det = a.details || {};
+        var rec = null;
+        (isTx ? U.arr('transactions') : U.arr('supplierTx')).forEach(function (x) { if (x.id === a.entityId) rec = x; });
+        var kind = (rec && rec.kind) || det.kind || det.name || '';
+        var kAr = KIND_AR[kind] || '';
+        var name = '';
+        if (rec) {
+            if (isTx) { var c = U.clientById(rec.clientId); name = c ? c.name : ''; }
+            else { (U.arr('suppliers') || []).forEach(function (s) { if (s.id === rec.supplierId) name = s.name || ''; }); }
+        }
+        var amt = (rec && rec.amount) || det.amount;
+        var bits = [];
+        if (a.action === 'delete') bits.push('نقل للسلة');
+        else if (a.action === 'restore') bits.push('استرجاع');
+        else if (a.action === 'purge') bits.push('حذف نهائي');
+        if (kAr) bits.push(kAr);
+        if (name) bits.push(A.esc(name));
+        if (amt) bits.push(A.fmt(amt) + ' ج.م');
+        return bits.length ? bits.join(' · ') : '';
+    }
     function logLine(a) {
         var det = a.details || {};
+        var mv = moveLine(a);
+        if (mv) return mv;
         var who = a.userName || a.username || '';
         var head = ACTIONS[a.action] || 'حركة';
         var bits = [head];
