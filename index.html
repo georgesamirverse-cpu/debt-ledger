@@ -398,7 +398,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .khead{position:relative;text-align:center;padding:14px 46px 6px}
 .khead .kback{position:absolute;left:6px;top:6px;background:none;border:0;color:var(--blue);padding:10px;line-height:0}
 .khead .ktitle{font-size:19px;font-weight:700;color:var(--blue)}
-.khead .ksub{font-size:12px;color:var(--ink-2);margin-top:2px}
+.khead .ksub{font-size:12px;color:var(--ink-2);margin-top:2px;border:0;background:none;padding:0;font-family:inherit}
 .kbalcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;text-align:center;margin:10px 14px 0}
 .kbalcard .kballbl{font-size:14px;color:var(--ink-2);font-weight:500}
 .kbal{font-size:32px;font-weight:700;margin-top:4px;direction:ltr}
@@ -486,9 +486,9 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .khead.haspen { padding-bottom: 44px; }
 /* كارت العميل البسيط — زي كارت فرست سويت */
 .srow { display: flex; gap: 10px; margin: 14px 14px 0; }
-.sbtn { flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 16px 6px; font-size: 15px; font-weight:700; color: var(--ink-2); }
-.sbtn.give { border-color: var(--red); background: var(--red-soft); color: var(--red); }
-.sbtn.take { border-color: var(--green); background: var(--green-soft); color: #1f7a3a; }
+.sbtn { flex: 1; border: 0; background: #fff; border-radius: 14px; padding: 16px 6px; font-size: 15px; font-weight:700; color: var(--ink-2); }
+.sbtn.give { background: var(--red-soft); color: var(--red); }
+.sbtn.take { background: var(--green-soft); color: #1f7a3a; }
 /* تقارير مفصله */
 .olist { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .orow { display: flex; align-items: center; gap: 10px; padding: 12px 12px; border-bottom: 1px solid var(--line); }
@@ -684,7 +684,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v116 · 22/12 22:38';
+    var BUILD_STAMP = 'v117 · 22/12 22:39';
 
     var App = {
         endpoint: '',
