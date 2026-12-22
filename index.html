@@ -567,6 +567,40 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .csheet .kbal { font-size: 26px; }
 .csheet .kbal .kcur { font-size: 13px; }
 
+/* ---- v82: نافذة العميل أكثف زي كناش، وصف التسجيل فوق تحت الرصيد ---- */
+.csheet .kbalcard { padding: 11px 14px 12px; }
+.csheet .kbalcard .kballbl { font-size: 12px; }
+.csheet .kbal { font-size: 23px; }
+.csheet .kbal .kcur { font-size: 12px; }
+.csheet .srow { margin: 12px 14px 0; }
+.csheet .ksechead { margin: 14px 14px 4px; }
+.csheet .ksecr { font-size: 13.5px; }
+.csheet .krow { padding: 9px 14px; }
+.csheet .krow .kcirc { width: 32px; height: 32px; }
+.csheet .krow .kwhen { font-size: 13px; }
+.csheet .krow .kafter { font-size: 10.5px; }
+.csheet .kend .kamt { font-size: 14px; }
+.csheet .kend .klbl { font-size: 10.5px; }
+.csheet .krow { gap: 8px; }
+
+/* ---- v83: شيل الفراغات فوق وعلى الجنبين ---- */
+.csheet .khead { padding: 4px 46px 4px; }
+.csheet .khead .ktitle { font-size: 17px; }
+.csheet .khead .ksub { margin-top: 0; font-size: 11px; }
+.csheet .wrap { padding: 0; }
+.csheet .kbalcard { margin: 8px 0 0; padding: 10px 14px 11px; border-radius: 12px; }
+.csheet .srow { margin: 10px 12px 0; }
+.csheet .ksechead { margin: 12px 14px 4px; }
+.csheet .kback-btm { width: calc(100% - 24px); margin: 12px 12px 20px; }
+
+.csheet .wrap > .klist { margin-inline: 0; }
+
+/* ---- v84: السطر يتفرش على الطول كله — السهم في الأول والمبلغ في الآخر ---- */
+.csheet .krow { display: flex; align-items: center; gap: 10px; }
+.csheet .krow .kmid { flex: 1 1 auto; align-items: flex-start; text-align: start; min-width: 0; justify-self: auto; }
+.csheet .krow .kcirc { order: 0; }
+.csheet .krow .kend { margin-inline-start: auto; align-items: flex-start; text-align: start; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -597,7 +631,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v81 · 22/12 04:36';
+    var BUILD_STAMP = 'v84 · 22/12 04:38';
 
     var App = {
         endpoint: '',
@@ -1848,14 +1882,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
             '<div class="kbal ' + (bal > 0 ? 'red' : bal < 0 ? 'green' : 'zero') + '">' +
             '<bdi dir="ltr">' + A.fmt(Math.abs(bal)) + '</bdi> <span class="kcur">' + A.cur + '</span></div></div>' +
-            '<div class="ksechead"><div class="ksecr">معاملات (' + list.length + ')</div></div>' +
-            '<div class="klist">' + (rows || '<div class="empty">مفيش حركات</div>') + '</div>' +
             (isOwner() ? '<div class="srow">' +
                 '<button class="sbtn take" data-act="newMove" data-kind="take" data-client="' + c.id + '">أخذت</button>' +
                 '<button class="sbtn give" data-act="newMove" data-kind="give" data-client="' + c.id + '">أعطيت</button>' +
                 '</div>' : '<div class="srow">' +
                 '<button class="sbtn take" data-act="newMove" data-kind="collect" data-client="' + c.id + '">تحصيل</button>' +
                 '</div>') +
+            '<div class="ksechead"><div class="ksecr">معاملات (' + list.length + ')</div></div>' +
+            '<div class="klist">' + (rows || '<div class="empty">مفيش حركات</div>') + '</div>' +
             '<button class="kback-btm" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
             '</div>';
     };
