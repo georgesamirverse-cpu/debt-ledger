@@ -626,6 +626,12 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .csheet .kend .kamt { font-size: 13.5px; }
 .csheet .ksecr { font-size: 13px; }
 
+/* ---- v97: مسطرة ومسافة واضحة بين نتايج البحث ---- */
+.rows.search { padding: 0 6px; }
+.rows.search .row { border-bottom: 1px solid #d7e3ee; }
+.rows.search .row + .row { margin-top: 8px; }
+.rows.search .row:last-child { border-bottom: 1px solid #d7e3ee; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -656,7 +662,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 720, LOGO_H = 293, BRAND_BG = '#00aec9';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v96 · 22/12 19:02';
+    var BUILD_STAMP = 'v97 · 22/12 19:06';
 
     var App = {
         endpoint: '',
@@ -1770,7 +1776,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="kbox" data-focus="q"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(q) + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
             '</div>' +
             (isOwner() ? pendingCard() : collectorPendingLine()) +
-            '<div class="rows">' + rows + '</div>' +
+            '<div class="rows' + (q ? ' search' : '') + '">' + rows + '</div>' +
             (isOwner() ? '<button class="addpill" data-act="newClient">' + A.ic('plus', 18) + ' إضافة عميل</button>' : '') +
             bottombar('home');
     };
