@@ -730,6 +730,30 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .pbtn.span2 { grid-column: span 2; }
 .pbtn:active { transform: scale(.97); background: #e8eef8; }
 
+/* v147: أرقام ومفاتيح الكيبورد أكبر 30% */
+.bigamt { font-size: 31px; }
+.pbtn { height: 68px; font-size: 35px; }
+.pbtn.op { font-size: 26px; }
+@media (max-height: 640px) {
+  .panel-pad .pbtn { height: 61px; font-size: 33px; }
+  .panel-pad .pbtn.op { font-size: 26px; }
+  .padgrid { gap: 5px; }
+  .panel-pad .padsave { padding: 7px; margin-top: 4px; font-size: 17px; }
+  .panel-pad .shead { padding-bottom: 4px; }
+  .panel-pad .sback { padding: 6px 9px; }
+  .panel-pad .segfield { margin-bottom: 5px; }
+  .panel-pad .seg button { padding: 5px 6px; font-size: 15px; }
+  .panel-pad .amountrow { margin: 1px 0 4px; }
+  .panel-pad .bigamt { font-size: 31px; padding: 3px 8px; }
+}
+@media (max-height: 640px) {
+  .panel-edit .pbtn { height: 56px; font-size: 31px; }
+  .panel-edit .pbtn.op { font-size: 24px; }
+  .panel-edit .hint2 { font-size: 11px; margin: 0 2px 6px; }
+}
+/* v147: أي خانة بيتكتب فيها رقم — الخط أكبر 30% */
+input[inputmode="decimal"], input[inputmode="numeric"] { font-size: 21px; font-weight: 700; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -760,7 +784,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v146 · 23/12 09:55';
+    var BUILD_STAMP = 'v147 · 23/12 10:20';
 
     var App = {
         endpoint: '',
@@ -3845,6 +3869,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             function () {
                 var pn = document.querySelector('#sheet .panel');
                 if (pn) pn.classList.add('panel-pad');
+                if (pn && rec) pn.classList.add('panel-edit');
                 var chosen = cur;
                 function paintKind() {
                     var ok = document.getElementById('f-ok');
