@@ -1,5 +1,5 @@
 /* نسخة الكاش — بتتغير مع كل إصدار */
-const SW_VERSION = 'v148-2026-12-23';
+const SW_VERSION = 'v149-2026-12-23';
 const CACHE = 'aman-' + SW_VERSION;
 const BASE = '/debt-ledger/';
 const SHELL = [BASE, BASE + 'index.html', BASE + 'manifest.json', BASE + 'icons/icon-192.png', BASE + 'icons/apple-touch-icon-180.png', BASE + 'icons/favicon-32.png'];
