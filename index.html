@@ -380,6 +380,8 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .chips .chip { flex: 0 0 auto; border: 1px solid #e3e7ee; background: #fff; color: #374151; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight:600; font-family: inherit; }
 .chips .chip b { font-weight:700; color: #9aa3ad; }
 .chips .chip.on { background: var(--blue-soft, #e8f0fe); border-color: #c7d9fb; color: var(--blue-d, #1a56c4); }
+.chips.wrap { flex-wrap: wrap; overflow: visible; row-gap: 8px; }
+.chips .dchip { flex: 0 0 auto; max-width: 100%; border: 1px solid #e3e7ee; background: #fff; border-radius: 999px; padding: 7px 10px; font-family: inherit; font-size: 13px; color: var(--ink); }
 .kva { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #f1f3f6; font-size: 14px; }
 .kva:last-child { border-bottom: 0; }
 .kva .k { color: #4b5563; font-weight:600; }
@@ -453,6 +455,10 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .kbox{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:var(--blue-soft);border-radius:16px;padding:0 14px;height:54px}
 .kbox input{flex:1 1 auto;min-width:0;width:100%;border:0;background:none;outline:none;font-size:17px;color:var(--ink)}
 .kbox .kico{color:var(--blue);display:flex}
+.krep{flex:0 0 auto;width:56px;height:54px;border-radius:16px;border:0;background:var(--blue-soft);color:var(--blue-d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 3px;font-family:inherit}
+.krep .krepic{display:flex;color:var(--blue)}
+.krep .kreplb{font-size:9px;font-weight:700;line-height:1.05;text-align:center}
+.krep:active{transform:scale(.97)}
 
 .fshead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .fsx{width:34px;height:34px;border-radius:10px;border:0;background:var(--blue-soft);color:var(--blue);font-size:15px}
@@ -531,6 +537,11 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .oamt.d, .oamt.d small { color: var(--red); }
 .oamt.c, .oamt.c small { color: var(--green); }
 .onote { font-size: 11.5px; color: var(--ink-2); margin: 10px 4px 0; text-align: center; }
+/* قايمة حركات من غير إطار ولا خطوط فوق وتحت العنوان */
+.listplain { background: #fff; border-radius: 14px; overflow: hidden; }
+.listplain .listhead { padding: 2px 4px 8px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.listplain .orow:first-child { border-top: 0; }
+.listplain .orow:last-child { border-bottom: 0; }
 /* رأس شيت الحركة: رجوع على الشمال والعنوان في النص */
 .shead { position: relative; text-align: center; padding: 0 0 8px; }
 .shead h3 { margin: 0; font-size: 17px; }
@@ -743,7 +754,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v142 · 23/12 08:50';
+    var BUILD_STAMP = 'v143 · 23/12 09:20';
 
     var App = {
         endpoint: '',
@@ -1971,6 +1982,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="ksearch">' +
             '<button class="kfilter' + (A.state.reorder ? ' on' : '') + '" data-act="filterSheet">' + A.ic('sliders', 22) + '</button>' +
             '<div class="kbox" data-focus="q"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(A.state.search || '') + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
+            '<button class="krep" data-act="go" data-route="ops" aria-label="تقارير مفصله"><span class="krepic">' + A.ic('chart', 19) + '</span><span class="kreplb">تقارير مفصله</span></button>' +
             '</div>' +
             (isOwner() ? pendingCard() : collectorPendingLine()) +
             '<div class="rows' + (q ? ' search' : '') + '">' + rows + '</div>' +
@@ -2503,11 +2515,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     function periodChips(per) {
         var items = [['today', 'النهاردة'], ['yesterday', 'امبارح'], ['month', 'الشهر']];
-        return '<div class="chips">' + items.map(function (x) {
+        return '<div class="chips wrap">' + items.map(function (x) {
             return '<button class="chip' + (per === x[0] ? ' on' : '') + '" data-act="opsPeriod" data-period="' + x[0] + '">' + x[1] + '</button>';
         }).join('') +
-            '<input type="date" value="' + A.esc(per === 'day' ? (A.state.opsDay || '') : '') +
-            '" onchange="App.actions.opsDay(this.value)" style="flex:0 0 auto;border:1px solid #e3e7ee;background:#fff;border-radius:999px;padding:7px 10px;font-family:inherit;font-size:13px" />' +
+            '<input type="date" class="dchip" value="' + A.esc(per === 'day' ? (A.state.opsDay || '') : '') +
+            '" onchange="App.actions.opsDay(this.value)" />' +
             '</div>';
     }
 
@@ -2699,8 +2711,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var ka = sortKey(a), kb = sortKey(b);
             return ka < kb ? 1 : ka > kb ? -1 : 0;
         });
-        var pick = A.state.repRegion || '';
-        var list = all.filter(function (t) { return !pick || t.regionId === pick; });
+        /* الصفحة دي بقت «كل الحركات» على طول — مفيش فلترة بالمنطقة */
+        var pick = '';
+        var list = all;
         var KIND = { give: 'أعطيت', take: 'أخذت', collect: 'تحصيل' };
         var CLS = { give: 'd', take: 'c', collect: 'c' };
 
@@ -2801,14 +2814,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         }).join('');
         var pickTotal = list.reduce(function (n, t) { return n + Number(t.amount || 0); }, 0);
         return A.khead('تقارير مفصله', 'reports') +
-            '<div class="wrap">' + periodChips(per) + regionChips0(pick) + sumCard +
-            (list.length ? '<div class="card" style="padding:0 0 2px"><h3 style="padding:10px 14px 0;margin:0">' +
-                (pick ? 'حركات ' + A.esc(U.regionName(pick)) : 'كل الحركات') +
-                ' <small class="muted">· ' + list.length + ' حركة</small></h3>' +
-                '<div class="olist">' + rows + '</div></div>' +
+            '<div class="wrap">' +
+            (list.length ? '<div class="listplain"><div class="listhead">كل الحركات' +
+                ' <small class="muted">· ' + list.length + ' حركة</small></div>' +
+                rows + '</div>' +
                 '<div class="onote">الأحدث فوق · كل سطر: نوع الحركة والعميل وتاريخ التحويل والمنطقة</div>' + otherCard
-                : '<div class="card"><div class="empty">مفيش حركات مسجلة لسه</div></div>' +
-                  '<div class="onote">أول ما تتسجل حركة أعطيت أو أخذت تظهر هنا فوق، الأحدث الأول</div>' + otherCard) +
+                : '<div class="card"><div class="empty">مفيش حركات مسجلة لسه</div></div>' + otherCard) +
             '</div>';
     };
 
