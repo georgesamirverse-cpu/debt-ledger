@@ -808,7 +808,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v156 · 23/12 17:48';
+    var BUILD_STAMP = 'v157 · 23/12 17:59';
 
     var App = {
         endpoint: '',
@@ -2802,7 +2802,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var sums = {}, tot = 0;
             U.arr('transactions').forEach(function (t) {
                 if (A.isHiddenMove && A.isHiddenMove(t)) return;
-                if (t.kind !== 'collect' || !inR(t) || String(t.date).slice(0, 7) !== month) return;
+                if ((t.kind !== 'collect' && t.kind !== 'take') || !inR(t) || String(t.date).slice(0, 7) !== month) return;
                 if (A.mineOnly && !A.mineOnly(t)) return;
                 var aid = clientArea[t.clientId] || '';
                 sums[aid] = (sums[aid] || 0) + Number(t.amount || 0);
