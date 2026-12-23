@@ -808,7 +808,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v152 · 23/12 16:04';
+    var BUILD_STAMP = 'v153 · 23/12 16:58';
 
     var App = {
         endpoint: '',
@@ -1995,6 +1995,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="muted">آخر ترحيل: ' + last + ' — الحركات دي مش داخلة في أرقامك لسه.</div></div>';
     }
 
+    A.pendingCard = pendingCard;
+
     /* ================= الرئيسية ================= */
     A.views.home = function () {
         var d = D(), me = user();
@@ -2090,7 +2092,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="kbox" data-focus="q"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(A.state.search || '') + '" /><button type="button" class="kclr" aria-label="مسح البحث">' + A.ic('close', 15) + '</button><span class="kico">' + A.ic('search', 20) + '</span></div>' +
             '<button class="krep" data-act="go" data-route="ops" aria-label="تقارير مفصله"><span class="krepic">' + A.ic('report', 19) + '</span><span class="kreplb">تقارير مفصله</span></button>' +
             '</div>' +
-            (isOwner() ? pendingCard() : collectorPendingLine()) +
+            (isOwner() ? '' : collectorPendingLine()) +
             '<div class="rows' + (q ? ' search' : '') + '">' + rows + '</div>' +
             (isOwner() ? '<button class="addpill" data-act="newClient">' + A.ic('plus', 18) + ' إضافة عميل</button>' : '') +
             bottombar('home');
@@ -2754,6 +2756,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="muted" style="font-size:11.5px">' + nTake + ' حركة</div></div>' +
             '</div>';
 
+        /* كارت «مستنية ترحيل نص الليل» — اتنقل هنا من الرئيسية */
+        var pend = (typeof A.pendingCard === 'function') ? A.pendingCard() : '';
+
         /* تقرير التحصيل: قرى المنطقة ومحصّلها */
         var areaRows = '';
         if (pick) {
@@ -2785,7 +2790,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + subLine(a) + '</span></span></div>';
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return A.khead('التقارير', 'home') +
-            '<div class="wrap">' + regionChips + totalsCard +
+            '<div class="wrap">' + regionChips + totalsCard + pend +
             '<button class="btn ghost" data-act="go" data-route="ops" style="margin-bottom:10px">تقارير مفصله</button>' +
             U.todayCard() + U.dueLine() +
             dayRegionCard() +
