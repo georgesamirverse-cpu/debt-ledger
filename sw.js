@@ -1,5 +1,5 @@
 /* نسخة الكاش — بتتغير مع كل إصدار */
-const SW_VERSION = 'v135-2026-12-23';
+const SW_VERSION = 'v136-2026-12-23';
 const CACHE = 'aman-' + SW_VERSION;
 const BASE = '/debt-ledger/';
 const SHELL = [BASE, BASE + 'index.html', BASE + 'manifest.json', BASE + 'icons/icon-192.png', BASE + 'icons/apple-touch-icon-180.png', BASE + 'icons/favicon-32.png'];
@@ -43,10 +43,8 @@ self.addEventListener('fetch', function (e) {
                 if (r && r.ok) cache.put(BASE + 'index.html', r.clone());
                 return r;
             }).catch(function () { return null; });
-            if (cached) {
-                const r = await Promise.race([net, timeout(3000).then(function () { return null; })]);
-                return r || cached;
-            }
+            /* أوفلاين-فيرست: افتح من الكاش على طول، وحدّث الكاش في الخلفية */
+            if (cached) { net.catch(function () {}); return cached; }
             const r2 = await net;
             return r2 || new Response('<!doctype html><html dir="rtl"><body style="font-family:sans-serif;padding:24px">مفيش نت ومفيش نسخة محفوظة. افتح التطبيق مرة والنت شغال.</body></html>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
         })());
