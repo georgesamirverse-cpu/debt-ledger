@@ -808,7 +808,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v155 · 23/12 17:25';
+    var BUILD_STAMP = 'v156 · 23/12 17:48';
 
     var App = {
         endpoint: '',
@@ -1806,7 +1806,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     function todayCollections() {
         var t = A.todayStr(), n = 0;
-        arr('transactions').forEach(function (x) { if (x.kind === 'collect' && String(x.date || '').slice(0, 10) === t) n += Number(x.amount || 0); });
+        arr('transactions').forEach(function (x) { if (x.kind === 'collect' && mineOnly(x) && String(x.date || '').slice(0, 10) === t) n += Number(x.amount || 0); });
         return n;
     }
     function totalReceivable() {
@@ -1902,7 +1902,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var t = A.todayStr(), month = t.slice(0, 7);
         var day = 0, dayCount = 0, monthSum = 0;
         arr('transactions').forEach(function (x) {
-            if (x.kind !== 'collect') return;
+            if (x.kind !== 'collect' || !mineOnly(x)) return;
             var d = String(x.date || '').slice(0, 10);
             if (d === t) { day += Number(x.amount || 0); dayCount++; }
             if (d.slice(0, 7) === month) monthSum += Number(x.amount || 0);
@@ -2006,6 +2006,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return false;
     }
     A.isHiddenMove = isHiddenMove;
+
+    /* المحصل: تقاريره بتعدّ شغله هو بس — حركات المالك (أعطيت/أخذت) مش بتتحسب في تقاريره */
+    function mineOnly(t) {
+        if (!t) return false;
+        if (isOwner()) return true;
+        var me = user();
+        return !!me && t.createdBy === me.id;
+    }
+    A.mineOnly = mineOnly;
 
     A.pendingCard = pendingCard;
 
@@ -2716,6 +2725,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var sums = {};
         U.arr('transactions').forEach(function (t) {
             if (t.deletedAt || (t.kind !== 'collect' && t.kind !== 'take')) return;
+            if (A.mineOnly && !A.mineOnly(t)) return;
             if (!periodMatch(t, per)) return;
             if (per === 'today' && w.reset && !inDay(t, w)) return;
             var rid = t.regionId || '';
@@ -2760,7 +2770,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var monthCollect = 0;
         U.arr('transactions').forEach(function (t) {
             if (A.isHiddenMove && A.isHiddenMove(t)) return;
-            if (!t.deletedAt && isIn(t) && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
+            if (!t.deletedAt && isIn(t) && (A.mineOnly ? A.mineOnly(t) : true) && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
         });
         var regionChips = regionChips0(pick);
         /* إجمالي الحركات كلها: أعطيت وأخذت */
@@ -2768,6 +2778,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         U.arr('transactions').forEach(function (t) {
             if (t.deletedAt || !inR(t)) return;
             if (A.isHiddenMove && A.isHiddenMove(t)) return;
+            if (A.mineOnly && !A.mineOnly(t)) return;
             if (t.kind === 'give') { totGive += Number(t.amount || 0); nGive++; }
             else if (t.kind === 'take') { totTake += Number(t.amount || 0); nTake++; }
         });
@@ -2792,6 +2803,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             U.arr('transactions').forEach(function (t) {
                 if (A.isHiddenMove && A.isHiddenMove(t)) return;
                 if (t.kind !== 'collect' || !inR(t) || String(t.date).slice(0, 7) !== month) return;
+                if (A.mineOnly && !A.mineOnly(t)) return;
                 var aid = clientArea[t.clientId] || '';
                 sums[aid] = (sums[aid] || 0) + Number(t.amount || 0);
                 tot += Number(t.amount || 0);
@@ -2854,7 +2866,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             if (dd.length < 16) dd = dd.slice(0, 10) + 'T00:00';
             return dd + '|' + String(t.createdAt || '');
         }
-        var all = U.arr('transactions').filter(function (t) { return !t.deletedAt && !(A.isHiddenMove && A.isHiddenMove(t)); }).slice().sort(function (a, b) {
+        var all = U.arr('transactions').filter(function (t) { return !t.deletedAt && !(A.isHiddenMove && A.isHiddenMove(t)) && !(A.mineOnly && !A.mineOnly(t)); }).slice().sort(function (a, b) {
             var ka = sortKey(a), kb = sortKey(b);
             return ka < kb ? 1 : ka > kb ? -1 : 0;
         });
