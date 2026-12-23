@@ -808,7 +808,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v153 · 23/12 16:58';
+    var BUILD_STAMP = 'v154 · 23/12 17:20';
 
     var App = {
         endpoint: '',
@@ -1992,8 +1992,20 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var last = D().lastPost ? A.esc(new Date(D().lastPost).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : 'لسه محصلش';
         return '<div class="card pendbox"><h3>مستنية ترحيل نص الليل</h3>' + rows +
             '<div class="kva tot"><span class="k">الإجمالي</span><span class="v">' + amount(p.amount) + ' ' + A.cur + '</span></div>' +
-            '<div class="muted">آخر ترحيل: ' + last + ' — الحركات دي مش داخلة في أرقامك لسه.</div></div>';
+            '<div class="muted">آخر ترحيل: ' + last + ' — الحركات دي مش داخلة في أرقامك لسه.</div>' +
+            '<button class="btn" data-act="postDue" style="margin-top:10px">رحّل تحصيلات المحصلين</button></div>';
     }
+
+    /* حركات المحصلين اللي لسه مستنية الترحيل: مبتظهرش في أرقام المالك ولا في التقارير قبل الترحيل */
+    function isHiddenMove(t) {
+        if (!isOwner() || !t || t.postedAt) return false;
+        var us = (D().users || []);
+        for (var i = 0; i < us.length; i++) {
+            if (us[i].id === t.createdBy) return us[i].role === 'collector';
+        }
+        return false;
+    }
+    A.isHiddenMove = isHiddenMove;
 
     A.pendingCard = pendingCard;
 
@@ -2729,6 +2741,16 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<span class="v" style="color:var(--green)">' + amount(tot) + ' ' + A.cur + '</span></div></div>';
     }
 
+    /* ترحيل تحصيلات المحصلين — مرة واحدة، لما المالك يطلب */
+    A.actions.postDue = function () {
+        if (!isOwner()) return;
+        if (!window.confirm('ترحيل تحصيلات المحصلين كلها مرة واحدة؟')) return;
+        A.mutate('postDue', { force: true }).then(function () {
+            return A.sync();
+        }).then(function () { A.render(); A.toast('اترحّلت — بقت في الأرقام'); })
+          .catch(function (e) { A.toast('مش اترحّلت: ' + ((e && e.message) || 'جرّب تاني')); });
+    };
+
     A.views.reports = function () {
         var month = A.todayStr().slice(0, 7);
         var pick = A.state.repRegion || '';
@@ -2737,6 +2759,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         function isIn(t) { return t.kind === 'collect' || t.kind === 'take'; }
         var monthCollect = 0;
         U.arr('transactions').forEach(function (t) {
+            if (A.isHiddenMove && A.isHiddenMove(t)) return;
             if (!t.deletedAt && isIn(t) && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
         });
         var regionChips = regionChips0(pick);
@@ -2744,6 +2767,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var totGive = 0, totTake = 0, nGive = 0, nTake = 0;
         U.arr('transactions').forEach(function (t) {
             if (t.deletedAt || !inR(t)) return;
+            if (A.isHiddenMove && A.isHiddenMove(t)) return;
             if (t.kind === 'give') { totGive += Number(t.amount || 0); nGive++; }
             else if (t.kind === 'take') { totTake += Number(t.amount || 0); nTake++; }
         });
@@ -2766,6 +2790,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             U.arr('clients').forEach(function (cl) { clientArea[cl.id] = cl.areaId || ''; });
             var sums = {}, tot = 0;
             U.arr('transactions').forEach(function (t) {
+                if (A.isHiddenMove && A.isHiddenMove(t)) return;
                 if (t.kind !== 'collect' || !inR(t) || String(t.date).slice(0, 7) !== month) return;
                 var aid = clientArea[t.clientId] || '';
                 sums[aid] = (sums[aid] || 0) + Number(t.amount || 0);
@@ -2829,7 +2854,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             if (dd.length < 16) dd = dd.slice(0, 10) + 'T00:00';
             return dd + '|' + String(t.createdAt || '');
         }
-        var all = U.arr('transactions').filter(function (t) { return !t.deletedAt; }).slice().sort(function (a, b) {
+        var all = U.arr('transactions').filter(function (t) { return !t.deletedAt && !(A.isHiddenMove && A.isHiddenMove(t)); }).slice().sort(function (a, b) {
             var ka = sortKey(a), kb = sortKey(b);
             return ka < kb ? 1 : ka > kb ? -1 : 0;
         });
