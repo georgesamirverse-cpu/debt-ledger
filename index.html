@@ -173,10 +173,24 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .sheet .panel { background: #fff; width: 100%; max-width: 520px; border-radius: 22px 22px 0 0;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 92vh; overflow-y: auto; animation: up .18s ease-out; }
 /* شاشة الحركة: الشيت ملزوقة في آخر الشاشة، والكيبورد ثابت تحت ومش بيتقطع */
-.sheet .panel.panel-pad { display: flex; flex-direction: column; max-height: 100dvh; overflow: hidden; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.sheet .panel.panel-pad { display: flex; flex-direction: column; max-height: 100dvh; overflow: hidden; padding: 12px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
 .panel-pad .sheetbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .panel-pad .sheetbody::-webkit-scrollbar { width: 0; height: 0; }
 .panel-pad .sheetfoot { flex: 0 0 auto; padding-top: 2px; }
+.panel-pad .shead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 10px; }
+.panel-pad .shead h3 { flex: 1 1 auto; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 18px; }
+.panel-pad .shead .sclient { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.panel-pad .sback { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; background: var(--blue-soft); color: var(--blue-d); border: 1px solid #d3e2fb; border-radius: 12px; padding: 8px 11px; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1; }
+.panel-pad .sback:active { transform: scale(.97); }
+.panel-pad .segfield { margin-bottom: 10px; }
+.panel-pad .amountrow { margin: 4px 0 8px; }
+/* الشاشات القصيرة: نصغّر شوية عشان خانة المبلغ والكيبورد يبانوا كاملين */
+@media (max-height: 640px) {
+  .panel-pad .pbtn { height: 47px; font-size: 25px; }
+  .panel-pad .padsave { padding: 10px; }
+  .panel-pad .shead { padding-bottom: 8px; }
+  .panel-pad .seg button { padding: 9px 6px; }
+}
 @keyframes up { from { transform: translateY(16px); opacity: .5; } to { transform: none; opacity: 1; } }
 .sheet h3 { margin: 0 0 4px; font-size: 17px; }
 .sheet .hint { font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
@@ -692,8 +706,8 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .padsave { width: 100%; margin: 8px 0 0; background: #fde8ec; border: 1px solid #f6c9d4; color: #b3244a; border-radius: 15px; padding: 12px; font-family: inherit; font-size: 17px; font-weight: 700; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
 .padsave:active { transform: scale(.99); }
 .pad { margin-top: 8px; }
-.padgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; direction: ltr; }
-.pbtn { height: 45px; border-radius: 13px; border: 1px solid #e3e7ee; background: #fff; color: #0f1a2e; font-family: inherit; font-size: 24px; font-weight: 700; line-height: 1; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.padgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; direction: ltr; }
+.pbtn { height: 52px; border-radius: 14px; border: 1px solid #e3e7ee; background: #fff; color: #0f1a2e; font-family: inherit; font-size: 27px; font-weight: 700; line-height: 1; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
 .pbtn.op { background: #eaf1fb; border-color: #d3e2fb; color: #1a56c4; font-size: 20px; }
 .pbtn.eq { background: #dce9fd; border-color: #c7d9fb; }
 .pbtn.span2 { grid-column: span 2; }
@@ -729,7 +743,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v141 · 23/12 08:30';
+    var BUILD_STAMP = 'v142 · 23/12 08:50';
 
     var App = {
         endpoint: '',
@@ -3750,11 +3764,21 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var tDateLabel = A.fullDate(tDate) || '';
         var tTimeLabel = A.time12(tTime) || '';
 
+        /* اسم العميل جنب العنوان في نفس السطر */
+        var whoName = '';
+        if (isSupplier) {
+            U.arr('suppliers').forEach(function (x) { if (x.id === refId) whoName = x.name || ''; });
+        } else {
+            var cc = U.clientById(refId);
+            whoName = (cc && cc.name) || '';
+        }
         A.openSheet('<div class="sheetbody">' +
             '<div class="shead">' +
-            '<h3>' + (rec ? 'تعديل حركة' : 'تحصيلة جديدة') + '</h3></div>' +
-            '<div class="hint">اكتب المبلغ واضغط تسجيل — بيتحفظ على طول.</div><div id="f-err" class="err"></div>' +
-            (segs ? '<div class="field"><label>نوع الحركة</label><div class="seg" id="f-kind">' + segs + '</div></div>' : '') +
+            '<h3>' + (rec ? 'تعديل حركة' : 'تحصيلة جديدة') +
+            (whoName ? ' <span class="sclient">· ' + A.esc(whoName) + '</span>' : '') + '</h3>' +
+            '<button type="button" class="sback" data-act="closeSheetBtn">' + A.ic('back', 17) + '<span>رجوع</span></button></div>' +
+            '<div id="f-err" class="err"></div>' +
+            (segs ? '<div class="field segfield"><div class="seg" id="f-kind">' + segs + '</div></div>' : '') +
             '<div class="amountrow">' +
             '<input id="fq1" name="n1" class="bigamt" type="text" readonly inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="المبلغ" value="' +
             A.esc(rec ? rec.amount : '') + '" />' +
