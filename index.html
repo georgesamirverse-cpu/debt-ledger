@@ -396,10 +396,10 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 
 /* ---------- كارت العميل على شكل كناش ---------- */
 .khead{position:relative;text-align:center;padding:14px 46px 6px}
-.khead .kback{position:absolute;left:6px;top:6px;background:none;border:0;color:var(--blue);padding:10px;line-height:0}
+.khead .kback{position:absolute;left:6px;top:6px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--blue);padding:9px 12px;line-height:0;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .khead .ktitle{font-size:19px;font-weight:700;color:var(--blue)}
 .khead .ksub{font-size:12px;color:var(--ink-2);margin-top:2px;border:0;background:none;padding:0;font-family:inherit}
-.kbalcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;text-align:center;margin:10px 14px 0}
+.kbalcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;text-align:center;margin:10px 14px 0;position:relative}
 .kbalcard .kballbl{font-size:14px;color:var(--ink-2);font-weight:500}
 .kbal{font-size:32px;font-weight:700;margin-top:4px;direction:ltr}
 .kbal.red{color:var(--red)} .kbal.green{color:var(--green)} .kbal.zero{color:var(--ink-2)}
@@ -442,8 +442,9 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .fsopt{padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px}
 .fsopt.on{background:var(--blue-soft);border-color:var(--blue-soft-2);color:var(--blue-d)}
 
-.khead .kback span{font-size:15px;font-weight:600;margin-inline-start:4px}
-.khead .kback{display:flex;align-items:center;gap:2px}
+.khead .kback span{font-size:15px;font-weight:600;margin-inline-start:5px;line-height:1}
+.khead .kback svg{width:20px;height:20px;display:block}
+.khead .kback{display:flex;align-items:center;gap:2px;justify-content:center;min-width:96px}
 
 .who .reptile{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0}
 .who .reptile .ric{width:54px;height:54px;border-radius:16px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
@@ -480,11 +481,17 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .krep { display: flex; align-items: center; gap: 4px; border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 12px; padding: 7px 10px; font-size: 12.5px; font-weight:600; }
 .kback-btm { position: static; display: flex; align-items: center; justify-content: center; gap: 4px; width: calc(100% - 28px); margin: 16px 14px 8px; padding: 12px; border: 1px solid var(--line); background: #fff; border-radius: 14px; color: var(--blue); }
 .kback-btm span { font-size: 15px; font-weight:600; }
-.khead .knav { position: absolute; left: 6px; top: 6px; display: flex; flex-direction: row; align-items: center; gap: 2px; }
+.khead .knav { position: absolute; left: 30px; top: 6px; display: flex; flex-direction: row; align-items: center; gap: 2px; }
 .khead .knav .kback { position: static; left: auto; top: auto; }
 .khead .kpen { background: none; border: 0; color: var(--blue); padding: 6px 6px; border-radius: 10px; display: flex; align-items: center; gap: 3px; line-height: 1; }
 .khead .kpen svg { display: block; }
 .khead .kpen span { font-size: 14px; font-weight: 600; }
+.kbalcard .kbalrow { position: relative; display: flex; align-items: center; justify-content: center; }
+.kbalcard .kpen.inbal { position: absolute; left: 15px; right: auto; justify-content: center; min-width: 96px; top: 50%; transform: translateY(-50%); background: #fff; border: 1px solid var(--line); color: var(--blue); padding: 9px 12px; border-radius: 14px; display: inline-flex; align-items: center; gap: 5px; line-height: 0; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.kbalcard .kpen.inbal svg { display: block; }
+.kbalcard .kpen.inbal span { font-size: 15px; font-weight: 600; line-height: 1; }
+.kbalcard .kpen.inbal svg { width: 20px; height: 20px; display: block; }
+.kbalcard .kpen.inbal:active { transform: translateY(-50%) scale(.97); }
 .khead.haspen { padding-bottom: 6px; min-height: 46px; }
 /* كارت العميل البسيط — زي كارت فرست سويت */
 .srow { display: flex; gap: 10px; margin: 14px 14px 0; }
@@ -660,6 +667,15 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 /* حذف الحركة: رابط صغير مش زرار */
 .dellink { display: block; margin: 16px auto 2px; padding: 6px 8px; background: none; border: 0; color: #b3bbc7; font-size: 11.5px; font-family: inherit; text-decoration: underline; }
 
+.shrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.shrow h3 { margin: 0; }
+.delbtn { background: #fff; border: 1px solid #f3c2c2; color: var(--red); border-radius: 14px; padding: 9px 12px; font-family: inherit; font-size: 15px; font-weight: 600; min-width: 96px; line-height: 1; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.delbtn:active { transform: scale(.97); }
+.confirmbox { margin-top: 14px; border: 1px solid #f3c2c2; background: #fff6f6; border-radius: 14px; padding: 14px; text-align: center; }
+.confirmbox .cq { font-size: 17px; font-weight: 700; color: #b42318; margin-bottom: 10px; }
+.confirmbox .cbtns { display: flex; gap: 10px; }
+.confirmbox .cbtns .btn { flex: 1; margin: 0; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -690,7 +706,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v136 · 23/12 04:25';
+    var BUILD_STAMP = 'v137 · 23/12 06:00';
 
     var App = {
         endpoint: '',
@@ -2053,9 +2069,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return '<div class="khead' + (isOwner() ? ' haspen' : '') + '">' +
             '<div class="knav">' +
             '<button class="kback" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
-            (isOwner()
-                ? '<button class="kpen" data-act="renameClient" data-id="' + c.id + '" aria-label="تعديل الاسم">' + A.ic('edit', 20) + '<span>تعديل</span></button>'
-                : '') +
             '</div>' +
             '<div class="ktitle">' + A.esc(c.name) + '</div>' +
             (isOwner()
@@ -2063,9 +2076,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 : '<div class="ksub">' + A.esc(subBits.join(' · ')) + '</div>') +
             '</div>' +
             '<div class="wrap hascfoot">' +
-            '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
+            '<div class="kbalcard">' +
+            '<div class="kballbl">الرصيد</div>' +
+            '<div class="kbalrow">' +
+            (isOwner()
+                ? '<button class="kpen inbal" data-act="renameClient" data-id="' + c.id + '" aria-label="تعديل">' + A.ic('edit', 20) + '<span>تعديل</span></button>'
+                : '') +
             '<div class="kbal ' + (bal > 0 ? 'red' : bal < 0 ? 'green' : '') + '">' +
-            '<bdi dir="ltr">' + A.fmt(Math.abs(bal)) + '</bdi> <span class="kcur">' + A.cur + '</span></div></div>' +
+            '<bdi dir="ltr">' + A.fmt(Math.abs(bal)) + '</bdi> <span class="kcur">' + A.cur + '</span></div></div></div>' +
             '<div class="ksechead"><div class="ksecr">معاملات (' + list.length + ')</div></div>' +
             '<div class="klist">' + (rows || '<div class="empty">مفيش حركات</div>') + '</div>' +
             '<button class="kback-btm" data-act="go" data-route="home">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
@@ -3478,11 +3496,21 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (!isOwner()) return A.toast('تعديل الاسم للمالك بس');
         var c = U.clientById(d.id);
         if (!c) return;
-        A.openSheet('<h3>تعديل الاسم</h3>' +
+        A.openSheet('<div class="shrow">' +
+            '<button class="delbtn" id="f-arch">مسح</button>' +
+            '<h3>تعديل الاسم</h3></div>' +
             '<div class="hint">الاسم بس اللي بيتغير — الرصيد ورقم المكنة زي ما هما.</div>' +
             '<div id="f-err" class="err"></div>' +
             field('اسم العميل', 'f-name', c.name, 'autofocus') +
-            '<button class="btn" id="f-save">حفظ الاسم</button>',
+            '<button class="btn" id="f-save">حفظ الاسم</button>' +
+            '<div id="f-confirm" class="confirmbox" hidden>' +
+            '<div class="cq">متأكد؟</div>' +
+            '<div class="cbtns">' +
+            '<button class="btn danger" id="f-yes">نعم</button>' +
+            '<button class="btn ghost" id="f-no">لا</button>' +
+            '</div>' +
+            '<div class="hint2">العميل هينتقل للأرشيف بكل مبالغه وحركاته ورصيده — مفيش أي حركة بتتمسح.</div>' +
+            '</div>',
             function () {
                 submit('f-save', function (done) {
                     var n = val('f-name');
@@ -3490,6 +3518,16 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     if (n === c.name) return done();
                     saveRecord('clients', { id: c.id, name: n }, null, done);
                 });
+                var box = document.getElementById('f-confirm');
+                var arch = document.getElementById('f-arch');
+                var yes = document.getElementById('f-yes');
+                var no = document.getElementById('f-no');
+                if (arch) arch.onclick = function () { box.hidden = false; };
+                if (no) no.onclick = function () { box.hidden = true; };
+                if (yes) yes.onclick = function () {
+                    deleteRecord('clients', c.id);
+                    A.toast('اتنقل للأرشيف — حركاته ورصيده زي ما هم');
+                };
             });
     };
 
