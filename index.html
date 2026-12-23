@@ -810,7 +810,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v159 · 23/12 22:21';
+    var BUILD_STAMP = 'v160 · 23/12 22:25';
 
     var App = {
         endpoint: '',
@@ -2919,7 +2919,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return A.khead('التقارير', 'home') +
             '<div class="wrap">' + regionChips + pend + collCard +
-            '<button class="btn ghost" data-act="go" data-route="ops" style="margin-bottom:10px">تقارير مفصله</button>' +
             U.todayCard() + U.dueLine() +
             dayRegionCard() +
             '<div class="btnrow"><div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل ' + A.esc(month) + '</div>' +
