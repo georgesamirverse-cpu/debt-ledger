@@ -481,13 +481,13 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .krep { display: flex; align-items: center; gap: 4px; border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 12px; padding: 7px 10px; font-size: 12.5px; font-weight:600; }
 .kback-btm { position: static; display: flex; align-items: center; justify-content: center; gap: 4px; width: calc(100% - 28px); margin: 16px 14px 8px; padding: 12px; border: 1px solid var(--line); background: #fff; border-radius: 14px; color: var(--blue); }
 .kback-btm span { font-size: 15px; font-weight:600; }
-.khead .knav { position: absolute; left: 30px; top: 6px; display: flex; flex-direction: row; align-items: center; gap: 2px; }
+.khead .knav { position: absolute; left: 18px; top: 6px; display: flex; flex-direction: row; align-items: center; gap: 2px; }
 .khead .knav .kback { position: static; left: auto; top: auto; }
 .khead .kpen { background: none; border: 0; color: var(--blue); padding: 6px 6px; border-radius: 10px; display: flex; align-items: center; gap: 3px; line-height: 1; }
 .khead .kpen svg { display: block; }
 .khead .kpen span { font-size: 14px; font-weight: 600; }
 .kbalcard .kbalrow { position: relative; display: flex; align-items: center; justify-content: center; }
-.kbalcard .kpen.inbal { position: absolute; left: 15px; right: auto; justify-content: center; min-width: 96px; top: 50%; transform: translateY(-50%); background: #fff; border: 1px solid var(--line); color: var(--blue); padding: 9px 12px; border-radius: 14px; display: inline-flex; align-items: center; gap: 5px; line-height: 0; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.kbalcard .kpen.inbal { position: absolute; left: 3px; right: auto; justify-content: center; min-width: 96px; top: 50%; transform: translateY(-50%); background: #fff; border: 1px solid var(--line); color: var(--blue); padding: 9px 12px; border-radius: 14px; display: inline-flex; align-items: center; gap: 5px; line-height: 0; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
 .kbalcard .kpen.inbal svg { display: block; }
 .kbalcard .kpen.inbal span { font-size: 15px; font-weight: 600; line-height: 1; }
 .kbalcard .kpen.inbal svg { width: 20px; height: 20px; display: block; }
@@ -676,6 +676,8 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .confirmbox .cbtns { display: flex; gap: 10px; }
 .confirmbox .cbtns .btn { flex: 1; margin: 0; }
 
+.banner .bsub { display: block; font-size: 12px; font-weight: 600; opacity: .9; margin-top: 3px; }
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
 </head>
@@ -706,7 +708,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v137 · 23/12 06:00';
+    var BUILD_STAMP = 'v138 · 23/12 06:50';
 
     var App = {
         endpoint: '',
@@ -1125,6 +1127,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return api('sync', {}).then(function (res) {
             App.state.user = res.user;
             LS.set('dl.user', res.user);
+            LS.set('dl.lastSync', new Date().toISOString());
             setData(res);
             App.state.online = true;
             App.state.error = '';
@@ -1402,10 +1405,26 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button data-act="clearError">تم</button></div>';
     }
 
+    /* آخر مرة التطبيق اتزامن مع السيرفر بنجاح */
+    function lastSyncText() {
+        var iso = LS.get('dl.lastSync', '');
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        var ymd = localDate(d).split('-');
+        var dateStr = ymd[2] + '/' + ymd[1] + '/' + ymd[0];
+        var hh = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+        var t = time12(hh);
+        return dateStr + (t ? ' · ' + t : '');
+    }
+    App.lastSyncText = lastSyncText;
+
     function banner() {
         if (App.state.online) return '';
         var n = pending();
+        var ls = lastSyncText();
         return '<div class="banner">غير متصل — بتشوف آخر بيانات محفوظة على الموبايل' + (n ? ' · ' + n + ' عملية مستنية' : '') +
+            (ls ? '<span class="bsub">آخر تحديث: ' + esc(ls) + '</span>' : '') +
             ' <button data-act="retry">جرّب تاني</button></div>';
     }
 
@@ -1623,9 +1642,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return { given: toNum(g), taken: toNum(t) };
     }
     /* اللي في الشارع: أعطيت = مجموع أرصدة العملاء اللي عليهم، أخذت = مجموع الأرصدة اللي ليهم */
-    function totals() {
+    /* مدين/دائن — المحصل بيشوف منطقة نفسه بس، المالك بيشوف الكل */
+    function totals(regionId) {
         var owed = 0, credit = 0;
         arr('clients').forEach(function (c) {
+            if (regionId && c.regionId !== regionId) return;
             var b = Number(c.balance || 0);
             if (b > 0) owed += b; else if (b < 0) credit += -b;
         });
@@ -1826,7 +1847,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.views.home = function () {
         var d = D(), me = user();
         var clients = arr('clients');
-        var t = totals();
+        var t = totals(isOwner() ? '' : user().regionId);
         var q = (A.state.search || '').trim();
         var qa = (A.state.searchArea || '').trim();
         var sort = A.state.sort || 'recent';
