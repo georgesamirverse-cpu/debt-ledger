@@ -808,7 +808,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v149 · 23/12 15:48';
+    var BUILD_STAMP = 'v150 · 23/12 15:52';
 
     var App = {
         endpoint: '',
@@ -1263,7 +1263,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     App.flush = flush;
 
     /* نسخة اليوم المتجددة: بعد أي تغيير، بحد أقصى مرة كل دقيقتين */
-    var SNAP_EVERY_MS = 120000;
+    var SNAP_EVERY_MS = 14400000;
     function maybeSnapshot() {
         try {
             var last = Number(LS.get('dl.snapAt') || 0), now = Date.now();
@@ -1390,9 +1390,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             else if (entity === 'supplierTx') (d.suppliers || []).forEach(function (s) { if (s.id === rec.supplierId) rec.regionId = s.regionId; });
         }
         rec._pending = true;
+        rec._pendingAt = Date.now();
         list.push(rec);
         adjustBalance(entity, rec, 1);
         render();
+        /* «بيتحفظ…» بيظهر بس لو الحفظ خد وقت — الحفظ السريع مبيبانش عليه حاجة */
+        try {
+            setTimeout(function () { if (rec._pending) render(); }, 1600);
+        } catch (e) {}
         return { rec: rec };
     }
     function localConfirm(entity, local, res) {
@@ -2179,7 +2184,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="kend ' + cls + '">' +
                 '<span class="kamt">' + A.fmt(t.amount) + ' <span class="kcur">' + A.cur + '</span></span>' +
                 '<span class="klbl">' + lbl + '</span>' +
-                (t._pending ? '<span class="kpend">بيتحفظ…</span>' : (t._failed ? '<span class="kfail">مش محفوظ</span>' : '')) +
+                ((t._pending && (Date.now() - (t._pendingAt || 0) > 1500)) ? '<span class="kpend">بيتحفظ…</span>' : (t._failed ? '<span class="kfail">مش محفوظ</span>' : '')) +
                 '</span></button>';
         }).join('');
 
