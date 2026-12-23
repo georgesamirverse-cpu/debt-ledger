@@ -414,6 +414,8 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 
 .errbar { position:sticky; top:0; z-index:45; background:#a32b2b; color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:600; font-size:13px; }
 .errbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:7px 11px; font-family:inherit; font-weight:700; }
+.qbar { position:sticky; top:0; z-index:44; background:#b7791f; color:#fff; padding:11px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:700; font-size:13px; }
+.qbar button { background:rgba(255,255,255,.2); color:#fff; border:0; border-radius:10px; padding:7px 12px; font-family:inherit; font-weight:700; }
 
 /* ---------- كارت العميل على شكل كناش ---------- */
 .khead{position:relative;text-align:center;padding:14px 46px 6px}
@@ -808,7 +810,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v157 · 23/12 17:59';
+    var BUILD_STAMP = 'v158 · 23/12 21:09';
 
     var App = {
         endpoint: '',
@@ -1197,7 +1199,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         }
         return once().catch(function (err) {
             /* السيرفر بيقول «مشغول» وقت الزحمة — بنستنى ثانية ونحاول تاني */
-            if (err && (err.code === 'busy' || err.code === 'timeout' || err.code === 'offline')) {
+            if (err && (err.code === 'busy' || err.code === 'timeout')) {
                 return new Promise(function (r) { setTimeout(r, 1500); }).then(once);
             }
             throw err;
@@ -1213,7 +1215,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (!prev || !d) return [];
         var kept = [];
         MERGE_ENTITIES.forEach(function (ent) {
-            var locals = (prev[ent] || []).filter(function (r) { return r && (r._pending || r._failed); });
+            var locals = (prev[ent] || []).filter(function (r) { return r && (r._pending || r._failed || r._queued); });
             if (!locals.length) return;
             var incoming = d[ent] || (d[ent] = []);
             var ids = {}, ops = {};
@@ -1252,6 +1254,36 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         LS.set('dl.cache', d);
     }
     function saveQueue() { LS.set('dl.queue', App.state.queue); }
+    /* الطابور: مفيش نفس العملية مرتين، ومفيش عمليه بتوقف اللي بعدها */
+    function queueOp(op) {
+        var q = App.state.queue || (App.state.queue = []);
+        var cid = op && op.payload && op.payload.record && op.payload.record.clientOpId;
+        if (cid) {
+            for (var i = 0; i < q.length; i++) {
+                var c2 = q[i] && q[i].payload && q[i].payload.record && q[i].payload.record.clientOpId;
+                if (c2 === cid) return false;
+            }
+        }
+        q.push(op);
+        saveQueue();
+        return true;
+    }
+    function localQueued(entity, local) {
+        if (!local || !local.rec) return;
+        local.rec._pending = false;
+        local.rec._failed = false;
+        local.rec._queued = true;
+        local.rec._queuedAt = Date.now();
+        render();
+    }
+    function deadOp(op, err) {
+        try {
+            var dead = LS.get('dl.dead', []);
+            dead.push({ op: op, err: (err && (err.code || err.message)) || 'error', at: Date.now() });
+            while (dead.length > 50) dead.shift();
+            LS.set('dl.dead', dead);
+        } catch (e) {}
+    }
     function pending() { return App.state.queue.length; }
     App.pending = pending;
 
@@ -1281,15 +1313,36 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return api(op.op, op.payload).then(function (res) {
             App.state.queue.shift();
             saveQueue();
+            markQueuedDone(op);
             if (op.op === 'save' && res && res.record && op.payload && op.payload.record && op.payload.record.id) {
                 /* لو السجل كان بمعرّف مؤقت، السيرفر بيرجّع نفسه */
             }
             return flush();
         }).catch(function (err) {
             if (err && err.code === 'unauthorized') { logoutLocal(); return; }
-            App.state.online = false;
-            throw err;
+            var code = (err && err.code) || '';
+            if (code === 'offline' || code === 'timeout' || code === 'noendpoint') {
+                App.state.online = false;
+                throw err;
+            }
+            /* عملية مرفوضة من السيرفر: بتتشال من الطابور (بتتحفظ في سجل) والباقي بيكمل */
+            App.state.queue.shift();
+            saveQueue();
+            deadOp(op, err);
+            if (App.toast) App.toast('حركة مستنية اترفضت — شوف «حركات محتاجة مراجعة»');
+            return flush();
         });
+    }
+    function markQueuedDone(op) {
+        try {
+            var cid = op && op.payload && op.payload.record && op.payload.record.clientOpId;
+            if (!cid) return;
+            MERGE_ENTITIES.forEach(function (ent) {
+                (App.state.data && App.state.data[ent] || []).forEach(function (r) {
+                    if (r && r.clientOpId === cid) r._queued = false;
+                });
+            });
+        } catch (e) {}
     }
     App.flush = flush;
 
@@ -1442,6 +1495,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 for (var k in srv) old[k] = srv[k];
                 old._pending = false;
                 old._failed = false;
+                old._queued = false;
             } else {
                 /* التزامن شال السطر قبل ما يتأكد — بنرجّعه من رد السيرفر */
                 var same = list.filter(function (r) { return r && r.id === srv.id; })[0];
@@ -1491,13 +1545,25 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 if (opts.onDone) opts.onDone(null, res);
                 return res;
             }).catch(function (err) {
-                if (attempt < 3) {
-                    return new Promise(function (r) { setTimeout(r, 2500 * attempt); }).then(tryIt);
+                var code = (err && err.code) || '';
+                /* مفيش نت أو السيرفر واخد وقت: الحركة بتدخل الطابور على طول ومبتستناش */
+                if (code === 'offline' || code === 'timeout' || code === 'noendpoint') {
+                    queueOp({ op: 'save', payload: payload, at: Date.now() });
+                    localQueued(entity, local);
+                    if (opts.onDone) opts.onDone(err);
+                    throw err;
                 }
-                try {
-                    App.state.queue.push({ op: 'save', payload: payload, at: Date.now() });
-                    saveQueue();
-                } catch (e) {}
+                /* السيرفر مشغول: محاولة كمان وبعدها الطابور */
+                if (code === 'busy' && attempt < 3) {
+                    return new Promise(function (r) { setTimeout(r, 1200); }).then(tryIt);
+                }
+                if (code === 'busy' || code === 'badresponse' || code === 'server') {
+                    queueOp({ op: 'save', payload: payload, at: Date.now() });
+                    localQueued(entity, local);
+                    if (opts.onDone) opts.onDone(err);
+                    throw err;
+                }
+                /* رفض حقيقي من السيرفر (صلاحية/تحقق): مبتتحفظش ومش بتدخل الطابور */
                 localFail(entity, local);
                 if (opts.onDone) opts.onDone(err);
                 throw err;
@@ -1558,6 +1624,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
 
     /* آخر مرة التطبيق اتزامن مع السيرفر بنجاح */
+    /* شريط الطابور: باين على طول طول ما فيه حركات مستنية المزامنة */
+    function queueBar() {
+        var n = (App.state.queue || []).length;
+        if (!n) return '';
+        return '<div class="qbar"><span>في انتظار المزامنة (' + n + ')</span>' +
+            '<button data-act="retry">زامن دلوقتي</button></div>';
+    }
+    App.queueBar = queueBar;
     function lastSyncText() {
         var iso = LS.get('dl.lastSync', '');
         if (!iso) return '';
@@ -1678,7 +1752,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button data-act="dismissAlarm">تم</button></div>' : '';
         /* سيب مكان التمرير زي ما هو — الصفحة مش تنط لفوق مع كل تحديث */
         var sc = window.scrollY || document.documentElement.scrollTop || 0;
-        document.getElementById('app').innerHTML = banner() + alarm + errbar() + body;
+        document.getElementById('app').innerHTML = banner() + queueBar() + alarm + errbar() + body;
         if (App.afterRender) App.afterRender();
         if (document.getElementById('csheet')) refreshClientSheet();
         if (document.getElementById('msheet')) refreshMoveSheet();
@@ -2252,7 +2326,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="kend ' + cls + '">' +
                 '<span class="kamt">' + A.fmt(t.amount) + ' <span class="kcur">' + A.cur + '</span></span>' +
                 '<span class="klbl">' + lbl + '</span>' +
-                ((t._pending && (Date.now() - (t._pendingAt || 0) > 1500)) ? '<span class="kpend">بيتحفظ…</span>' : (t._failed ? '<span class="kfail">مش محفوظ</span>' : '')) +
+                ((t._queued) ? '<span class="kpend">متحفظ على الموبايل</span>' : ((t._pending && (Date.now() - (t._pendingAt || 0) > 1500)) ? '<span class="kpend">بيتحفظ…</span>' : (t._failed ? '<span class="kfail">مش محفوظ</span>' : ''))) +
                 '</span></button>';
         }).join('');
 
