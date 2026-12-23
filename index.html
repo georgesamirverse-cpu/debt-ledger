@@ -690,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v134 · 23/12 03:05';
+    var BUILD_STAMP = 'v135 · 23/12 04:10';
 
     var App = {
         endpoint: '',
@@ -1389,7 +1389,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     function banner() {
         if (App.state.online) return '';
         var n = pending();
-        return '<div class="banner">غير متصل' + (n ? ' — ' + n + ' عملية مستنية' : '') +
+        return '<div class="banner">غير متصل — بتشوف آخر بيانات محفوظة على الموبايل' + (n ? ' · ' + n + ' عملية مستنية' : '') +
             ' <button data-act="retry">جرّب تاني</button></div>';
     }
 
@@ -1853,7 +1853,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 handle +
                 '<span class="mid"><span class="nm">' + A.esc(c.name) + '</span>' +
                 (A.machinesOf(c).length ? '<span class="sub">مكنة ' + A.esc(A.machinesText(c)) + '</span>' : '') + '</span>' +
-                '<span class="end"><span class="amt ' + (late || bal > 0 ? 'red' : 'green') + '">' + amount(Math.abs(bal)) + ' ' + A.cur + '</span></span></button>';
+                '<span class="end"><span class="amt ' + (bal > 0 ? 'red' : bal < 0 ? 'green' : '') + '">' + amount(Math.abs(bal)) + ' ' + A.cur + '</span></span></button>';
         }
         var groupMode = !q && !qa && (!A.state.sort || A.state.sort === 'area');
         var rows;
@@ -1888,8 +1888,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '</div></div>';
         return '<div class="totals first">' +
             '<div class="figs">' +
-            '<div class="fig red"><span class="lbl">أعطيت</span><span class="val">' + amount(t.given) + ' <small>' + A.cur + '</small></span></div>' +
-            '<div class="fig green"><span class="lbl">أخذت</span><span class="val">' + amount(t.taken) + ' <small>' + A.cur + '</small></span></div>' +
+            '<div class="fig red"><span class="lbl">مدين</span><span class="val">' + amount(t.given) + ' <small>' + A.cur + '</small></span></div>' +
+            '<div class="fig green"><span class="lbl">دائن</span><span class="val">' + amount(t.taken) + ' <small>' + A.cur + '</small></span></div>' +
             '</div>' +
             '</div>' +
             iconRow +
@@ -1922,7 +1922,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + ((c.area && !A.hasPlace(c.name, c.area)) ? A.esc(c.area) + ' · ' : '') + A.esc(daysSince(c.lastMove)) +
                 (isLate ? ' · <b style="color:var(--red)">متأخر</b>' : '') + '</span></button>' +
                 '<span class="end" style="display:flex;align-items:center;gap:6px">' +
-                '<span class="amt ' + (isLate ? 'red' : '') + '" style="font-size:15px">' + amount(c.balance) + '</span>' +
+                '<span class="amt ' + (Number(c.balance) > 0 ? 'red' : Number(c.balance) < 0 ? 'green' : '') + '" style="font-size:15px">' + amount(c.balance) + '</span>' +
                 (c.phone ? '<a class="btn sm ghost" style="padding:6px 8px;font-size:12px" href="' + waLink(c) + '" target="_blank" rel="noopener">واتساب</a>' : '') +
                 '</span></div>';
         }).join('') || '<div class="empty">مفيش حد مستني تحصيل النهاردة</div>';
@@ -1980,8 +1980,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     if (b > 0) sp += b; else if (b < 0) sn += -b;
                 });
                 return '<div class="totals first"><div class="figs">' +
-                    '<div class="fig red"><span class="lbl">أعطيت</span><span class="val">' + amount(sp) + ' <small>' + A.cur + '</small></span></div>' +
-                    '<div class="fig green"><span class="lbl">أخذت</span><span class="val">' + amount(sn) + ' <small>' + A.cur + '</small></span></div>' +
+                    '<div class="fig red"><span class="lbl">مدين</span><span class="val">' + amount(sp) + ' <small>' + A.cur + '</small></span></div>' +
+                    '<div class="fig green"><span class="lbl">دائن</span><span class="val">' + amount(sn) + ' <small>' + A.cur + '</small></span></div>' +
                     '</div></div>';
             })() +
             '<div class="ksearch">' +
@@ -2064,7 +2064,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '</div>' +
             '<div class="wrap hascfoot">' +
             '<div class="kbalcard"><div class="kballbl">الرصيد</div>' +
-            '<div class="kbal ' + (bal > 0 ? 'red' : 'green') + '">' +
+            '<div class="kbal ' + (bal > 0 ? 'red' : bal < 0 ? 'green' : '') + '">' +
             '<bdi dir="ltr">' + A.fmt(Math.abs(bal)) + '</bdi> <span class="kcur">' + A.cur + '</span></div></div>' +
             '<div class="ksechead"><div class="ksecr">معاملات (' + list.length + ')</div></div>' +
             '<div class="klist">' + (rows || '<div class="empty">مفيش حركات</div>') + '</div>' +
