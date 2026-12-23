@@ -753,6 +753,30 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 }
 /* v147: أي خانة بيتكتب فيها رقم — الخط أكبر 30% */
 input[inputmode="decimal"], input[inputmode="numeric"] { font-size: 21px; font-weight: 700; }
+/* v148: زرار مسح البحث باين وواضح */
+.kbox input[type="search"]::-webkit-search-cancel-button,
+.kbox input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.kbox .kclr { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 0; background: #cfe0fb; color: var(--blue-d);
+  display: none; align-items: center; justify-content: center; padding: 0; margin: 0 2px 0 4px; }
+.kbox .kclr.on { display: inline-flex; }
+.kbox .kclr svg { display: block; }
+.kbox .kclr:active { transform: scale(.94); }
+/* v148: كارت الرصيد أكبر والمبلغ أوضح + زرار «تعديل» فوق على الشمال */
+.kbalcard { padding: 20px 18px 18px; }
+.kbalcard .kballbl { font-size: 15px; }
+.kbal { font-size: 42px; margin-top: 6px; }
+.kbal .kcur { font-size: 17px; }
+.csheet .kbalcard { padding: 20px 16px 18px; }
+.csheet .kbalcard .kballbl { font-size: 15px; }
+.csheet .kbal { font-size: 42px; margin-top: 6px; }
+.csheet .kbal .kcur { font-size: 17px; }
+.kbalcard .kbalrow { position: static; }
+.kbalcard .kpen.inbal, .csheet .kbalcard .kpen.inbal { top: 10px; left: 12px; transform: none; min-width: 0; padding: 6px 9px; border-radius: 11px; }
+.kbalcard .kpen.inbal span { font-size: 13px; }
+.kbalcard .kpen.inbal svg { width: 16px; height: 16px; }
+.kbalcard .kpen.inbal:active { transform: scale(.97); }
+/* v148: اسم العميل في نافذته ميتقطعش ورا زرار «رجوع» */
+.csheet .khead { padding: 6px 12px 6px 122px; }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300aec9%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A3%3C/text%3E%3C/svg%3E" />
@@ -784,7 +808,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v147 · 23/12 10:20';
+    var BUILD_STAMP = 'v148 · 23/12 15:15';
 
     var App = {
         endpoint: '',
@@ -949,6 +973,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         eye: '<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
         eyeoff: '<path d="M3 3l18 18"/><path d="M10 6.6A10 10 0 0 1 12 6.5c6 0 9.5 5.5 9.5 5.5a18 18 0 0 1-3.6 4"/><path d="M6.3 8A17 17 0 0 0 2.5 12S6 17.5 12 17.5a10 10 0 0 0 3.3-.5"/>',
         search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+        close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+        report: '<path d="M6 3.5h7.5L18 8v12.5H6z"/><path d="M13.5 3.5V8H18"/><path d="M9.5 17.5v-3.2M12 17.5v-5.2M14.5 17.5v-2"/>',
         filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
         pdf: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',
         mic: '<rect x="9" y="3" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v4"/>',
@@ -2011,8 +2037,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (isOwner() ? '<span class="muted">' + A.esc(d.regionName || 'كل المناطق') + '</span>' : '') + '</div>' +
             '<div class="ksearch">' +
             '<button class="kfilter' + (A.state.reorder ? ' on' : '') + '" data-act="filterSheet">' + A.ic('sliders', 22) + '</button>' +
-            '<div class="kbox" data-focus="q"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(A.state.search || '') + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
-            '<button class="krep" data-act="go" data-route="ops" aria-label="تقارير مفصله"><span class="krepic">' + A.ic('chart', 19) + '</span><span class="kreplb">تقارير مفصله</span></button>' +
+            '<div class="kbox" data-focus="q"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(A.state.search || '') + '" /><button type="button" class="kclr" aria-label="مسح البحث">' + A.ic('close', 15) + '</button><span class="kico">' + A.ic('search', 20) + '</span></div>' +
+            '<button class="krep" data-act="go" data-route="ops" aria-label="تقارير مفصله"><span class="krepic">' + A.ic('report', 19) + '</span><span class="kreplb">تقارير مفصله</span></button>' +
             '</div>' +
             (isOwner() ? pendingCard() : collectorPendingLine()) +
             '<div class="rows' + (q ? ' search' : '') + '">' + rows + '</div>' +
@@ -2100,7 +2126,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             })() +
             '<div class="ksearch">' +
             '<button class="kfilter" data-act="supFilter">' + A.ic('sliders', 22) + '</button>' +
-            '<div class="kbox" data-focus="qs"><input id="qs" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(A.state.supQ || '') + '" /><span class="kico">' + A.ic('search', 20) + '</span></div>' +
+            '<div class="kbox" data-focus="qs"><input id="qs" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="البحث" value="' + A.esc(A.state.supQ || '') + '" /><button type="button" class="kclr" aria-label="مسح البحث">' + A.ic('close', 15) + '</button><span class="kico">' + A.ic('search', 20) + '</span></div>' +
             '</div>' +
             '<div class="sec"><h2>الموردين <span>(' + list.length + ')</span></h2></div>' +
             '<div class="rows">' + rows + '</div>' +
@@ -2375,11 +2401,25 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             box._bound = true;
             box.addEventListener('click', function (e) {
                 if (e.target === el) return;
+                if (e.target.closest && e.target.closest('.kclr')) return;
                 try { el.focus({ preventScroll: true }); } catch (er) { el.focus(); }
             });
         }
+        var clr = box ? box.querySelector('.kclr') : null;
+        function syncClr() { if (clr) clr.classList.toggle('on', !!el.value); }
+        syncClr();
+        if (clr && !clr._bound) {
+            clr._bound = true;
+            clr.onclick = function (e) {
+                e.preventDefault(); e.stopPropagation();
+                el.value = ''; A.state[key] = ''; syncClr();
+                try { el.focus({ preventScroll: true }); } catch (er) { el.focus(); }
+                A.render();
+            };
+        }
         el.oninput = function () {
             A.state[key] = el.value;
+            syncClr();
             clearTimeout(A._qt);
             A._qt = setTimeout(function () {
                 var pos = el.selectionStart;
