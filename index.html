@@ -172,6 +172,11 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .sheet[hidden] { display: none; }
 .sheet .panel { background: #fff; width: 100%; max-width: 520px; border-radius: 22px 22px 0 0;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 92vh; overflow-y: auto; animation: up .18s ease-out; }
+/* شاشة الحركة: الشيت ملزوقة في آخر الشاشة، والكيبورد ثابت تحت ومش بيتقطع */
+.sheet .panel.panel-pad { display: flex; flex-direction: column; max-height: 100dvh; overflow: hidden; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.panel-pad .sheetbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.panel-pad .sheetbody::-webkit-scrollbar { width: 0; height: 0; }
+.panel-pad .sheetfoot { flex: 0 0 auto; padding-top: 2px; }
 @keyframes up { from { transform: translateY(16px); opacity: .5; } to { transform: none; opacity: 1; } }
 .sheet h3 { margin: 0 0 4px; font-size: 17px; }
 .sheet .hint { font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
@@ -684,11 +689,11 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 
 
 /* كيبورد داخلي (حاسبة) لخانة المبلغ */
-.padsave { width: 100%; margin: 10px 0 2px; background: #fde8ec; border: 1px solid #f6c9d4; color: #b3244a; border-radius: 15px; padding: 13px; font-family: inherit; font-size: 17px; font-weight: 700; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.padsave { width: 100%; margin: 8px 0 0; background: #fde8ec; border: 1px solid #f6c9d4; color: #b3244a; border-radius: 15px; padding: 12px; font-family: inherit; font-size: 17px; font-weight: 700; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
 .padsave:active { transform: scale(.99); }
 .pad { margin-top: 8px; }
-.padgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; direction: ltr; }
-.pbtn { height: 53px; border-radius: 14px; border: 1px solid #e3e7ee; background: #fff; color: #0f1a2e; font-family: inherit; font-size: 25px; font-weight: 700; line-height: 1; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.padgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; direction: ltr; }
+.pbtn { height: 45px; border-radius: 13px; border: 1px solid #e3e7ee; background: #fff; color: #0f1a2e; font-family: inherit; font-size: 24px; font-weight: 700; line-height: 1; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
 .pbtn.op { background: #eaf1fb; border-color: #d3e2fb; color: #1a56c4; font-size: 20px; }
 .pbtn.eq { background: #dce9fd; border-color: #c7d9fb; }
 .pbtn.span2 { grid-column: span 2; }
@@ -724,7 +729,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v140 · 23/12 08:10';
+    var BUILD_STAMP = 'v141 · 23/12 08:30';
 
     var App = {
         endpoint: '',
@@ -3745,7 +3750,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var tDateLabel = A.fullDate(tDate) || '';
         var tTimeLabel = A.time12(tTime) || '';
 
-        A.openSheet('<div class="shead">' +
+        A.openSheet('<div class="sheetbody">' +
+            '<div class="shead">' +
             '<h3>' + (rec ? 'تعديل حركة' : 'تحصيلة جديدة') + '</h3></div>' +
             '<div class="hint">اكتب المبلغ واضغط تسجيل — بيتحفظ على طول.</div><div id="f-err" class="err"></div>' +
             (segs ? '<div class="field"><label>نوع الحركة</label><div class="seg" id="f-kind">' + segs + '</div></div>' : '') +
@@ -3753,6 +3759,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<input id="fq1" name="n1" class="bigamt" type="text" readonly inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="المبلغ" value="' +
             A.esc(rec ? rec.amount : '') + '" />' +
             '</div>' +
+            (isSupplier ? '' : (regLabel ? '<div class="hint2">تاريخ التحويل: ' + A.esc(tDateLabel) + (tTimeLabel ? ' · ' + tTimeLabel : '') + '</div>' : '')) +
+            '<div class="media" id="m-box"></div>' +
+            '<input type="file" id="in-cam" accept="image/*" capture="environment" style="display:none" />' +
+            '<input type="file" id="in-studio" accept="image/*" style="display:none" />' +
+            (rec ? '<button class="dellink" id="f-del">نقل لسلة المحذوفات</button>' : '') +
+            '</div>' +
+            '<div class="sheetfoot">' +
             '<button class="btn padsave" id="f-ok">تسجيل</button>' +
             '<div class="pad">' +
             '<div class="padgrid">' +
@@ -3770,12 +3783,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button type="button" class="pbtn op" data-k="+">+</button>' +
             '</div>' +
             '</div>' +
-            (isSupplier ? '' : (regLabel ? '<div class="hint2">تاريخ التحويل: ' + A.esc(tDateLabel) + (tTimeLabel ? ' · ' + tTimeLabel : '') + '</div>' : '')) +
-            '<div class="media" id="m-box"></div>' +
-            '<input type="file" id="in-cam" accept="image/*" capture="environment" style="display:none" />' +
-            '<input type="file" id="in-studio" accept="image/*" style="display:none" />' +
-            (rec ? '<button class="dellink" id="f-del">نقل لسلة المحذوفات</button>' : ''),
+            '</div>',
             function () {
+                var pn = document.querySelector('#sheet .panel');
+                if (pn) pn.classList.add('panel-pad');
                 var chosen = cur;
                 function paintKind() {
                     var ok = document.getElementById('f-ok');
@@ -3990,15 +4001,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                         { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
                 };
 
-                /* الشريط يطلع لفوق عشان الكيبورد ما يغطيش الخانات */
-                try {
-                    var sh = document.querySelector('.sheet');
-                    if (sh) {
-                        sh.classList.add('sheet-top');
-                        var pn = sh.querySelector('.panel');
-                        if (pn) pn.classList.add('panel-top');
-                    }
-                } catch (e) {}
+                /* الكيبورد بقى جوه البرنامج — مفيش كيبورد موبايل يغطي الخانات، فالشيت تفضل في آخر الشاشة */
                 var amtEl = document.getElementById('fq1');
                 /* الخانة مفتوحة على طول: أول لمسة بتفتح كيبورد الأرقام من غير لمسة تانية */
                 if (amtEl) {
