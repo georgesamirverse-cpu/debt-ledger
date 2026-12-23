@@ -416,6 +416,8 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .errbar button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:7px 11px; font-family:inherit; font-weight:700; }
 .qbar { position:sticky; top:0; z-index:44; background:#b7791f; color:#fff; padding:11px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:700; font-size:13px; }
 .qbar button { background:rgba(255,255,255,.2); color:#fff; border:0; border-radius:10px; padding:7px 12px; font-family:inherit; font-weight:700; }
+.qdot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#e53935; margin-left:8px; flex:0 0 auto; }
+.qdot.qfail { width:15px; height:15px; font-size:10px; line-height:15px; color:#fff; text-align:center; font-weight:700; }
 
 /* ---------- كارت العميل على شكل كناش ---------- */
 .khead{position:relative;text-align:center;padding:14px 46px 6px}
@@ -810,7 +812,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v163 · 23/12 22:31';
+    var BUILD_STAMP = 'v164 · 24/12 01:25';
 
     var App = {
         endpoint: '',
@@ -3047,7 +3049,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var rows = list.map(function (t) {
             var when = (A.fullDate(t.date) || '') + (A.moveTime(t) ? ' · ' + A.moveTime(t) : '');
             var rn = regName[t.regionId] || '';
+            /* علامة صغيرة على السطر: دايرة حمرا طول ما الحركة ما وصلتش السيرفر، وبتختفي أول ما تتحفظ */
+            var mark = (t._queued || t._pending) ? '<span class="qdot" title="لسه ما اتحفظتش"></span>'
+                : (t._failed ? '<span class="qdot qfail" title="مرفوضة — محتاجة مراجعة">!</span>' : '');
             return '<button type="button" class="orow orowbtn" data-act="moveActions" data-id="' + t.id + '">' +
+                mark +
                 '<span class="omid"><span class="onm">' + A.esc(clients[t.clientId] || 'عميل محذوف') + '</span>' +
                 '<span class="osub">' + A.esc(when) + (rn ? ' · ' + A.esc(rn) : '') + '</span></span>' +
                 '<span class="oamt ' + (CLS[t.kind] || 'd') + '">' + A.fmt(t.amount) + ' <small>' + A.cur + '</small></span>' +
