@@ -810,7 +810,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v161 · 23/12 22:27';
+    var BUILD_STAMP = 'v162 · 23/12 22:28';
 
     var App = {
         endpoint: '',
@@ -2922,8 +2922,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             U.todayCard() +
             dayRegionCard() +
             areaRows +
-            '<div class="card"><h3>أكبر الأرصدة</h3><table class="tbl"><thead><tr><th>العميل</th><th>الرصيد</th><th>تحصيل</th></tr></thead>' +
-            '<tbody>' + rows + '</tbody></table></div>' +
+            '<div class="card" style="text-align:center"><div class="muted">تحصيل ' + A.esc(month) + '</div>' +
+            '<div style="font-size:26px;font-weight:700;color:var(--green)">' + amount(monthCollect) + ' <small>' + A.cur + '</small></div></div>' +
             '<div class="card"><h3>سجل التعديلات</h3>' + audit + '</div></div>';
     };
 
