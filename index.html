@@ -542,6 +542,8 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .listplain .listhead { padding: 2px 4px 8px; font-size: 15px; font-weight: 700; color: var(--ink); }
 .listplain .orow:first-child { border-top: 0; }
 .listplain .orow:last-child { border-bottom: 0; }
+.orowbtn { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); font-family: inherit; text-align: right; color: inherit; padding: 12px; }
+.orowbtn:active { background: #f7f9fc; }
 /* رأس شيت الحركة: رجوع على الشمال والعنوان في النص */
 .shead { position: relative; text-align: center; padding: 0 0 8px; }
 .shead h3 { margin: 0; font-size: 17px; }
@@ -754,7 +756,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v144 · 23/12 09:30';
+    var BUILD_STAMP = 'v145 · 23/12 09:40';
 
     var App = {
         endpoint: '',
@@ -2805,11 +2807,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var rows = list.map(function (t) {
             var when = (A.fullDate(t.date) || '') + (A.moveTime(t) ? ' · ' + A.moveTime(t) : '');
             var rn = regName[t.regionId] || '';
-            return '<div class="orow">' +
+            return '<button type="button" class="orow orowbtn" data-act="moveActions" data-id="' + t.id + '">' +
                 '<span class="omid"><span class="onm">' + A.esc(clients[t.clientId] || 'عميل محذوف') + '</span>' +
                 '<span class="osub">' + A.esc(when) + (rn ? ' · ' + A.esc(rn) : '') + '</span></span>' +
                 '<span class="oamt ' + (CLS[t.kind] || 'd') + '">' + A.fmt(t.amount) + ' <small>' + A.cur + '</small></span>' +
-                '</div>';
+                '</button>';
         }).join('');
         var pickTotal = list.reduce(function (n, t) { return n + Number(t.amount || 0); }, 0);
         return A.khead('تقارير مفصله', 'reports') +
@@ -3710,6 +3712,24 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var rec = null;
         U.arr('transactions').forEach(function (t) { if (t.id === d.id) rec = t; });
         if (rec) moveForm('transactions', rec.clientId, rec.kind, rec);
+    };
+    /* من «كل الحركات»: تدوس على الحركة تطلعلك نافذة تعديل / مسح */
+    A.actions.moveActions = function (d) {
+        var rec = null;
+        U.arr('transactions').forEach(function (t) { if (t.id === d.id) rec = t; });
+        if (!rec) return;
+        var c = U.clientById(rec.clientId);
+        var lbl = rec.kind === 'give' ? 'أعطيت' : (rec.kind === 'collect' ? 'تحصيل' : 'أخذت');
+        A.openSheet('<h3>الحركة</h3>' +
+            '<div class="hint">' + lbl + ' · <bdi dir="ltr">' + A.fmt(rec.amount) + '</bdi> ج.م' +
+            (c ? ' — ' + A.esc(c.name) : '') + '</div>' +
+            '<button class="btn" id="f-edit" style="margin-bottom:10px">تعديل</button>' +
+            '<button class="btn danger" id="f-del">مسح</button>',
+            function () {
+                var ed = document.getElementById('f-edit'), dl = document.getElementById('f-del');
+                if (ed) ed.onclick = function () { A.closeSheet(); A.actions.editMove({ id: rec.id }); };
+                if (dl) dl.onclick = function () { A.actions.deleteMove({ id: rec.id }); };
+            });
     };
     /* مسح حركة من شاشة الحركة — بتتنقل لسلة المحذوفات بعد تأكيد نعم/لا */
     A.actions.deleteMove = function (d) {
