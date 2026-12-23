@@ -690,7 +690,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v133 · 23/12 02:45';
+    var BUILD_STAMP = 'v134 · 23/12 03:05';
 
     var App = {
         endpoint: '',
@@ -2529,6 +2529,22 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             if (!t.deletedAt && isIn(t) && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
         });
         var regionChips = regionChips0(pick);
+        /* إجمالي الحركات كلها: أعطيت وأخذت */
+        var totGive = 0, totTake = 0, nGive = 0, nTake = 0;
+        U.arr('transactions').forEach(function (t) {
+            if (t.deletedAt || !inR(t)) return;
+            if (t.kind === 'give') { totGive += Number(t.amount || 0); nGive++; }
+            else if (t.kind === 'take') { totTake += Number(t.amount || 0); nTake++; }
+        });
+        var totalsCard = '<div class="btnrow">' +
+            '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي أعطيت</div>' +
+            '<div style="font-size:22px;font-weight:700;color:var(--red)">' + amount(totGive) + '</div>' +
+            '<div class="muted" style="font-size:11.5px">' + nGive + ' حركة</div></div>' +
+            '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي أخذت</div>' +
+            '<div style="font-size:22px;font-weight:700;color:var(--green)">' + amount(totTake) + '</div>' +
+            '<div class="muted" style="font-size:11.5px">' + nTake + ' حركة</div></div>' +
+            '</div>';
+
         /* تقرير التحصيل: قرى المنطقة ومحصّلها */
         var areaRows = '';
         if (pick) {
@@ -2560,7 +2576,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + subLine(a) + '</span></span></div>';
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return A.khead('التقارير', 'home') +
-            '<div class="wrap">' + regionChips +
+            '<div class="wrap">' + regionChips + totalsCard +
             '<button class="btn ghost" data-act="go" data-route="ops" style="margin-bottom:10px">تقارير مفصله</button>' +
             U.todayCard() + U.dueLine() +
             dayRegionCard() +
