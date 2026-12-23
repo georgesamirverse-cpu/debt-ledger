@@ -808,7 +808,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v150 · 23/12 15:52';
+    var BUILD_STAMP = 'v151 · 23/12 15:56';
 
     var App = {
         endpoint: '',
@@ -1206,8 +1206,33 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     App.api = api;
 
     /* ---------- الحالة ---------- */
+    var MERGE_ENTITIES = ['transactions', 'supplierTx', 'clients', 'suppliers', 'cashbook', 'custody', 'requests'];
+    /* السطور اللي لسه بتتحفظ على الموبايل مبتضيعش لو التزامن رجع قبل ما تتأكد من السيرفر */
+    function keepPending(d) {
+        var prev = App.state.data;
+        if (!prev || !d) return [];
+        var kept = [];
+        MERGE_ENTITIES.forEach(function (ent) {
+            var locals = (prev[ent] || []).filter(function (r) { return r && (r._pending || r._failed); });
+            if (!locals.length) return;
+            var incoming = d[ent] || (d[ent] = []);
+            var ids = {}, ops = {};
+            incoming.forEach(function (r) {
+                if (r && r.id) ids[r.id] = 1;
+                if (r && r.clientOpId) ops[r.clientOpId] = 1;
+            });
+            locals.forEach(function (r) {
+                if ((r.id && ids[r.id]) || (r.clientOpId && ops[r.clientOpId])) return;
+                incoming.push(r);
+                kept.push({ ent: ent, rec: r });
+            });
+        });
+        return kept;
+    }
     function setData(d) {
         /* آخر حركة للعميل بتتاخد من الحركات نفسها بالوقت مش باليوم بس */
+        var kept = [];
+        try { kept = keepPending(d); } catch (e) {}
         try {
             var last = {};
             (d.transactions || []).forEach(function (t) {
@@ -1218,6 +1243,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (d.clients || []).forEach(function (c) { if (last[c.id]) c.lastMove = last[c.id]; });
         } catch (e) {}
         App.state.data = d;
+        /* الحركات اللي فضلت معلّقة بنعيد تأثيرها على الرصيد لأن أرقام السيرفر مش شايفاها */
+        try {
+            kept.forEach(function (x) {
+                if (x.ent === 'transactions' || x.ent === 'supplierTx') adjustBalance(x.ent, x.rec, 1);
+            });
+        } catch (e2) {}
         LS.set('dl.cache', d);
     }
     function saveQueue() { LS.set('dl.queue', App.state.queue); }
@@ -1403,13 +1434,27 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     function localConfirm(entity, local, res) {
         var d = App.state.data; if (!d || !local || !local.rec) return;
         var srv = res && res.record;
+        var list = d[entity] || (d[entity] = []);
         if (srv && srv.id) {
             var old = local.rec;
-            var i = (d[entity] || []).indexOf(old);
+            var i = list.indexOf(old);
             if (i >= 0) {
                 for (var k in srv) old[k] = srv[k];
                 old._pending = false;
                 old._failed = false;
+            } else {
+                /* التزامن شال السطر قبل ما يتأكد — بنرجّعه من رد السيرفر */
+                var same = list.filter(function (r) { return r && r.id === srv.id; })[0];
+                if (same) {
+                    for (var k2 in srv) same[k2] = srv[k2];
+                    same._pending = false; same._failed = false;
+                } else {
+                    var back = {};
+                    for (var k3 in srv) back[k3] = srv[k3];
+                    back._pending = false; back._failed = false;
+                    list.push(back);
+                    if (entity === 'transactions' || entity === 'supplierTx') adjustBalance(entity, back, 1);
+                }
             }
         } else if (local.rec) {
             local.rec._pending = false;
