@@ -810,7 +810,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v158 · 23/12 21:09';
+    var BUILD_STAMP = 'v159 · 23/12 22:21';
 
     var App = {
         endpoint: '',
@@ -2092,6 +2092,39 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     A.pendingCard = pendingCard;
 
+    /* تحصيل المحصلين — شغل كل محصل هو بس، ظاهر للمالك من غير ما يدخل في أرقامه */
+    function collectorsCard() {
+        if (!isOwner()) return '';
+        var m = D().master || {};
+        var posted = m.byCollector || [];
+        var pend = ((m.pending || {}).byCollector) || [];
+        var map = {}, order = [];
+        function add(userId, name, regionName, count, amount) {
+            if (!map[userId]) { map[userId] = { name: name || 'محصل', regionName: regionName || '', count: 0, amount: 0 }; order.push(userId); }
+            var r = map[userId];
+            if (!r.regionName && regionName) r.regionName = regionName;
+            if (name && (!r.name || r.name === 'محصل')) r.name = name;
+            r.count += Number(count || 0);
+            r.amount += Number(amount || 0);
+        }
+        posted.forEach(function (c) { add(c.userId, c.name, c.regionName, c.entries, c.total); });
+        pend.forEach(function (c) { add(c.userId, c.name, '', c.count, c.amount); });
+        if (!order.length) return '';
+        var tot = 0, totN = 0;
+        var rows = order.map(function (id) {
+            var r = map[id];
+            tot += r.amount; totN += r.count;
+            return '<div class="kva"><span class="k">' + A.esc(r.name) +
+                '<small class="muted"> · ' + A.esc(r.regionName || '') + ' · ' + r.count + ' حركة</small></span>' +
+                '<span class="v" style="color:var(--green)">' + amount(r.amount) + ' ' + A.cur + '</span></div>';
+        }).join('');
+        return '<div class="card collbox"><h3>تحصيل المحصلين</h3>' + rows +
+            '<div class="kva tot"><span class="k">الإجمالي <small class="muted">· ' + totN + ' حركة</small></span>' +
+            '<span class="v" style="color:var(--green)">' + amount(tot) + ' ' + A.cur + '</span></div>' +
+            '<div class="muted">شغل المحصلين نفسه — مش داخل في إجمالياتك، وبيتحسب عندك مرة واحدة لما ترحّل.</div></div>';
+    }
+    A.collectorsCard = collectorsCard;
+
     /* ================= الرئيسية ================= */
     A.views.home = function () {
         var d = D(), me = user();
@@ -2847,26 +2880,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             if (!t.deletedAt && isIn(t) && (A.mineOnly ? A.mineOnly(t) : true) && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
         });
         var regionChips = regionChips0(pick);
-        /* إجمالي الحركات كلها: أعطيت وأخذت */
-        var totGive = 0, totTake = 0, nGive = 0, nTake = 0;
-        U.arr('transactions').forEach(function (t) {
-            if (t.deletedAt || !inR(t)) return;
-            if (A.isHiddenMove && A.isHiddenMove(t)) return;
-            if (A.mineOnly && !A.mineOnly(t)) return;
-            if (t.kind === 'give') { totGive += Number(t.amount || 0); nGive++; }
-            else if (t.kind === 'take') { totTake += Number(t.amount || 0); nTake++; }
-        });
-        var totalsCard = '<div class="btnrow">' +
-            '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي أعطيت</div>' +
-            '<div style="font-size:22px;font-weight:700;color:var(--red)">' + amount(totGive) + '</div>' +
-            '<div class="muted" style="font-size:11.5px">' + nGive + ' حركة</div></div>' +
-            '<div class="card" style="margin:0;text-align:center"><div class="muted">إجمالي أخذت</div>' +
-            '<div style="font-size:22px;font-weight:700;color:var(--green)">' + amount(totTake) + '</div>' +
-            '<div class="muted" style="font-size:11.5px">' + nTake + ' حركة</div></div>' +
-            '</div>';
-
         /* كارت «مستنية ترحيل نص الليل» — اتنقل هنا من الرئيسية */
         var pend = (typeof A.pendingCard === 'function') ? A.pendingCard() : '';
+        /* كارت تحصيل المحصلين: شغل كل محصل هو بس، ومش داخل في أرقام المالك */
+        var collCard = (typeof A.collectorsCard === 'function') ? A.collectorsCard() : '';
 
         /* تقرير التحصيل: قرى المنطقة ومحصّلها */
         var areaRows = '';
@@ -2901,7 +2918,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + subLine(a) + '</span></span></div>';
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return A.khead('التقارير', 'home') +
-            '<div class="wrap">' + regionChips + totalsCard + pend +
+            '<div class="wrap">' + regionChips + pend + collCard +
             '<button class="btn ghost" data-act="go" data-route="ops" style="margin-bottom:10px">تقارير مفصله</button>' +
             U.todayCard() + U.dueLine() +
             dayRegionCard() +
