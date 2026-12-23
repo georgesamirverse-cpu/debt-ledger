@@ -754,7 +754,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v143 · 23/12 09:20';
+    var BUILD_STAMP = 'v144 · 23/12 09:30';
 
     var App = {
         endpoint: '',
@@ -2806,7 +2806,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             var when = (A.fullDate(t.date) || '') + (A.moveTime(t) ? ' · ' + A.moveTime(t) : '');
             var rn = regName[t.regionId] || '';
             return '<div class="orow">' +
-                '<span class="otag ' + (CLS[t.kind] || 'd') + '">' + (KIND[t.kind] || t.kind) + '</span>' +
                 '<span class="omid"><span class="onm">' + A.esc(clients[t.clientId] || 'عميل محذوف') + '</span>' +
                 '<span class="osub">' + A.esc(when) + (rn ? ' · ' + A.esc(rn) : '') + '</span></span>' +
                 '<span class="oamt ' + (CLS[t.kind] || 'd') + '">' + A.fmt(t.amount) + ' <small>' + A.cur + '</small></span>' +
