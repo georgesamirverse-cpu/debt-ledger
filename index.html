@@ -664,6 +664,10 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .wrap.hascfoot { padding-bottom: 96px; }
 .keditbtn { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-soft); }
 .keditbtn span { font-weight: 700; }
+.mrowbtns { display: flex; gap: 10px; margin: 16px 14px 8px; }
+.mrowbtns .kback-btm { flex: 1; width: auto; margin: 0; }
+.kdelbtn { color: var(--red); background: var(--red-soft); border-color: var(--red-soft); }
+.kdelbtn span { font-weight: 700; }
 /* حذف الحركة: رابط صغير مش زرار */
 .dellink { display: block; margin: 16px auto 2px; padding: 6px 8px; background: none; border: 0; color: #b3bbc7; font-size: 11.5px; font-family: inherit; text-decoration: underline; }
 
@@ -720,7 +724,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v139 · 23/12 07:55';
+    var BUILD_STAMP = 'v140 · 23/12 08:10';
 
     var App = {
         endpoint: '',
@@ -2177,7 +2181,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             kv('الرصيد بعد الحركة', after === null ? '—' : '<bdi dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur, cls) +
             (t.note ? kv('ملاحظة', A.esc(t.note)) : '') +
             '</div>' +
-            (isOwner() ? '<button class="kback-btm keditbtn" data-act="editMove" data-id="' + t.id + '">' + A.ic('edit', 22) + '<span>تعديل المبلغ</span></button>' : '') +
+            (isOwner() ? '<div class="mrowbtns">' +
+                '<button class="kback-btm keditbtn" data-act="editMove" data-id="' + t.id + '">' + A.ic('edit', 22) + '<span>تعديل المبلغ</span></button>' +
+                '<button class="kback-btm kdelbtn" data-act="deleteMove" data-id="' + t.id + '">' + A.ic('trash', 22) + '<span>مسح</span></button>' +
+                '</div>' : '') +
             '<button class="kback-btm" data-act="closeMoveSheet">' + A.ic('back', 26) + '<span>رجوع</span></button>' +
             '</div>';
     };
@@ -3674,6 +3681,38 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var rec = null;
         U.arr('transactions').forEach(function (t) { if (t.id === d.id) rec = t; });
         if (rec) moveForm('transactions', rec.clientId, rec.kind, rec);
+    };
+    /* مسح حركة من شاشة الحركة — بتتنقل لسلة المحذوفات بعد تأكيد نعم/لا */
+    A.actions.deleteMove = function (d) {
+        if (!isOwner()) return A.toast('مسح الحركة للمالك بس');
+        var rec = null;
+        U.arr('transactions').forEach(function (t) { if (t.id === d.id) rec = t; });
+        if (!rec) return;
+        var c = U.clientById(rec.clientId);
+        var lbl = rec.kind === 'give' ? 'أعطيت' : (rec.kind === 'collect' ? 'تحصيل' : 'أخذت');
+        A.openSheet('<h3>مسح الحركة</h3>' +
+            '<div class="hint">' + lbl + ' · <bdi dir="ltr">' + A.fmt(rec.amount) + '</bdi> ج.م' +
+            (c ? ' — ' + A.esc(c.name) : '') + '</div>' +
+            '<div class="confirmbox" style="margin-top:8px">' +
+            '<div class="cq">متأكد من المسح؟</div>' +
+            '<div class="cbtns">' +
+            '<button class="btn danger" id="f-yes">نعم</button>' +
+            '<button class="btn ghost" id="f-no">لا</button>' +
+            '</div>' +
+            '<div class="hint2">الحركة هتتنقل لسلة المحذوفات ورصيد العميل هيرجع زي ما كان — وتقدر ترجّعها من السلة.</div>' +
+            '</div>',
+            function () {
+                var yes = document.getElementById('f-yes'), no = document.getElementById('f-no');
+                if (no) no.onclick = function () { A.closeSheet(); };
+                if (yes) yes.onclick = function () {
+                    A.mutate('delete', { entity: 'transactions', id: rec.id }).then(function (res) {
+                        A.closeSheet();
+                        if (A.actions.closeMoveSheet) A.actions.closeMoveSheet();
+                        A.afterWrite(res, 'اتنقلت لسلة المحذوفات');
+                        if (A.refreshClientSheet) A.refreshClientSheet();
+                    }).catch(function (err) { A.toast(failText(err)); });
+                };
+            });
     };
     A.actions.newSupplierMove = function (d) { moveForm('supplierTx', d.supplier, d.kind, null); };
     A.actions.editSupplierMove = function (d) {
