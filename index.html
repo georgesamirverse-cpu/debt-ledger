@@ -702,6 +702,10 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 .kdelbtn span { font-weight: 700; }
 /* حذف الحركة: رابط صغير مش زرار */
 .dellink { display: block; margin: 16px auto 2px; padding: 6px 8px; background: none; border: 0; color: #b3bbc7; font-size: 11.5px; font-family: inherit; text-decoration: underline; }
+.dsheetdel { width: 100%; margin: 8px 0 2px; background: var(--red-soft); border: 1px solid #f6c9d4; color: var(--red); border-radius: 999px; padding: 11px; font-family: inherit; font-size: 15px; font-weight: 700; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.dsheetdel:active { transform: scale(.99); }
+.amountrow .dsmall { flex: 0 0 56px; background: var(--red-soft); border: 1px solid #f6c9d4; color: var(--red); border-radius: 13px; font-family: inherit; font-size: 13px; font-weight: 700; padding: 0; line-height: 1; }
+.amountrow .dsmall:active { transform: scale(.97); }
 
 .shrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .shrow h3 { margin: 0; }
@@ -716,7 +720,7 @@ html.csheet-open, html.csheet-open body { overflow: hidden; }
 
 
 /* كيبورد داخلي (حاسبة) لخانة المبلغ */
-.padsave { width: 100%; margin: 8px 0 0; background: #fde8ec; border: 1px solid #f6c9d4; color: #b3244a; border-radius: 15px; padding: 12px; font-family: inherit; font-size: 17px; font-weight: 700; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.padsave { width: 100%; margin: 8px 0 0; background: var(--blue); border: 1px solid var(--blue); color: #fff; border-radius: 15px; padding: 12px; font-family: inherit; font-size: 17px; font-weight: 700; box-shadow: 0 2px 6px rgba(26,86,196,.22); }
 .padsave:active { transform: scale(.99); }
 .pad { margin-top: 8px; }
 .padgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; direction: ltr; }
@@ -756,7 +760,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v145 · 23/12 09:40';
+    var BUILD_STAMP = 'v146 · 23/12 09:55';
 
     var App = {
         endpoint: '',
@@ -3513,7 +3517,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     function deleteRecord(entity, id) {
         A.mutate('delete', { entity: entity, id: id }).then(function (res) {
-            A.closeSheet(); A.afterWrite(res, 'اتنقل لسلة المحذوفات');
+            A.closeSheet(); A.afterWrite(res, 'اتمسح');
         }).catch(function (err) { A.toast(failText(err)); });
     }
 
@@ -3618,7 +3622,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (c.geo && c.geo.lat ? 'موقع مسجل' : 'سجّل موقع العميل') + '</button></div>' +
             '<div class="media" id="cgeo-box"></div>' +
             '<button class="btn" id="f-save">حفظ</button>' +
-            (c.id ? '<button class="btn danger" id="f-del" style="margin-top:10px">نقل لسلة المحذوفات</button>' : ''),
+            (c.id ? '<button class="btn danger" id="f-del" style="margin-top:10px">مسح</button>' : ''),
             function () {
                 var geo = c.geo || null;
                 function drawGeo() {
@@ -3676,7 +3680,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             regionPicker(s.regionId || (isOwner() ? (U.D().regions[0] || {}).id : U.user().regionId)) +
             '<div class="field"><label>ملاحظات</label><textarea id="f-notes" rows="2">' + A.esc(s.notes || '') + '</textarea></div>' +
             '<button class="btn" id="f-save">حفظ</button>' +
-            (s.id ? '<button class="btn danger" id="f-del" style="margin-top:10px">نقل لسلة المحذوفات</button>' : ''),
+            (s.id ? '<button class="btn danger" id="f-del" style="margin-top:10px">مسح</button>' : ''),
             function () {
                 submit('f-save', function (done) {
                     var rec = { id: s.id, name: val('f-name'), phone: val('f-phone'), notes: val('f-notes') };
@@ -3731,7 +3735,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 if (dl) dl.onclick = function () { A.actions.deleteMove({ id: rec.id }); };
             });
     };
-    /* مسح حركة من شاشة الحركة — بتتنقل لسلة المحذوفات بعد تأكيد نعم/لا */
+    /* مسح حركة بعد تأكيد نعم/لا */
     A.actions.deleteMove = function (d) {
         if (!isOwner()) return A.toast('مسح الحركة للمالك بس');
         var rec = null;
@@ -3748,7 +3752,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button class="btn danger" id="f-yes">نعم</button>' +
             '<button class="btn ghost" id="f-no">لا</button>' +
             '</div>' +
-            '<div class="hint2">الحركة هتتنقل لسلة المحذوفات ورصيد العميل هيرجع زي ما كان — وتقدر ترجّعها من السلة.</div>' +
+            '<div class="hint2">الحركة هتتشال ورصيد العميل هيرجع زي ما كان — وتقدر ترجّعها من «سلة المحذوفات» في المزيد.</div>' +
             '</div>',
             function () {
                 var yes = document.getElementById('f-yes'), no = document.getElementById('f-no');
@@ -3757,7 +3761,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     A.mutate('delete', { entity: 'transactions', id: rec.id }).then(function (res) {
                         A.closeSheet();
                         if (A.actions.closeMoveSheet) A.actions.closeMoveSheet();
-                        A.afterWrite(res, 'اتنقلت لسلة المحذوفات');
+                        A.afterWrite(res, 'اتمسحت');
                         if (A.refreshClientSheet) A.refreshClientSheet();
                     }).catch(function (err) { A.toast(failText(err)); });
                 };
@@ -3812,12 +3816,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="amountrow">' +
             '<input id="fq1" name="n1" class="bigamt" type="text" readonly inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="المبلغ" value="' +
             A.esc(rec ? rec.amount : '') + '" />' +
+            (rec ? '<button type="button" class="dsmall" id="f-del">مسح</button>' : '') +
             '</div>' +
             (isSupplier ? '' : (regLabel ? '<div class="hint2">تاريخ التحويل: ' + A.esc(tDateLabel) + (tTimeLabel ? ' · ' + tTimeLabel : '') + '</div>' : '')) +
             '<div class="media" id="m-box"></div>' +
             '<input type="file" id="in-cam" accept="image/*" capture="environment" style="display:none" />' +
             '<input type="file" id="in-studio" accept="image/*" style="display:none" />' +
-            (rec ? '<button class="dellink" id="f-del">نقل لسلة المحذوفات</button>' : '') +
             '</div>' +
             '<div class="sheetfoot">' +
             '<button class="btn padsave" id="f-ok">تسجيل</button>' +
@@ -4108,7 +4112,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     saveRecord(entity, r, media.length ? { media: media } : null, done);
                 });
                 var del = document.getElementById('f-del');
-                if (del) del.onclick = function () { deleteRecord(entity, rec.id); };
+                if (del) del.onclick = function () {
+                    if (entity === 'transactions' && A.actions.deleteMove) { A.actions.deleteMove({ id: rec.id }); return; }
+                    deleteRecord(entity, rec.id);
+                };
             });
     }
 
@@ -4325,7 +4332,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (r.id && !canEdit
                 ? '<button class="btn ' + (r.status === 'done' ? 'soft' : 'green') + '" id="f-done">' + (r.status === 'done' ? 'رجّعه مفتوح' : 'تم — خلصته') + '</button>'
                 : '<button class="btn" id="f-save">حفظ</button>') +
-            (r.id && canEdit ? '<button class="btn danger" id="f-del" style="margin-top:10px">نقل لسلة المحذوفات</button>' : ''),
+            (r.id && canEdit ? '<button class="btn danger" id="f-del" style="margin-top:10px">مسح</button>' : ''),
             function () {
                 var doneBtn = document.getElementById('f-done');
                 if (doneBtn) doneBtn.onclick = function () {
