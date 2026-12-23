@@ -136,6 +136,10 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .card { background: #fff; border-radius: var(--r); box-shadow: var(--shadow); padding: 14px; margin-bottom: 12px; border: 1px solid var(--line); }
 .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--ink); }
 .card h3 .more { float: left; border: 0; background: var(--blue-soft); color: var(--blue-d); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight:600; }
+.collbox h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.collbox h3 .resetbtn { float: none; display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; }
+.resetline { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); margin: -4px 0 8px; }
+.resetline svg { flex: 0 0 auto; opacity: .75; }
 .muted { color: var(--ink-2); font-size: 13px; }
 .empty { text-align: center; color: var(--ink-2); font-size: 14px; padding: 22px 6px; }
 .kv { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 14px; }
@@ -812,7 +816,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v164 · 24/12 01:25';
+    var BUILD_STAMP = 'v165 · 24/12 01:52';
 
     var App = {
         endpoint: '',
@@ -2095,7 +2099,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.pendingCard = pendingCard;
 
     /* تحصيل المحصلين — شغل كل محصل هو بس، ظاهر للمالك من غير ما يدخل في أرقامه */
-    function collectorsCard() {
+    function collectorsCardLegacy() {
         if (!isOwner()) return '';
         var m = D().master || {};
         var posted = m.byCollector || [];
@@ -2121,6 +2125,36 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="v" style="color:var(--green)">' + amount(r.amount) + ' ' + A.cur + '</span></div>';
         }).join('');
         return '<div class="card collbox"><h3>تحصيل المحصلين</h3>' + rows +
+            '<div class="kva tot"><span class="k">الإجمالي <small class="muted">· ' + totN + ' حركة</small></span>' +
+            '<span class="v" style="color:var(--green)">' + amount(tot) + ' ' + A.cur + '</span></div>' +
+            '<div class="muted">شغل المحصلين نفسه — مش داخل في إجمالياتك، وبيتحسب عندك مرة واحدة لما ترحّل.</div></div>';
+    }
+    /* تصفير العدادات: تاريخ آخر تصفير بس — مفيش أي حركة بتتمسح أو بتتغير */
+    var RESET_ICO = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+    function resetWhen(iso) {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        var t = A.timeLabel(iso);
+        var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+        var pre = (typeof A.todayStr === 'function' && day === A.todayStr()) ? 'النهاردة' : day.slice(8) + '/' + day.slice(5, 7);
+        return pre + (t ? ' ' + t : '');
+    }
+    function collectorsCard() {
+        if (!isOwner()) return '';
+        var m = D().master || {};
+        if (!m.collectorCards) return collectorsCardLegacy();
+        var tot = 0, totN = 0;
+        var rows = (m.collectorCards || []).map(function (c) {
+            tot += Number(c.amount || 0); totN += Number(c.count || 0);
+            return '<div class="kva"><span class="k">' + A.esc(c.name || 'محصل') +
+                '<small class="muted"> · ' + A.esc(c.regionName || '') + ' · ' + c.count + ' حركة</small></span>' +
+                '<span class="v" style="color:var(--green)">' + amount(c.amount) + ' ' + A.cur + '</span></div>';
+        }).join('');
+        var when = m.countersResetAt ? resetWhen(m.countersResetAt) : '';
+        return '<div class="card collbox"><h3>تحصيل المحصلين' +
+            '<button class="more resetbtn" data-act="resetCounters">' + RESET_ICO + 'تصفير العدادات</button></h3>' +
+            (when ? '<div class="resetline">' + RESET_ICO + '<span>آخر تصفير: ' + A.esc(when) + ' · العداد بيعدّ من بعده</span></div>' : '') +
+            rows +
             '<div class="kva tot"><span class="k">الإجمالي <small class="muted">· ' + totN + ' حركة</small></span>' +
             '<span class="v" style="color:var(--green)">' + amount(tot) + ' ' + A.cur + '</span></div>' +
             '<div class="muted">شغل المحصلين نفسه — مش داخل في إجمالياتك، وبيتحسب عندك مرة واحدة لما ترحّل.</div></div>';
@@ -2691,7 +2725,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var ACTIONS = {
         create: 'إضافة', update: 'تعديل', delete: 'نقل للسلة', restore: 'استرجاع',
         purge: 'حذف نهائي', login: 'دخول', logout: 'خروج', createUser: 'مستخدم جديد',
-        updateUser: 'تعديل مستخدم', changePassword: 'تغيير كلمة السر', logoutAll: 'فصل الأجهزة'
+        updateUser: 'تعديل مستخدم', changePassword: 'تغيير كلمة السر', logoutAll: 'فصل الأجهزة',
+        resetCounters: 'تصفير عدادات المحصلين'
     };
     var KIND_AR = { give: 'أعطيت', take: 'أخذت', collect: 'تحصيل', given: 'عهدة', returned: 'رد عهدة', collected: 'توريد عهدة' };
     var ENTITY_AR = {
@@ -2868,6 +2903,27 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             return A.sync();
         }).then(function () { A.render(); A.toast('اترحّلت — بقت في الأرقام'); })
           .catch(function (e) { A.toast('مش اترحّلت: ' + ((e && e.message) || 'جرّب تاني')); });
+    };
+
+    /* تصفير عدادات المحصلين: تاريخ بس — مفيش أي حركة بتتمسح */
+    A.actions.resetCounters = function () {
+        if (!isOwner()) return;
+        A.openSheet('<div class="sheetbody">' +
+            '<h3>تصفير عدادات المحصلين؟</h3>' +
+            '<div class="hint">العدادات هترجع صفر من دلوقتي، والعداد هيعدّ الحركات اللي تيجي بعد التصفير بس.<br>مفيش أي حركة هتتمسح — كل الحركات باقية زي ما هي في تقارير مفصله.</div>' +
+            '</div>' +
+            '<div class="sheetfoot"><div class="btnrow" style="margin:0 0 4px">' +
+            '<button class="btn" data-act="resetCountersDo">صفّر العدادات</button>' +
+            '<button class="btn soft" data-act="closeSheetBtn">إلغاء</button>' +
+            '</div></div>');
+    };
+    A.actions.resetCountersDo = function () {
+        if (!isOwner()) return;
+        A.closeSheet();
+        A.mutate('resetCounters', {}).then(function () {
+            return A.sync();
+        }).then(function () { A.render(); A.toast('اتصفّرت — العداد بيعدّ من دلوقتي'); })
+          .catch(function (e) { A.toast('مش اتصفّرت: ' + ((e && e.message) || 'جرّب تاني')); });
     };
 
     A.views.reports = function () {
