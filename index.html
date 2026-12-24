@@ -821,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v172 · 24/12 16:51';
+    var BUILD_STAMP = 'v173 · 24/12 17:20';
 
     var App = {
         endpoint: '',
@@ -839,8 +839,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             filterAreas: LS.get('dl.fAreas', []) || [],
             /* الترتيب الافتراضي أبجدي — حركة جديدة مش بتنقل العميل من مكانه */
             sort: (function () {
-                var v = LS.get('dl.fSort', 'name') || 'name';
-                if (v === 'recent' || v === 'old' || v === 'area') v = 'name';
+                var v = LS.get('dl.fSort', 'insert') || 'insert';
+                /* مرة واحدة: أي ترتيب قديم محفوظ على الجهاز يتحول لترتيب الإدخال */
+                if (!LS.get('dl.sortMig2')) {
+                    if (v === 'recent' || v === 'old' || v === 'area' || v === 'name') v = 'insert';
+                    try { LS.set('dl.sortMig2', '1'); } catch (e) {}
+                }
                 return v;
             })()
         },
@@ -2200,8 +2204,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var t = totals(isOwner() ? '' : user().regionId);
         var q = (A.state.search || '').trim();
         var qa = (A.state.searchArea || '').trim();
-        var sort = A.state.sort || 'name';
-        if (sort === 'recent' || sort === 'old') sort = 'name';   /* الترتيب ميتعلقش بالحركات */
+        /* الترتيب الافتراضي = ترتيب الإدخال (زي صفوف الشيت) — حركة جديدة مش بتنقل العميل */
+        var sort = A.state.sort || 'insert';
+        if (sort === 'recent' || sort === 'old' || sort === 'area') sort = 'insert';
         var list = clients.slice();
         if (q) list = list.filter(function (c) {
             return (c.name || '').indexOf(q) >= 0 || (c.phone || '').indexOf(q) >= 0 ||
@@ -2220,6 +2225,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (sort === 'amount') list.sort(function (a, b) { return Number(b.balance) - Number(a.balance); });
         else if (sort === 'small') list.sort(function (a, b) { return Number(a.balance) - Number(b.balance); });
         else if (sort === 'name') list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+        /* sort === 'insert': بنسيب ترتيب السيرفر زي ما هو (ترتيب الإدخال) */
+        else if (sort === 'insert') { /* ترتيب الإدخال — مفيش فرز */ }
         else list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
         if (sort === 'custom') list = orderClients(list);
 
@@ -3135,16 +3142,14 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         (d.users || []).forEach(function (u) { users[u.id] = u.name || u.username || ''; });
         var clients = {};
         U.arr('clients').forEach(function (c) { clients[c.id] = c.name || ''; });
-        /* الترتيب بوقت الحركة نفسها (تاريخ/وقت التحويل) — ولو مش موجود، بوقت التسجيل */
+        /* الترتيب بترتيب الإدخال نفسه (وقت التسجيل) — مش بتاريخ الحركة المخزن،
+           عشان حركة اتسجلت النهاردة وتاريخها قديم تفضل في مكانها الصح */
         function sortKey(t) {
-            var dd = String(t.date || '');
-            if (!dd) dd = String(t.createdAt || '');
-            if (dd.length < 16) dd = dd.slice(0, 10) + 'T00:00';
-            return dd + '|' + String(t.createdAt || '');
+            return String(t.createdAt || '') + '|' + String(t.date || '');
         }
         var all = U.arr('transactions').filter(function (t) { return !t.deletedAt && !(A.isHiddenMove && A.isHiddenMove(t)) && !(A.mineOnly && !A.mineOnly(t)); }).slice().sort(function (a, b) {
             var ka = sortKey(a), kb = sortKey(b);
-            return ka < kb ? 1 : ka > kb ? -1 : 0;
+            return ka > kb ? -1 : ka < kb ? 1 : 0;
         });
         /* الصفحة دي بقت «كل الحركات» على طول — مفيش فلترة بالمنطقة */
         var pick = '';
@@ -3634,11 +3639,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     A.actions.filterSheet = function () {
         var st = A.state.filterStatus || 'all';
-        var sort = A.state.sort || 'name';
-        if (sort === 'area' || sort === 'recent' || sort === 'old') sort = 'name';
+        var sort = A.state.sort || 'insert';
+        if (sort === 'area' || sort === 'recent' || sort === 'old') sort = 'insert';
         var picked = (A.state.filterAreas || []).slice();
         var STATUS = [['all', 'الكل'], ['taken', 'أخذت'], ['given', 'أعطيت'], ['settled', 'تمت تسويته']];
-        var SORTS = [['name', 'الحروف الأبجدية'], ['amount', 'أكبر مبلغ'], ['small', 'أصغر مبلغ']];
+        var SORTS = [['insert', 'ترتيب الإدخال'], ['amount', 'أكبر مبلغ'], ['small', 'أصغر مبلغ'], ['name', 'الحروف الأبجدية']];
         var areas = (U.D().areas || []);
         var chips = areas.map(function (a) {
             return '<button class="chip' + (picked.indexOf(a.id) >= 0 ? ' on' : '') + '" data-area="' + a.id + '">' + A.esc(a.name) + '</button>';
