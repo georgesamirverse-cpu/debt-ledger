@@ -821,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v168 · 24/12 02:50';
+    var BUILD_STAMP = 'v169 · 24/12 03:04';
 
     var App = {
         endpoint: '',
@@ -2075,10 +2075,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="v">' + amount(c.amount) + ' ' + A.cur + '</span></div>';
         }).join('');
         var last = D().lastPost ? A.esc(new Date(D().lastPost).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : 'لسه محصلش';
-        return '<div class="card pendbox"><h3>مستنية ترحيل نص الليل</h3>' + rows +
+        return '<div class="card pendbox"><h3>مستنية ترحيل من المحصلين</h3>' + rows +
             '<div class="kva tot"><span class="k">الإجمالي</span><span class="v">' + amount(p.amount) + ' ' + A.cur + '</span></div>' +
             '<div class="muted">آخر ترحيل: ' + last + ' — الحركات دي مش داخلة في أرقامك لسه.</div>' +
-            '<button class="btn" data-act="postDue" style="margin-top:10px">رحّل تحصيلات المحصلين</button></div>';
+            '<button class="btn" data-act="transferConfirm" style="margin-top:10px">ترحيل تحصيل العملاء</button></div>';
     }
 
     /* حركات المحصلين اللي لسه مستنية الترحيل: مبتظهرش في أرقام المالك ولا في التقارير قبل الترحيل */
@@ -2100,6 +2100,15 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return !!me && t.createdBy === me.id;
     }
     A.mineOnly = mineOnly;
+
+    /* مين يقدر يعدّل أو يمسح حركة: المالك أي حركة، والمحصل حركاته هو بس */
+    function canEditMove(t) {
+        if (!t) return false;
+        if (isOwner()) return true;
+        var me = user();
+        return !!me && t.createdBy === me.id && t.kind === 'collect';
+    }
+    A.canEditMove = canEditMove;
 
     A.pendingCard = pendingCard;
 
@@ -2452,6 +2461,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var lbl = isGive ? 'أعطيت' : (t.kind === 'collect' ? 'تحصيل' : 'أخذت');
         var who = '';
         (D().users || []).forEach(function (u) { if (u.id === t.createdBy) who = u.name || u.username || ''; });
+        if (!who) who = (user() && t.createdBy === user().id) ? 'أنا' : ((window.DL_OWNER || {}).name || 'المالك');
         var after = null;
         if (c) {
             var ordered = movesOf(c.id).slice().sort(function (a, b) {
@@ -2488,7 +2498,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             kv('الرصيد بعد الحركة', after === null ? '—' : '<bdi dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur, cls) +
             (t.note ? kv('ملاحظة', A.esc(t.note)) : '') +
             '</div>' +
-            (isOwner() ? '<div class="mrowbtns">' +
+            (canEditMove(t) ? '<div class="mrowbtns">' +
                 '<button class="kback-btm keditbtn" data-act="editMove" data-id="' + t.id + '">' + A.ic('edit', 22) + '<span>تعديل المبلغ</span></button>' +
                 '<button class="kback-btm kdelbtn" data-act="deleteMove" data-id="' + t.id + '">' + A.ic('trash', 22) + '<span>مسح</span></button>' +
                 '</div>' : '') +
@@ -2669,11 +2679,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.views.more = function () {
         var items = [
             ['master', 'الدفتر الرئيسي', 'كل التحصيلات ومين لمّها', isOwner()],
-            ['reports', 'التقارير وسجل التعديلات', 'مين عدّل إيه وامتى', true],
+            ['reports', 'التقارير', 'التحصيل والمناطق والكشوف', true],
             ['collectors', 'تقارير المحصلين', 'كل محصل حصّل كام النهاردة', isOwner()],
             ['areas', 'المناطق والقرى', 'المنطقة وقراها، وإضافة قرية', isOwner()],
             ['trash', 'سلة المحذوفات', U.trashCount() + ' سجل', true],
-            ['alerts', isOwner() ? 'تنبيهات التعديل والحذف' : '', 'مين عدّل أو حذف تحصيل', isOwner()],
             ['requests', 'الطلبات', 'مهام ومشاكل اليوم لكل مستخدم', true],
             ['custody', isOwner() ? 'عهد المحصلين' : 'عهدتي', 'الفلوس اللي مع كل محصل', true],
             ['map', 'خريطة المنطقة', 'عملاؤك على الخريطة وترتيب الزيارات', true],
@@ -2915,15 +2924,115 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<span class="v" style="color:var(--green)">' + amount(tot) + ' ' + A.cur + '</span></div></div>';
     }
 
-    /* ترحيل تحصيلات المحصلين — مرة واحدة، لما المالك يطلب */
-    A.actions.postDue = function () {
+    /* ================= ترحيل تحصيل العملاء ================= */
+    /* اللي لسه مستني ترحيل: حركات المحصلين، مقسومة بالمنطقة */
+    function pendingByRegion() {
+        var d = U.D() || {};
+        var p = (d.master || {}).pending || { count: 0, amount: 0, byCollector: [] };
+        var users = d.users || [];
+        var out = { rows: [], count: 0, amount: 0 };
+        (p.byCollector || []).forEach(function (c) {
+            var u = null;
+            for (var i = 0; i < users.length; i++) if (users[i].id === c.userId) { u = users[i]; break; }
+            var rid = (u && u.regionId) || '';
+            var row = null;
+            for (var j = 0; j < out.rows.length; j++) if (out.rows[j].regionId === rid) { row = out.rows[j]; break; }
+            if (!row) { row = { regionId: rid, name: U.regionName(rid) || 'بدون منطقة', count: 0, amount: 0, who: [] }; out.rows.push(row); }
+            row.count += Number(c.count || 0);
+            row.amount += Number(c.amount || 0);
+            if (u && u.name) row.who.push(u.name);
+            out.count += Number(c.count || 0);
+            out.amount += Number(c.amount || 0);
+        });
+        return out;
+    }
+    A.pendingByRegion = pendingByRegion;
+
+    function movesWord(n) {
+        n = Number(n || 0);
+        if (n === 1) return 'حركة واحدة';
+        if (n === 2) return 'حركتين';
+        if (n >= 3 && n <= 10) return n + ' حركات';
+        return n + ' حركة';
+    }
+    function xferRows(p, withWho) {
+        return p.rows.map(function (r) {
+            return '<div class="kva"><span class="k">' + A.esc(r.name) +
+                '<small class="muted"> · ' + movesWord(r.count) + '</small>' +
+                (withWho && r.who.length ? '<br><small class="muted">' + A.esc(r.who.join(' · ')) + '</small>' : '') + '</span>' +
+                '<span class="v" style="color:var(--green)">' + amount(r.amount) + ' ' + A.cur + '</span></div>';
+        }).join('');
+    }
+
+    function lastPostLine() {
+        var lp = (U.D() || {}).lastPost;
+        if (!lp) return '';
+        return 'آخر ترحيل: ' + A.esc(new Date(lp).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
+    }
+
+    /* كارت «ترحيل تحصيل العملاء» — تحت عداد التحصيل في التقارير، للمالك بس */
+    function transferCard() {
+        if (!isOwner()) return '';
+        var p = pendingByRegion();
+        var body = p.count
+            ? xferRows(p, true) +
+              '<div class="kva tot"><span class="k">المستني ترحيل</span><span class="v">' + amount(p.amount) + ' ' + A.cur + '</span></div>' +
+              '<button class="btn" data-act="transferConfirm" style="margin-top:10px">رحّل للرئيسي</button>' +
+              '<div class="muted" style="margin-top:8px">بيتنقل من منطقة المحصل للرئيسي مرة واحدة. اللي اترحّل قبل كده مش بيتنقل تاني.' +
+              (lastPostLine() ? '<br>' + lastPostLine() : '') + '</div>'
+            : '<div class="empty">مفيش تحصيل مستني ترحيل</div>' +
+              '<div class="muted">أي تحصيل يسجله محصل بيقف هنا لحد ما ترحّله بإيدك.</div>';
+        return '<div class="card xfercard"><h3>ترحيل تحصيل العملاء</h3>' + body + '</div>';
+    }
+    A.transferCard = transferCard;
+
+    /* تأكيد الترحيل: بيوريه إيه هيتنقل بالمنطقة قبل ما يدوس */
+    A.actions.transferConfirm = function () {
         if (!isOwner()) return;
-        if (!window.confirm('ترحيل تحصيلات المحصلين كلها مرة واحدة؟')) return;
-        A.mutate('postDue', { force: true }).then(function () {
-            return A.sync();
-        }).then(function () { A.render(); A.toast('اترحّلت — بقت في الأرقام'); })
-          .catch(function (e) { A.toast('مش اترحّلت: ' + ((e && e.message) || 'جرّب تاني')); });
+        var p = pendingByRegion();
+        if (!p.count) { A.toast('مفيش حاجة مستنية ترحيل'); return; }
+        A.openSheet('<div class="sheetbody">' +
+            '<h3>ترحيل للرئيسي؟</h3>' +
+            '<div class="hint">ده اللي هيتنقل من مناطق المحصلين للرئيسي:</div>' +
+            xferRows(p, true) +
+            '<div class="kva tot"><span class="k">الإجمالي</span><span class="v">' + amount(p.amount) + ' ' + A.cur + '</span></div>' +
+            '<div class="hint2">هيتسجل في الرئيسي مرة واحدة، ومش هيتكرر لو دُست تاني.</div>' +
+            '</div>' +
+            '<div class="sheetfoot"><div class="btnrow" style="margin:0 0 4px">' +
+            '<button class="btn" data-act="transferDo">رحّل دلوقتي</button>' +
+            '<button class="btn soft" data-act="closeSheetBtn">إلغاء</button>' +
+            '</div></div>');
     };
+
+    /* التنفيذ: السيرفر هو اللي بيحدد اللي هيتنقل، وبيرجّع ملخص بالمنطقة */
+    A.actions.transferDo = function () {
+        if (!isOwner()) return;
+        A.closeSheet();
+        A.mutate('postDue', { force: true }).then(function (res) {
+            return A.sync().then(function () { return res; });
+        }).then(function (res) {
+            var n = Number((res && res.posted) || 0);
+            var amt = Number((res && res.amount) || 0);
+            var br = (res && res.byRegion) || [];
+            var rows = br.map(function (b) {
+                return '<div class="kva"><span class="k">' + A.esc(b.regionName || U.regionName(b.regionId) || 'بدون منطقة') +
+                    '<small class="muted"> · ' + movesWord(b.count) + '</small></span>' +
+                    '<span class="v" style="color:var(--green)">' + amount(b.amount) + ' ' + A.cur + '</span></div>';
+            }).join('');
+            A.render();
+            A.openSheet('<div class="sheetbody">' +
+                '<h3>' + (n ? 'اترحّل للرئيسي' : 'مفيش حاجة اتنقلت') + '</h3>' +
+                '<div class="hint">' + (n ? 'اتنقل ' + movesWord(n) + ' بإجمالي ' + A.fmt(amt) + ' ' + A.cur + ' — بقت في أرقام الرئيسي.' : 'مفيش تحصيل مستني ترحيل.') + '</div>' +
+                (rows || '') +
+                '</div>' +
+                '<div class="sheetfoot"><div class="btnrow" style="margin:0 0 4px">' +
+                '<button class="btn" data-act="closeSheetBtn">تمام</button></div></div>');
+        }).catch(function (e) {
+            A.toast('مش اترحّل: ' + ((e && e.message) || 'جرّب تاني'));
+        });
+    };
+    /* الاسم القديم — بيودّي على نفس شاشة التأكيد */
+    A.actions.postDue = function () { return A.actions.transferConfirm(); };
 
     /* تصفير عدادات المحصلين: تاريخ بس — مفيش أي حركة بتتمسح */
     A.actions.resetCounters = function () {
@@ -2958,8 +3067,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             if (!t.deletedAt && isIn(t) && (A.mineOnly ? A.mineOnly(t) : true) && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
         });
         var regionChips = regionChips0(pick);
-        /* كارت «مستنية ترحيل نص الليل» — اتنقل هنا من الرئيسية */
-        var pend = (typeof A.pendingCard === 'function') ? A.pendingCard() : '';
         /* كارت تحصيل المحصلين: شغل كل محصل هو بس، ومش داخل في أرقام المالك */
         var collCard = (typeof A.collectorsCard === 'function') ? A.collectorsCard() : '';
 
@@ -2988,19 +3095,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var rows = top.map(function (c) {
             return '<tr><td>' + A.esc(c.name) + '</td><td>' + amount(c.balance) + '</td><td>' + amount(c.collected) + '</td></tr>';
         }).join('') || '<tr><td colspan="3" class="muted">مفيش بيانات</td></tr>';
-        var audit = (U.D().audit || []).slice(0, 50).map(function (a) {
-            var det = a.details || {};
-            return '<div class="entry"><span class="badge" style="width:34px;height:34px">' +
-                (a.action === 'purge' || a.action === 'delete' ? A.ic('trash', 15) : A.ic('edit', 15)) + '</span>' +
-                '<span class="mid"><span class="nm">' + A.esc(logLine(a)) + '</span>' +
-                '<span class="sub">' + subLine(a) + '</span></span></div>';
-        }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return A.khead('التقارير', 'home') +
-            '<div class="wrap">' + regionChips + pend + collCard + pdfCard() +
+            '<div class="wrap">' + regionChips + collCard + (typeof A.transferCard === 'function' ? A.transferCard() : '') + pdfCard() +
             U.todayCard() +
             dayRegionCard() +
-            areaRows +
-            '<div class="card"><h3>سجل التعديلات</h3>' + audit + '</div></div>';
+            areaRows + '</div>';
     };
 
 
@@ -3209,7 +3308,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     '<span class="sub">' + A.esc(U.regionName(r.regionId)) + ' · اتحذف ' + A.esc(String(r.deletedAt || '').slice(0, 10)) +
                     (isOwner() && r.deletedBy ? ' · ' + A.esc(U.userName(r.deletedBy)) : '') + '</span>' +
                     '<span class="fabrow" style="margin-top:6px">' +
-                    '<button class="btn sm ghost" data-act="restore" data-entity="' + ent + '" data-id="' + r.id + '">استرجاع</button>' +
+                    (isOwner() || ent !== 'transactions' || r.createdBy === U.user().id
+                        ? '<button class="btn sm ghost" data-act="restore" data-entity="' + ent + '" data-id="' + r.id + '">استرجاع</button>'
+                        : '') +
                     (isOwner() ? '<button class="btn sm danger" data-act="purge" data-entity="' + ent + '" data-id="' + r.id + '">حذف نهائي</button>' : '') +
                     '</span></span></div>';
             }).join('');
@@ -3637,30 +3738,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         w.document.close();
     };
 
-    /* ================= التنبيهات ================= */
-    A.views.alerts = function () {
-        if (!isOwner()) return head('التنبيهات', 'more') + '<div class="wrap"><div class="card"><div class="empty">للمالك بس</div></div></div>';
-        var rows = (U.D().alerts || []).map(function (a) {
-            var det = a.details || {}, b = det.before || {}, af = det.after || {};
-            var isDel = a.action === 'delete';
-            var body = '';
-            if (det.before || det.after) {
-                body = '<div class="kv"><span class="k">قبل</span><span class="v">' + (KIND_AR[b.kind] ? A.esc(KIND_AR[b.kind]) + ' · ' : '') +
-                    A.fmt(b.amount || 0) + ' ج.م</span></div>' +
-                    (isDel ? '' : '<div class="kv"><span class="k">بعد</span><span class="v">' + (KIND_AR[af.kind] ? A.esc(KIND_AR[af.kind]) + ' · ' : '') +
-                    A.fmt(af.amount || 0) + ' ج.م</span></div>');
-            }
-            return '<div class="card" style="margin-bottom:10px"><div class="entry" style="border:0;padding:0">' +
-                '<span class="badge" style="background:' + (isDel ? 'var(--red-soft)' : 'var(--blue-soft)') + ';color:' + (isDel ? 'var(--red)' : 'var(--blue-d)') + '">' +
-                (isDel ? A.ic('trash', 16) : A.ic('edit', 16)) + '</span>' +
-                '<span class="mid"><span class="nm">' + A.esc(logLine(a)) + '</span>' +
-                '<span class="sub">' + subLine(a) + '</span></span></div>' + body + '</div>';
-        }).join('') || '<div class="card"><div class="empty">مفيش تعديلات أو حذف لسه</div></div>';
-        return head('تنبيهات التعديل والحذف', 'more') + '<div class="wrap">' +
-            '<div class="card"><div class="muted">كل تعديل أو حذف على تحصيل أو حركة بيظهر هنا باسم اللي عمله والوقت، ومعاه المبلغ قبل وبعد.</div></div>' +
-            rows + '</div>';
-    };
-
     /* ================= النسخ الاحتياطي ================= */
     A.views.backups = function () {
         if (!isOwner()) return head('النسخ الاحتياطي', 'more') + '<div class="wrap"><div class="card"><div class="empty">للمالك بس</div></div></div>';
@@ -3691,7 +3768,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             : '<div class="card"><div class="muted">أول نسخة تلقائية بتتعمل بعد أول تغيير في البيانات.</div></div>';
         var errLine = postErr ? '<div class="card" style="border:1px solid #f6c9c9;background:#fdeaea"><b style="color:#a32b2b">فشل ترحيل الحركات: ' + A.esc(postErr) + '</b></div>' : '';
         return head('النسخ الاحتياطي', 'more') + '<div class="wrap">' + errLine + snapLine +
-            '<div class="card"><div class="muted">نسخة كاملة من شيت البيانات كل يوم الساعة ٣ الفجر، وآخر ٣٠ يوم محفوظين. الاسترجاع بيرجّع البيانات زي ما كانت في اليوم ده، وبيتسجل في سجل التعديلات.</div></div>' +
+            '<div class="card"><div class="muted">نسخة كاملة من شيت البيانات كل يوم الساعة ٣ الفجر، وآخر ٣٠ يوم محفوظين. الاسترجاع بيرجّع البيانات زي ما كانت في اليوم ده، وبيتسجل في الخلفية.</div></div>' +
             '<div class="card">' + body + '</div></div>';
     };
 
@@ -4033,15 +4110,19 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     A.actions.editMove = function (d) {
         var rec = null;
         U.arr('transactions').forEach(function (t) { if (t.id === d.id) rec = t; });
-        if (rec) moveForm('transactions', rec.clientId, rec.kind, rec);
+        if (!rec) return;
+        if (A.canEditMove && !A.canEditMove(rec)) return A.toast('الحركة دي مش من تسجيلك — تعديلها للمالك بس');
+        moveForm('transactions', rec.clientId, rec.kind, rec);
     };
     /* من «كل الحركات»: تدوس على الحركة تطلعلك نافذة تعديل / مسح */
     A.actions.moveActions = function (d) {
         var rec = null;
         U.arr('transactions').forEach(function (t) { if (t.id === d.id) rec = t; });
         if (!rec) return;
+        var can = (A.canEditMove ? A.canEditMove(rec) : isOwner());
         var c = U.clientById(rec.clientId);
         var lbl = rec.kind === 'give' ? 'أعطيت' : (rec.kind === 'collect' ? 'تحصيل' : 'أخذت');
+        if (!can) { A.toast('الحركة دي مش من تسجيلك — تعديلها للمالك بس'); return; }
         A.openSheet('<h3>الحركة</h3>' +
             '<div class="hint">' + lbl + ' · <bdi dir="ltr">' + A.fmt(rec.amount) + '</bdi> ج.م' +
             (c ? ' — ' + A.esc(c.name) : '') + '</div>' +
@@ -4055,10 +4136,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     };
     /* مسح حركة بعد تأكيد نعم/لا */
     A.actions.deleteMove = function (d) {
-        if (!isOwner()) return A.toast('مسح الحركة للمالك بس');
         var rec = null;
         U.arr('transactions').forEach(function (t) { if (t.id === d.id) rec = t; });
         if (!rec) return;
+        if (A.canEditMove && !A.canEditMove(rec)) return A.toast('الحركة دي مش من تسجيلك — مسحها للمالك بس');
         var c = U.clientById(rec.clientId);
         var lbl = rec.kind === 'give' ? 'أعطيت' : (rec.kind === 'collect' ? 'تحصيل' : 'أخذت');
         A.openSheet('<h3>مسح الحركة</h3>' +
