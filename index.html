@@ -821,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v166 · 24/12 02:40';
+    var BUILD_STAMP = 'v167 · 24/12 02:37';
 
     var App = {
         endpoint: '',
@@ -5244,7 +5244,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     A.actions.pdfSheet = function (d, el) {
         if (A.state.pdfBusy) return;
-        var key = A.state.pdfRegion || '';
+        var key = A.state.pdfRegion || 'all';
         if (!U.isOwner()) key = (U.user() || {}).regionId || '';
         A.state.pdfBusy = true;
         var old = el ? el.textContent : '';
