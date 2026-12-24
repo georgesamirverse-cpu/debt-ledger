@@ -821,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v171 · 24/12 16:22';
+    var BUILD_STAMP = 'v172 · 24/12 16:51';
 
     var App = {
         endpoint: '',
@@ -837,7 +837,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             search: '',
             filterStatus: LS.get('dl.fStatus', 'all') || 'all',
             filterAreas: LS.get('dl.fAreas', []) || [],
-            sort: LS.get('dl.fSort', 'recent') || 'recent'
+            /* الترتيب الافتراضي أبجدي — حركة جديدة مش بتنقل العميل من مكانه */
+            sort: (function () {
+                var v = LS.get('dl.fSort', 'name') || 'name';
+                if (v === 'recent' || v === 'old' || v === 'area') v = 'name';
+                return v;
+            })()
         },
         views: {},
         actions: {}
@@ -2195,7 +2200,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var t = totals(isOwner() ? '' : user().regionId);
         var q = (A.state.search || '').trim();
         var qa = (A.state.searchArea || '').trim();
-        var sort = A.state.sort || 'recent';
+        var sort = A.state.sort || 'name';
+        if (sort === 'recent' || sort === 'old') sort = 'name';   /* الترتيب ميتعلقش بالحركات */
         var list = clients.slice();
         if (q) list = list.filter(function (c) {
             return (c.name || '').indexOf(q) >= 0 || (c.phone || '').indexOf(q) >= 0 ||
@@ -2214,8 +2220,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (sort === 'amount') list.sort(function (a, b) { return Number(b.balance) - Number(a.balance); });
         else if (sort === 'small') list.sort(function (a, b) { return Number(a.balance) - Number(b.balance); });
         else if (sort === 'name') list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
-        else if (sort === 'old') list.sort(function (a, b) { return String(a.lastMove || '').localeCompare(String(b.lastMove || '')); });
-        else list.sort(function (a, b) { return String(b.lastMove || '').localeCompare(String(a.lastMove || '')); });
+        else list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
         if (sort === 'custom') list = orderClients(list);
 
         function areaLabel(c) {
@@ -3629,11 +3634,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 
     A.actions.filterSheet = function () {
         var st = A.state.filterStatus || 'all';
-        var sort = A.state.sort || 'recent';
-        if (sort === 'area') sort = 'recent';
+        var sort = A.state.sort || 'name';
+        if (sort === 'area' || sort === 'recent' || sort === 'old') sort = 'name';
         var picked = (A.state.filterAreas || []).slice();
         var STATUS = [['all', 'الكل'], ['taken', 'أخذت'], ['given', 'أعطيت'], ['settled', 'تمت تسويته']];
-        var SORTS = [['recent', 'المعاملات الجديدة'], ['old', 'المعاملات القديمة'], ['amount', 'أكبر مبلغ'], ['small', 'أصغر مبلغ'], ['name', 'الحروف الأبجدية']];
+        var SORTS = [['name', 'الحروف الأبجدية'], ['amount', 'أكبر مبلغ'], ['small', 'أصغر مبلغ']];
         var areas = (U.D().areas || []);
         var chips = areas.map(function (a) {
             return '<button class="chip' + (picked.indexOf(a.id) >= 0 ? ' on' : '') + '" data-area="' + a.id + '">' + A.esc(a.name) + '</button>';
