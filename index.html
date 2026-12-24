@@ -821,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v167 · 24/12 02:37';
+    var BUILD_STAMP = 'v168 · 24/12 02:50';
 
     var App = {
         endpoint: '',
@@ -2484,8 +2484,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (c ? kv('العميل', A.esc(c.name) + (regName && !A.hasPlace(c.name, regName) ? ' <span class="mk2">' + A.esc(regName) + '</span>' : '')) : kv('العميل', 'عميل محذوف')) +
             kv('النوع', lbl, cls) +
             kv('سجّلها', A.esc(who || '—')) +
-            kv('تاريخ التحويل', A.esc((A.fullDate(t.date) || '—') + (A.transferTime(t.date) ? ' · ' + A.time12(A.transferTime(t.date)) : ''))) +
-            kv('تاريخ التسجيل', A.esc((A.fullDate(String(t.createdAt || '').slice(0, 10)) || '—') + (A.timeLabel(t.createdAt) ? ' · ' + A.timeLabel(t.createdAt) : ''))) +
+            kv('تاريخ التسجيل', A.esc((A.fullDate(t.date) || '—') + (A.transferTime(t.date) ? ' · ' + A.time12(A.transferTime(t.date)) : ''))) +
             kv('الرصيد بعد الحركة', after === null ? '—' : '<bdi dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur, cls) +
             (t.note ? kv('ملاحظة', A.esc(t.note)) : '') +
             '</div>' +
@@ -3142,7 +3141,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             (list.length ? '<div class="listplain"><div class="listhead">كل الحركات' +
                 ' <small class="muted">· ' + list.length + ' حركة</small></div>' +
                 rows + '</div>' +
-                '<div class="onote">الأحدث فوق · كل سطر: نوع الحركة والعميل وتاريخ التحويل والمنطقة</div>' + otherCard
+                '<div class="onote">الأحدث فوق · كل سطر: نوع الحركة والعميل وتاريخ التسجيل والمنطقة</div>' + otherCard
                 : '<div class="card"><div class="empty">مفيش حركات مسجلة لسه</div></div>' + otherCard) +
             '</div>';
     };
@@ -4137,7 +4136,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             A.esc(rec ? rec.amount : '') + '" />' +
             (rec ? '<button type="button" class="dsmall" id="f-del">مسح</button>' : '') +
             '</div>' +
-            (isSupplier ? '' : (regLabel ? '<div class="hint2">تاريخ التحويل: ' + A.esc(tDateLabel) + (tTimeLabel ? ' · ' + tTimeLabel : '') + '</div>' : '')) +
+            (isSupplier ? '' : (regLabel ? '<div class="hint2">تاريخ التسجيل: ' + A.esc(tDateLabel) + (tTimeLabel ? ' · ' + tTimeLabel : '') + '</div>' : '')) +
             '<div class="media" id="m-box"></div>' +
             '<input type="file" id="in-cam" accept="image/*" capture="environment" style="display:none" />' +
             '<input type="file" id="in-studio" accept="image/*" style="display:none" />' +
