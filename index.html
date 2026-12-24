@@ -821,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v170 · 24/12 03:16';
+    var BUILD_STAMP = 'v171 · 24/12 16:22';
 
     var App = {
         endpoint: '',
@@ -2505,8 +2505,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="mtype ' + cls + '">' + lbl + '</div></div>' +
             '<div class="mcard2">' +
             (c ? kv('العميل', A.esc(c.name) + (regName && !A.hasPlace(c.name, regName) ? ' <span class="mk2">' + A.esc(regName) + '</span>' : '')) : kv('العميل', 'عميل محذوف')) +
-            kv('النوع', lbl, cls) +
-            kv('سجّلها', A.esc(who || '—')) +
             kv('تاريخ التسجيل', A.esc((A.fullDate(t.date) || '—') + (A.transferTime(t.date) ? ' · ' + A.time12(A.transferTime(t.date)) : ''))) +
             kv('الرصيد بعد الحركة', after === null ? '—' : '<bdi dir="ltr">' + A.fmt(Math.abs(after)) + '</bdi> ' + A.cur, cls) +
             (t.note ? kv('ملاحظة', A.esc(t.note)) : '') +
@@ -4230,6 +4228,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             A.esc(rec ? rec.amount : '') + '" />' +
             (rec ? '<button type="button" class="dsmall" id="f-del">مسح</button>' : '') +
             '</div>' +
+            '<div class="field notefield"><label>ملاحظة</label>' +
+            '<input id="f-note" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اختياري" value="' +
+            A.esc(rec ? (rec.note || '') : '') + '" /></div>' +
             (isSupplier ? '' : (regLabel ? '<div class="hint2">تاريخ التسجيل: ' + A.esc(tDateLabel) + (tTimeLabel ? ' · ' + tTimeLabel : '') + '</div>' : '')) +
             '<div class="media" id="m-box"></div>' +
             '<input type="file" id="in-cam" accept="image/*" capture="environment" style="display:none" />' +
@@ -4247,8 +4248,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button type="button" class="pbtn op" data-k="*">×</button>' +
             ['1','2','3'].map(function (d) { return '<button type="button" class="pbtn" data-k="' + d + '">' + d + '</button>'; }).join('') +
             '<button type="button" class="pbtn op" data-k="-">−</button>' +
+            '<button type="button" class="pbtn" data-k="00">00</button>' +
             '<button type="button" class="pbtn" data-k="0">0</button>' +
-            '<button type="button" class="pbtn" data-k=".">.</button>' +
             '<button type="button" class="pbtn op eq" data-k="=">=</button>' +
             '<button type="button" class="pbtn op" data-k="+">+</button>' +
             '</div>' +
@@ -4309,10 +4310,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                             if (/[+\-*/%]$/.test(v)) { inp.value = v.slice(0, -1) + k; return; }
                             inp.value = v + k; return;
                         }
-                        if (k === '.') {
-                            var last = v.split(/[+\-*/%]/).pop();
-                            if (last.indexOf('.') >= 0) return;
-                            inp.value = v + '.';
+                        /* زر الصفرين: فاضي = 0، وبعد رقم بيضيف صفرين */
+                        if (k === '00') {
+                            if (!v) { inp.value = '0'; return; }
+                            var tail = v.split(/[+\-*/%]/).pop();
+                            if (tail === '0') return;
+                            if (v.length >= 15) return;
+                            inp.value = v + '00';
                             return;
                         }
                         if (v.length >= 16) return;
@@ -4503,7 +4507,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                             var t2 = ('0' + n2.getHours()).slice(-2) + ':' + ('0' + n2.getMinutes()).slice(-2);
                             return A.todayStr() + 'T' + t2;
                         })(),
-                        note: (rec ? rec.note || '' : '')
+                        note: String(val('f-note') || '').trim()
                     };
                     if (!(Number(r.amount) > 0)) return done('اكتب مبلغ أكبر من صفر');
                     if (isSupplier) r.supplierId = refId; else r.clientId = refId;
