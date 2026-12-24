@@ -821,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v169 · 24/12 03:04';
+    var BUILD_STAMP = 'v170 · 24/12 03:16';
 
     var App = {
         endpoint: '',
@@ -1716,9 +1716,22 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 var b = document.getElementById('lg-go');
                 if (b) { b.disabled = false; b.textContent = 'دخول'; }
             };
-            api('login', { phone: phone, password: pass }).then(function (res) {
+            /* طلب واحد: الدخول بيجيب البيانات معاه (أسرع من طلب دخول + طلب مزامنة) */
+            api('login', { phone: phone, password: pass, withData: 1 }).then(function (res) {
                 App.state.busy = false;
                 loginLocal(res);
+                if (res && res.data && res.data.user) {
+                    var d = res.data;
+                    App.state.user = d.user;
+                    LS.set('dl.user', d.user);
+                    LS.set('dl.lastSync', new Date().toISOString());
+                    setData(d);
+                    App.state.online = true;
+                    App.state.error = '';
+                    App.state.route = { name: 'home' };
+                    render();
+                    return;
+                }
                 return sync().then(function () { App.state.route = { name: 'home' }; render(); });
             }).catch(function (err) {
                 App.state.busy = false;
