@@ -18,6 +18,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;700;800&display=swap" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
 <style>
+/* خط الكشف — مضموم مع التطبيق عشان الـPDF يطلع بنفس الشكل حتى من غير نت */
+@font-face { font-family: 'PlexPdf'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/IBMPlexSansArabic-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'PlexPdf'; font-style: normal; font-weight: 700; font-display: swap; src: url('./fonts/IBMPlexSansArabic-Bold.ttf') format('truetype'); }
+</style>
+<style>
 /* دفتر التحصيل — ستايل على شكل كنّاش: خلفية فاتحة، كروت بيضاء، أزرق، أخضر، أحمر */
 :root {
   --blue: #2890f8;
@@ -816,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v165 · 24/12 01:52';
+    var BUILD_STAMP = 'v166 · 24/12 02:40';
 
     var App = {
         endpoint: '',
@@ -2745,6 +2750,22 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             }).join('') + '</div>';
     }
 
+    /* كشف مديونية PDF — المديونين بس، صفحة لكل محصل */
+    function pdfCard() {
+        var pick = A.state.pdfRegion || '';
+        var chips = '';
+        if (isOwner()) {
+            var regs = (U.D().regions || []).filter(function (r) { return r.id !== 'r1'; });
+            chips = '<div class="chips">' +
+                '<button class="chip' + (!pick ? ' on' : '') + '" data-act="pdfPick" data-region="">الإجمالي</button>' +
+                regs.map(function (r) {
+                    return '<button class="chip' + (pick === r.id ? ' on' : '') + '" data-act="pdfPick" data-region="' + r.id + '">محصل ' + A.esc(r.name) + '</button>';
+                }).join('') + '</div>';
+        }
+        return '<div class="card"><h3>كشف مديونية PDF</h3>' + chips +
+            '<button class="btn" data-act="pdfSheet">تحميل PDF</button></div>';
+    }
+
     /* عدّاد النهاردة: من أول اليوم أو من آخر تصفير — التصفير مابيمسحش أي حركة */
     function dayStart() {
         var d = new Date();
@@ -2976,7 +2997,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + subLine(a) + '</span></span></div>';
         }).join('') || '<div class="empty">مفيش حركات مسجلة</div>';
         return A.khead('التقارير', 'home') +
-            '<div class="wrap">' + regionChips + pend + collCard +
+            '<div class="wrap">' + regionChips + pend + collCard + pdfCard() +
             U.todayCard() +
             dayRegionCard() +
             areaRows +
@@ -4895,6 +4916,350 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     if (document.readyState === 'complete') setTimeout(checkVersion, 600);
     else window.addEventListener('load', function () { setTimeout(checkVersion, 600); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) checkVersion(); });
+})();
+
+/* ---- pdfsheet.js ---- */
+/* كشف مديونية العملاء PDF — كانفس + كاتب PDF صغير، من غير أي مكتبة خارجية.
+   نفس مواصفات المعاينة المعتمدة: صفحة A4، عمودين، مديونين بس، IBM Plex Sans Arabic،
+   مفيش إجمالي ولا عدادات ولا عمود بلد ولا سطر جدول. */
+(function () {
+    'use strict';
+    var A = window.App, U = A.util;
+
+    /* ---------- كاتب PDF من صور JPEG ---------- */
+    function pdfFromJpegs(jpegs, wPt, hPt) {
+        var enc = new TextEncoder(), parts = [], len = 0;
+        function push(u8) { parts.push(u8); len += u8.length; }
+        function pushStr(s) { push(enc.encode(s)); }
+        var objects = [];
+        function addObj(fn) { objects.push(fn); return objects.length; }
+        var pageIds = [], imgIds = [], contIds = [];
+        jpegs.forEach(function () { contIds.push(addObj()); imgIds.push(addObj()); pageIds.push(addObj()); });
+        var pagesId = addObj(), catId = addObj();
+        var kids = pageIds.map(function (id) { return id + ' 0 R'; }).join(' ');
+        var body = [];
+        function put(id, chunks) { body.push({ id: id, chunks: chunks }); }
+        put(catId, [enc.encode('<< /Type /Catalog /Pages ' + pagesId + ' 0 R >>')]);
+        put(pagesId, [enc.encode('<< /Type /Pages /Count ' + jpegs.length + ' /Kids [' + kids + '] >>')]);
+        jpegs.forEach(function (j, i) {
+            var c = enc.encode('q ' + wPt + ' 0 0 ' + hPt + ' 0 0 cm /Im' + i + ' Do Q');
+            put(contIds[i], [enc.encode('<< /Length ' + c.length + ' >>\nstream\n'), c, enc.encode('\nendstream')]);
+            put(imgIds[i], [enc.encode('<< /Type /XObject /Subtype /Image /Width ' + j.w + ' /Height ' + j.h +
+                ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + j.bytes.length + ' >>\nstream\n'), j.bytes, enc.encode('\nendstream')]);
+            put(pageIds[i], [enc.encode('<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 ' + wPt + ' ' + hPt +
+                '] /Resources << /XObject << /Im' + i + ' ' + imgIds[i] + ' 0 R >> >> /Contents ' + contIds[i] + ' 0 R >>')]);
+        });
+        body.sort(function (a, b) { return a.id - b.id; });
+        pushStr('%PDF-1.4\n');
+        var offsets = {};
+        body.forEach(function (o) {
+            offsets[o.id] = len;
+            pushStr(o.id + ' 0 obj\n');
+            o.chunks.forEach(push);
+            pushStr('\nendobj\n');
+        });
+        var xrefPos = len, n = body.length + 1;
+        var xref = 'xref\n0 ' + n + '\n0000000000 65535 f \n';
+        for (var i = 1; i < n; i++) xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        pushStr(xref); pushStr('trailer\n<< /Size ' + n + ' /Root ' + catId + ' 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+        var out = new Uint8Array(len), p = 0;
+        parts.forEach(function (u) { out.set(u, p); p += u.length; });
+        return out;
+    }
+
+    /* ---------- المقاسات (بالبكسل على صفحة A4) ---------- */
+    var W = 794, H = 1123, S = 2, M = 40, GAP = 16, TOP = 80, BOTTOM = 1072;
+    var BANDH = 22, ROWH = 24, FS = 19, FS_AMT = 19.5, NUMW = 28, FS_NUM = 14;
+    var COLW = (W - 2 * M - GAP) / 2;
+    var COLS = [{ l: W - M - COLW, r: W - M }, { l: M, r: M + COLW }];
+    var FONT = '"PlexPdf", "IBM Plex Sans Arabic", sans-serif';
+    var C = {
+        ink: '#1b253a', mut: '#5f697a', red: '#b32b1c', fade: '#a8a8b0',
+        blue: '#1a56c4', rule: '#b9cfea', band: '#eff4fc', dark: '#143366'
+    };
+
+    /* ترتيب القرى زي المعاينة المعتمدة */
+    var VORDER = { r2: ['بمم', 'كفر عسكر', 'تلا'], r3: ['طوخ', 'ميت أبو الكوم'], r1: ['تابع جورج'] };
+    var RORDER = ['r2', 'r3', 'r1'];
+
+    function money(v) {
+        var n = Math.round(Number(v) * 100) / 100;
+        return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    function villageRank() {
+        var rank = {}, i = 0;
+        RORDER.forEach(function (r) { (VORDER[r] || []).forEach(function (v) { rank[v] = i++; }); });
+        return rank;
+    }
+
+    /* كل عميل عليه مبلغ بس — العملاء اللي رصيدهم صفر مش بيطلعوا في الورقة */
+    function rowsFor(key) {
+        var areas = U.D().areas || [];
+        var areaName = {};
+        areas.forEach(function (a) { areaName[a.id] = a.name; });
+        var rank = villageRank();
+        var list = U.arr('clients').filter(function (c) {
+            if (c.deletedAt) return false;
+            if (Number(c.balance || 0) <= 0) return false;
+            return key === 'all' || c.regionId === key;
+        }).map(function (c) {
+            return { name: String(c.name || ''), balance: Number(c.balance || 0), village: String(c.area || areaName[c.areaId] || '') };
+        });
+        var extra = 900, firstSeen = {};
+        list.forEach(function (r) {
+            if (rank[r.village] === undefined && firstSeen[r.village] === undefined) firstSeen[r.village] = extra++;
+        });
+        function vrank(r) { return rank[r.village] !== undefined ? rank[r.village] : firstSeen[r.village]; }
+        list.sort(function (a, b) {
+            var ra = vrank(a), rb = vrank(b);
+            if (ra !== rb) return ra - rb;
+            if (a.village !== b.village) return a.village.localeCompare(b.village, 'ar');
+            return a.name.localeCompare(b.name, 'ar');
+        });
+        return list;
+    }
+
+    function groupsOf(rows) {
+        var out = [];
+        rows.forEach(function (r) {
+            var g = out[out.length - 1];
+            if (g && g.name === r.village) g.rows.push(r);
+            else out.push({ name: r.village, rows: [r] });
+        });
+        return out;
+    }
+
+    /* ---------- توزيع الأعمدة والصفحات ---------- */
+    function layout(groups, avail) {
+        var pages = [[[], []]], pi = 0, y = TOP;
+        function newCol() {
+            pi++;
+            if (pi > 1) { pages.push([[], []]); pi = 0; }
+            y = TOP;
+        }
+        groups.forEach(function (g) {
+            var rows = g.rows, need = BANDH + rows.length * ROWH;
+            if (y > TOP && y + need > TOP + avail && need <= avail) newCol();
+            var i = 0;
+            while (i < rows.length) {
+                var room = Math.floor((TOP + avail - y - BANDH) / ROWH);
+                if (room < 1) { newCol(); continue; }
+                var take = Math.min(room, rows.length - i);
+                pages[pages.length - 1][pi].push({ band: g.name, cont: i > 0, rows: rows.slice(i, i + take) });
+                y += BANDH + take * ROWH;
+                i += take;
+                if (i < rows.length) newCol();
+            }
+        });
+        while (pages.length && !pages[pages.length - 1][0].length && !pages[pages.length - 1][1].length) pages.pop();
+        if (pages.length && !pages[pages.length - 1][1].length) pages[pages.length - 1][1] = null;
+
+        /* آخر صفحة: لو عمود فاضي أو شبه فاضي، نوزّعها على العمودين */
+        if (pages.length) {
+            var pg = pages[pages.length - 1];
+            var counts = pg.map(function (col) {
+                return (col || []).reduce(function (s, b) { return s + b.rows.length; }, 0);
+            });
+            var tot = counts[0] + counts[1];
+            if (tot >= 12 && Math.min(counts[0], counts[1]) < 6) {
+                var blocks = [];
+                pg.forEach(function (col) { (col || []).forEach(function (b) { blocks.push(b); }); });
+                function h(bs) { return bs.reduce(function (s, b) { return s + BANDH + b.rows.length * ROWH; }, 0); }
+                var splitAt = null;
+                if (blocks.length >= 2) {
+                    var best = null;
+                    for (var k = 1; k < blocks.length; k++) {
+                        var rr = blocks.slice(0, k), ll = blocks.slice(k);
+                        if (h(rr) <= avail && h(ll) <= avail) {
+                            var dd = Math.abs(h(rr) - h(ll));
+                            if (best === null || dd < best[0]) best = [dd, k];
+                        }
+                    }
+                    if (best) splitAt = best[1];
+                }
+                var right = [], left = [];
+                if (splitAt) {
+                    blocks.slice(0, splitAt).forEach(function (b) { right.push(b); });
+                    blocks.slice(splitAt).forEach(function (b) { left.push({ band: b.band, cont: b.cont, rows: b.rows.slice() }); });
+                } else {
+                    var keep = Math.ceil(tot / 2), seen = 0;
+                    blocks.forEach(function (b) {
+                        var rows = b.rows;
+                        if (seen >= keep) left.push({ band: b.band, cont: true, rows: rows });
+                        else if (seen + rows.length <= keep) right.push({ band: b.band, cont: b.cont, rows: rows.slice() });
+                        else {
+                            var cut = keep - seen;
+                            right.push({ band: b.band, cont: b.cont, rows: rows.slice(0, cut) });
+                            left.push({ band: b.band, cont: true, rows: rows.slice(cut) });
+                        }
+                        seen += rows.length;
+                    });
+                }
+                function merge(bs) {
+                    var out = [];
+                    bs.forEach(function (b) {
+                        var last = out[out.length - 1];
+                        if (last && last.band === b.band) last.rows = last.rows.concat(b.rows);
+                        else out.push({ band: b.band, cont: b.cont, rows: b.rows.slice() });
+                    });
+                    return out;
+                }
+                pages[pages.length - 1] = [merge(right), merge(left)];
+            }
+        }
+        return pages;
+    }
+
+    /* ---------- الرسم ---------- */
+    function drawHeader(ctx, label, dateLabel, timeLabel) {
+        ctx.direction = 'rtl'; ctx.textAlign = 'right';
+        ctx.fillStyle = C.ink; ctx.font = '700 21px ' + FONT;
+        ctx.fillText('تحصيل أمان', W - M, 44);
+        ctx.fillStyle = C.mut; ctx.font = '400 12.5px ' + FONT;
+        ctx.fillText('كشف مديونية العملاء', W - M, 62);
+        ctx.fillStyle = '#3b4555'; ctx.font = '700 13px ' + FONT;
+        ctx.fillText('المنطقة: ' + label, 260, 40);
+        ctx.fillStyle = C.mut; ctx.font = '400 12.5px ' + FONT;
+        ctx.fillText('التاريخ: ' + dateLabel + ' · ' + timeLabel, 260, 58);
+        ctx.strokeStyle = C.blue; ctx.lineWidth = 2.25;
+        ctx.beginPath(); ctx.moveTo(M, 72); ctx.lineTo(W - M, 72); ctx.stroke();
+    }
+
+    function drawFooter(ctx, pageNo, pages, dateLabel, timeLabel) {
+        ctx.strokeStyle = '#e6ebf2'; ctx.lineWidth = 0.75;
+        ctx.beginPath(); ctx.moveTo(M, 1089); ctx.lineTo(W - M, 1089); ctx.stroke();
+        ctx.fillStyle = C.mut; ctx.font = '400 10.5px ' + FONT;
+        ctx.direction = 'rtl'; ctx.textAlign = 'right';
+        ctx.fillText('اتعمل من تطبيق تحصيل أمان — ' + dateLabel + ' ' + timeLabel, W - M, 1103);
+        ctx.direction = 'ltr'; ctx.textAlign = 'left';
+        ctx.fillText(pageNo + ' / ' + pages, M, 1103);
+    }
+
+    function label(key) {
+        if (key === 'all') return 'الإجمالي';
+        var n = U.regionName(key);
+        return n ? 'محصل ' + n : 'الكل';
+    }
+
+    function nowParts() {
+        var d = new Date();
+        var dd = ('0' + d.getDate()).slice(-2), mm = ('0' + (d.getMonth() + 1)).slice(-2), yy = d.getFullYear();
+        var h = d.getHours() % 12 || 12, mi = ('0' + d.getMinutes()).slice(-2);
+        return { date: dd + '/' + mm + '/' + yy, file: dd + '-' + mm + '-' + yy, time: h + ':' + mi + ' ' + (d.getHours() < 12 ? 'ص' : 'م') };
+    }
+
+    async function ensureFont() {
+        try {
+            if (!document.fonts || !document.fonts.load) return;
+            await Promise.race([
+                Promise.all([
+                    document.fonts.load('700 19px "PlexPdf"'),
+                    document.fonts.load('400 19px "PlexPdf"'),
+                    document.fonts.load('700 13px "PlexPdf"')
+                ]).then(function () { return document.fonts.ready; }),
+                new Promise(function (r) { setTimeout(r, 4000); })
+            ]);
+        } catch (e) { /* لو الخط مش متاح بندخل بأي حال */ }
+    }
+
+    async function build(key) {
+        await ensureFont();
+        var rows = rowsFor(key);
+        var groups = groupsOf(rows);
+        var avail = BOTTOM - TOP;
+        var pages = layout(groups, avail);
+        var t = nowParts();
+        var lab = label(key);
+        var jpegs = [], n = 0;
+
+        for (var p = 0; p < pages.length; p++) {
+            var cv = document.createElement('canvas');
+            cv.width = W * S; cv.height = H * S;
+            var ctx = cv.getContext('2d');
+            ctx.scale(S, S);
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+            drawHeader(ctx, lab, t.date, t.time);
+
+            for (var ci = 0; ci < 2; ci++) {
+                var col = pages[p][ci];
+                if (!col || !col.length) continue;
+                var cc = COLS[ci];
+                var numX = cc.r - 6, nameX = cc.r - NUMW, amtX = cc.l;
+                var y = TOP;
+                for (var bi = 0; bi < col.length; bi++) {
+                    var blk = col[bi];
+                    ctx.fillStyle = C.band;
+                    ctx.fillRect(cc.l, y, COLW, BANDH - 7);
+                    ctx.direction = 'rtl'; ctx.textAlign = 'right';
+                    ctx.fillStyle = C.dark; ctx.font = '700 15.3px ' + FONT;
+                    ctx.fillText('البلد: ' + blk.band + (blk.cont ? ' (تابع)' : ''), numX, y + BANDH - 7);
+                    y += BANDH;
+                    for (var ri = 0; ri < blk.rows.length; ri++) {
+                        var r = blk.rows[ri];
+                        n++;
+                        var base = y + Math.min(ROWH - 4, ROWH * 0.76);
+                        ctx.direction = 'rtl'; ctx.textAlign = 'right';
+                        ctx.fillStyle = C.mut; ctx.font = '400 ' + FS_NUM + 'px ' + FONT;
+                        ctx.fillText(String(n), numX, base);
+                        ctx.fillStyle = C.ink; ctx.font = '700 ' + FS + 'px ' + FONT;
+                        ctx.fillText(r.name, nameX, base);
+                        ctx.direction = 'ltr'; ctx.textAlign = 'left';
+                        ctx.fillStyle = C.red; ctx.font = '700 ' + FS_AMT + 'px ' + FONT;
+                        ctx.fillText(money(r.balance), amtX, base);
+                        ctx.strokeStyle = C.rule; ctx.lineWidth = 1;
+                        ctx.beginPath(); ctx.moveTo(cc.l, y + ROWH); ctx.lineTo(cc.r, y + ROWH); ctx.stroke();
+                        y += ROWH;
+                    }
+                }
+            }
+            drawFooter(ctx, p + 1, pages.length, t.date, t.time);
+            var blob = await new Promise(function (r) { cv.toBlob(r, 'image/jpeg', 0.92); });
+            jpegs.push({ bytes: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height });
+        }
+
+        return {
+            bytes: pdfFromJpegs(jpegs, 595.28, 841.89),
+            pages: pages.length, rows: rows.length,
+            name: 'كشف مديونية ' + lab + ' ' + t.file + '.pdf'
+        };
+    }
+
+    function save(bytes, name) {
+        var blob = new Blob([bytes], { type: 'application/pdf' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = name; a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 5000);
+    }
+
+    A.pdfSheet = { build: build, rowsFor: rowsFor, layout: layout };
+
+    A.actions.pdfPick = function (d) {
+        A.state.pdfRegion = d.region || '';
+        A.render();
+    };
+
+    A.actions.pdfSheet = function (d, el) {
+        if (A.state.pdfBusy) return;
+        var key = A.state.pdfRegion || '';
+        if (!U.isOwner()) key = (U.user() || {}).regionId || '';
+        A.state.pdfBusy = true;
+        var old = el ? el.textContent : '';
+        if (el) { el.disabled = true; el.textContent = 'بيتجهّز…'; }
+        build(key).then(function (r) {
+            save(r.bytes, r.name);
+            A.toast('الكشف اتحمّل — ' + r.rows + ' عميل · ' + r.pages + (r.pages === 1 ? ' صفحة' : ' صفحتين'));
+        }).catch(function (e) {
+            A.toast('مقدرتش أعمل الـPDF');
+            if (window.console) console.error(e);
+        }).then(function () {
+            A.state.pdfBusy = false;
+            if (el) { el.disabled = false; el.textContent = old || 'تحميل PDF'; }
+        });
+    };
 })();
 
 </script>

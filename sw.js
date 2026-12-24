@@ -1,8 +1,8 @@
 /* نسخة الكاش — بتتغير مع كل إصدار */
-const SW_VERSION = 'v165-2026-12-23';
+const SW_VERSION = 'v166-2026-12-24';
 const CACHE = 'aman-' + SW_VERSION;
 const BASE = '/debt-ledger/';
-const SHELL = [BASE, BASE + 'index.html', BASE + 'manifest.json', BASE + 'icons/icon-192.png', BASE + 'icons/apple-touch-icon-180.png', BASE + 'icons/favicon-32.png'];
+const SHELL = [BASE, BASE + 'index.html', BASE + 'manifest.json', BASE + 'icons/icon-192.png', BASE + 'icons/apple-touch-icon-180.png', BASE + 'icons/favicon-32.png', BASE + 'fonts/IBMPlexSansArabic-Regular.ttf', BASE + 'fonts/IBMPlexSansArabic-Bold.ttf'];
 
 self.addEventListener('install', function (e) {
     self.skipWaiting();
