@@ -821,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v175 · 25/12 03:00';
+    var BUILD_STAMP = 'v176 · 25/12 03:06';
 
     var App = {
         endpoint: '',
@@ -1386,31 +1386,43 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     App.sync = sync;
 
+    var flushing = false;
     function flush() {
-        if (!App.state.queue.length || !App.state.token) return Promise.resolve();
-        var op = App.state.queue[0];
-        return api(op.op, op.payload).then(function (res) {
-            App.state.queue.shift();
-            saveQueue();
-            markQueuedDone(op);
-            if (op.op === 'save' && res && res.record && op.payload && op.payload.record && op.payload.record.id) {
-                /* لو السجل كان بمعرّف مؤقت، السيرفر بيرجّع نفسه */
-            }
-            return flush();
-        }).catch(function (err) {
-            if (err && err.code === 'unauthorized') { logoutLocal(); return; }
-            var code = (err && err.code) || '';
-            if (code === 'offline' || code === 'timeout' || code === 'noendpoint') {
-                App.state.online = false;
-                throw err;
-            }
-            /* عملية مرفوضة من السيرفر: بتتشال من الطابور (بتتحفظ في سجل) والباقي بيكمل */
-            App.state.queue.shift();
-            saveQueue();
-            deadOp(op, err);
-            if (App.toast) App.toast('حركة مستنية اترفضت — شوف «حركات محتاجة مراجعة»');
-            return flush();
-        });
+        if (flushing || !App.state.token) return Promise.resolve();
+        var q = App.state.queue || [];
+        if (!q.length) return Promise.resolve();
+        flushing = true;
+        var attempts = 0, maxAttempts = q.length + 2;
+        function done() { flushing = false; return Promise.resolve(); }
+        function step() {
+            if (!q.length || attempts >= maxAttempts) return done();
+            attempts++;
+            var op = q[0];
+            return api(op.op, op.payload).then(function (res) {
+                q.shift();
+                saveQueue();
+                markQueuedDone(op);
+                return step();
+            }).catch(function (err) {
+                if (err && err.code === 'unauthorized') { flushing = false; logoutLocal(); return; }
+                var code = (err && err.code) || '';
+                if (code === 'offline' || code === 'timeout' || code === 'noendpoint') {
+                    App.state.online = false;
+                    flushing = false;
+                    throw err;
+                }
+                /* العملية مابتترميش أبدًا: بتفضل في الطابور، بتتنقل لآخره مع سبب الرفض،
+                   والباقي بيكمل. بتتحاول تاني في المزامنة اللي بعدها. */
+                op.tries = (op.tries || 0) + 1;
+                op.lastError = (err && (err.message || err.code)) || 'error';
+                op.lastTryAt = Date.now();
+                q.shift(); q.push(op); saveQueue();
+                deadOp(op, err);
+                if (App.toast) App.toast('عملية مستنية — هتتحاول تاني (' + op.lastError + ')');
+                return step();
+            });
+        }
+        return step();
     }
     function markQueuedDone(op) {
         try {
@@ -1725,8 +1737,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     App.lastSyncText = lastSyncText;
 
     function banner() {
-        if (App.state.online) return '';
         var n = pending();
+        if (App.state.online) {
+            if (!n) return '';
+            return '<div class="banner">' + n + ' عملية لسه مستنية المزامنة — محفوظة على الموبايل وهتترفع لوحدها' +
+                ' <button data-act="retry">زامن دلوقتي</button></div>';
+        }
         var ls = lastSyncText();
         return '<div class="banner">غير متصل — بتشوف آخر بيانات محفوظة على الموبايل' + (n ? ' · ' + n + ' عملية مستنية' : '') +
             (ls ? '<span class="bsub">آخر تحديث: ' + esc(ls) + '</span>' : '') +
