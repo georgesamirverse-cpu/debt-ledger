@@ -830,7 +830,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v179 · 25/12 03:40';
+    var BUILD_STAMP = 'v180 · 25/12 03:42';
 
     var App = {
         endpoint: '',
@@ -1389,6 +1389,13 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         cutoff = cutoff || saved.cutoff;
         total = Number(total || saved.total || 0);
         if (!cutoff) return Promise.resolve(false);
+        /* مفيش حاجة ناقصة أصلاً: مانعملش نداء للسيرفر على الفاضي */
+        if (total && liveTxCount() >= total) {
+            dropFill();
+            App.state.fill = { active: false, cutoff: '', total: 0, have: liveTxCount(), stalled: false };
+            render();
+            return Promise.resolve(false);
+        }
         filling = true;
         App.state.fill = { active: true, cutoff: cutoff, total: total, have: liveTxCount(), stalled: false };
         saveFill(cutoff, total);
