@@ -791,6 +791,15 @@ input[inputmode="decimal"], input[inputmode="numeric"] { font-size: 21px; font-w
 /* v148: اسم العميل في نافذته ميتقطعش ورا زرار «رجوع» */
 .csheet .khead { padding: 6px 12px 6px 122px; }
 
+/* شريط استكمال الحركات القديمة (v178) */
+.fbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 14px 0; padding:9px 12px; border-radius:12px; background:#eaf1ff; border:1px solid #c9dcff; color:#143366; font-size:13px; font-weight:600; }
+.fbar.off { background:#fff4e6; border-color:#f3d3a8; color:#8a4b09; }
+.fbar .ftxt { flex:1 1 150px; }
+.fbar .fbar-w { flex:0 0 90px; height:6px; border-radius:6px; background:#c9dcff; overflow:hidden; }
+.fbar .fbar-i { display:block; height:100%; background:#1a56c4; border-radius:6px; transition:width .3s ease; }
+.fbar button { border:0; background:#143366; color:#fff; font-size:12px; font-weight:700; padding:6px 10px; border-radius:9px; }
+.fnote { border-color:#c9dcff; background:#f4f8ff; }
+
 </style>
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAADuUlEQVR4nO2Ua0wUVxTHz507u7Os4WFdUtvUtlQLajQpq0TpI9VkSxMMAgpWBR8Rm1ANPqKVJrUJ0KZNU9tq0ppGxC+GmpiorLZFXYyI0sLa+kJpbbcUkUVQWXahCjN77z39MLo7PCwmSJo0nk937pw5v3P+55whiAijadKoRn8M+P8CjJP5KAGIyDkHAELIqAAIIZRSAOj0+YcHIOLD76AQCACtbR0rC4oSZmVu+3ovAHAuwoFGaIxxIURO/vsgTXwucZ7nrxZdLkQcAiCEQETvjZvXve2hxwe5hUzVNFd13Y2O2wPchgBwzjnnmcs3OStP6dkN6TOgAv3gOvmTs7LayB4I0L9suuYFm/2746cRkTHWP/F7uQe6e/SbIGOIWFXjTpi9AOCpzBWbjEhpcK8AQDGbFMXsD/QAAMK9iFwIAEAUhJB3i7bH29PyN38shJAp3X/Y5Zi3CgCyVi0rLswHgPCgGlMLmb+7JyrutR279jHGjBLp1Wwp3pE4d0nEhOSZjlxErPu5QRmfVPTpN4OVDFeAiIRAQ6On0xcAgAhFUczmvj6VUoooyg9U+vzdZ+rOf1W2/8PPdzc0enKzU82UbiveqGpa3oYSAfB9Ve2+g0c554xxoypy6PT3nbtl31aUFL6DiBKVbONifqiq9bbfcv9y+aqnOSYmqtXbEWsb6+sK9Knq8eq60i+3vv6yvarG3RXojn8x7uxpd2DpfEop4/0ABBE5F5RKR47V3LnbuzjzTca4LNOUrDWuQ8fAooBJNlkjnowdR6nU2emfHB+Xne54O3fB2JhIAOhTNfe5K9t37u3w+U85SyUqEeOP4n4FCACu6vqM1DkAIMu0tv5CU0vblg8KHHNmR0dHmmT5+WefVlUtPWdDhNUy95UkT/P1pubW8w1Xf3RfPFN/4ZnxsSedpbJMhcB+4XX19Ta+tfq9F2akrSwoSslaA5aEvPUl+ghevPz7H00tiKiq2oSXUiF6OjyRCLEzYMxUkCeBzb4or7Ct/ZauxOAmQ2iQy8orgE4E6xSwJKQuXqdpwY++2E1sdoicdqLGLYQIBtnWT3ZOSkqPn5UxJXlhSvba4s92nbv0m3GBBhtBRL0OLsSecmfjr3++mpy4MM1x29eVkr3Wqpiz0t/YmJ+DiLq2qqr1qqpZNlmtltD2EAJkoDSGJg/5ordXDTIWFTnm/hATABBCSFJ4srkQEiGhm+EBjHNAIAQkieoJ6dtHaThEyP9BKT9sBcbER2L/Wt2Iow8DeCT2GPDfA/4BtNFgOn+gS5cAAAAASUVORK5CYII=" />
 </head>
@@ -821,7 +830,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v177 · 25/12 03:12';
+    var BUILD_STAMP = 'v179 · 25/12 03:40';
 
     var App = {
         endpoint: '',
@@ -832,6 +841,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             data: LS.get('dl.cache', null),
             queue: LS.get('dl.queue', []),
             online: navigator.onLine !== false,
+            /* استكمال باقي الحركات في الخلفية (v178) */
+            fill: { active: false, cutoff: '', total: 0, have: 0, stalled: false },
             busy: false,
             error: '',
             search: '',
@@ -1310,9 +1321,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     /* ---------- مزامنة بالفرق (v175) ---------- */
     var CURSOR = 'dl.syncCursor';
     var MERGE = ['clients', 'transactions', 'suppliers', 'supplierTx', 'cashbook', 'custody'];
-    function mergeDelta(res) {
+    function mergeDelta(res, opts) {
         var d = App.state.data;
         if (!d) return false;
+        var partial = !!(opts && opts.partial);
         MERGE.forEach(function (ent) {
             var incoming = res[ent];
             if (!incoming || !incoming.length) return;
@@ -1340,14 +1352,90 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (res.user) d.user = res.user;
         /* فحص الاتساق: العدد والإجمالي لازم يطابقوا السيرفر — وإلا بنرجع لتحميل كامل */
         var ok = true;
-        var live = (d.transactions || []).filter(function (t) { return t && !t.deletedAt; }).length;
-        if (res.counts && res.counts.transactions !== undefined && live !== res.counts.transactions) ok = false;
-        if (res.master && res.master.totals) {
+        var live = liveTxCount();
+        /* في الاستكمال العدد لسه ناقص بالقصد — الفحص بيتم لما يخلص */
+        if (!partial && res.counts && res.counts.transactions !== undefined && live !== res.counts.transactions) ok = false;
+        if (!partial && res.master && res.master.totals) {
             var sum = 0;
             (d.clients || []).forEach(function (c) { if (c && !c.deletedAt) sum += Number(c.balance || 0); });
             if (Math.abs(sum - Number(res.master.totals.receivable || 0)) > 0.5) ok = false;
         }
         return ok;
+    }
+
+    function liveTxCount() {
+        var d = App.state.data || {};
+        return (d.transactions || []).filter(function (t) { return t && !t.deletedAt; }).length;
+    }
+    App.liveTxCount = liveTxCount;
+
+    /* ---------- استكمال باقي الحركات في الخلفية (v178) ----------
+       أول فتح بيجيب آخر 60 يوم بس والأرصدة كاملة من السيرفر،
+       وبعدها بنجيب الأقدم في الخلفية — والشريط باين لحد ما العدد يطابق السيرفر بالظبط. */
+    var FILL_KEY = 'dl.fill';
+    var filling = false;
+
+    function fillState() { return App.state.fill || { active: false }; }
+    App.filling = function () { var f = fillState(); return !!(f && f.active); };
+
+    function saveFill(cutoff, total) {
+        LS.set(FILL_KEY, { cutoff: cutoff, total: Number(total || 0) });
+    }
+    function dropFill() { LS.del(FILL_KEY); }
+
+    function startFill(cutoff, total) {
+        if (!cutoff || !App.state.token || filling) return Promise.resolve(false);
+        var saved = LS.get(FILL_KEY, null) || {};
+        cutoff = cutoff || saved.cutoff;
+        total = Number(total || saved.total || 0);
+        if (!cutoff) return Promise.resolve(false);
+        filling = true;
+        App.state.fill = { active: true, cutoff: cutoff, total: total, have: liveTxCount(), stalled: false };
+        saveFill(cutoff, total);
+        render();
+
+        function finish() {
+            filling = false;
+            App.state.fill = { active: false, cutoff: '', total: 0, have: liveTxCount(), stalled: false };
+            dropFill();
+            try { setData(App.state.data); } catch (e) {}
+            render();
+        }
+        function step(round) {
+            return api('sync', { olderThan: cutoff, skipTrash: true }).then(function (res) {
+                var applied = false;
+                try { applied = mergeDelta(res, { partial: true }); } catch (e) { applied = false; }
+                if (!applied) throw { code: 'fillmerge', message: 'دمج الحركات القديمة فشل' };
+                try { setData(App.state.data); } catch (e2) {}
+                var live = liveTxCount();
+                App.state.fill.have = live;
+                if (live >= App.state.fill.total) { finish(); return true; }
+                if (round >= 2) {
+                    filling = false;
+                    App.state.fill = { active: true, cutoff: '', total: 0, have: live, stalled: true };
+                    dropFill();
+                    LS.del(CURSOR);
+                    render();
+                    return sync({ force: true, full: true }).then(function () { render(); return true; });
+                }
+                render();
+                return new Promise(function (r) { setTimeout(r, 600); }).then(function () { return step(round + 1); });
+            }).catch(function () {
+                filling = false;
+                App.state.fill = { active: true, cutoff: cutoff, total: total, have: liveTxCount(), stalled: true };
+                render();
+                return false;
+            });
+        }
+        return step(0);
+    }
+    App.startFill = startFill;
+
+    function resumeFill() {
+        var saved = LS.get(FILL_KEY, null);
+        if (!saved || !saved.cutoff) return;
+        if (liveTxCount() >= Number(saved.total || 0)) { dropFill(); return; }
+        startFill(saved.cutoff, saved.total);
     }
 
     function sync(opts) {
@@ -1358,7 +1446,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         /* مؤشر في المستقبل (ساعة الجهاز اتغيرت) = مش موثوق: تحميل كامل */
         if (since && Date.parse(since) > Date.now() + 60000) { since = ''; LS.del(CURSOR); }
         var canDelta = !opts.force && !!(d && d.transactions && since && (d.clients || []).length);
-        return api('sync', canDelta ? { since: since } : {}).then(function (res) {
+        var body = canDelta ? { since: since, skipTrash: true } : { skipTrash: true };
+        /* التحميل الكامل بياخد آخر 60 يوم بس، والباقي في الخلفية — إلا لو طلبنا الكل صريح */
+        if (!canDelta && !opts.full) { body.windowDays = 60; }
+        return api('sync', body).then(function (res) {
             if (canDelta && res && res.delta) {
                 var applied = false;
                 try { applied = mergeDelta(res); } catch (e) { applied = false; }
@@ -1366,6 +1457,11 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 setData(App.state.data);
             } else {
                 setData(res);
+                /* حمولة مقصوصة: بنعلّم ونكمّل في الخلفية */
+                if (res && res.partial && res.cutoff && !opts.full) {
+                    App.state.fill = { active: true, cutoff: res.cutoff, total: Number((res.counts || {}).transactions || 0), have: liveTxCount(), stalled: false };
+                    saveFill(res.cutoff, App.state.fill.total);
+                }
             }
             if (res && res.since) LS.set(CURSOR, res.since);
             App.state.user = res.user || App.state.user;
@@ -1373,6 +1469,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             LS.set('dl.lastSync', new Date().toISOString());
             App.state.online = true;
             App.state.error = '';
+            var st = App.state.fill || {};
+            if (st.active && st.cutoff && !st.stalled) startFill(st.cutoff, st.total);
+            else resumeFill();
             return true;
         }).catch(function (err) {
             if (err && err.code === 'unauthorized') { logoutLocal(); throw err; }
@@ -1723,6 +1822,28 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button data-act="retry">زامن دلوقتي</button></div>';
     }
     App.queueBar = queueBar;
+
+    /* شريط استكمال الحركات القديمة: باين طول ما في جزء لسه بييجي */
+    function fillBar() {
+        var f = App.state.fill || {};
+        if (!f.active) return '';
+        var have = liveTxCount(), total = Number(f.total || 0);
+        var pct = total > 0 ? Math.min(99, Math.round((have / total) * 100)) : 0;
+        var txt = f.stalled
+            ? 'مكمّلش باقي الحركات — هيتم أول ما النت يرجع'
+            : 'بستكمل باقي الحركات…' + (total ? ' ' + have + ' من ' + total : '');
+        return '<div class="fbar' + (f.stalled ? ' off' : '') + '"><span class="ftxt">' + esc(txt) + '</span>' +
+            (total ? '<span class="fbar-w"><span class="fbar-i" style="width:' + pct + '%"></span></span>' : '') +
+            (f.stalled ? '<button data-act="resumeFill">كمّل دلوقتي</button>' : '') + '</div>';
+    }
+    App.fillBar = fillBar;
+    App.actions = App.actions || {};
+    App.actions.resumeFill = function () {
+        var saved = LS.get(FILL_KEY, null);
+        if (!saved) return;
+        App.state.fill.stalled = false;
+        startFill(saved.cutoff, saved.total);
+    };
     function lastSyncText() {
         var iso = LS.get('dl.lastSync', '');
         if (!iso) return '';
@@ -1801,7 +1922,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 if (b) { b.disabled = false; b.textContent = 'دخول'; }
             };
             /* طلب واحد: الدخول بيجيب البيانات معاه (أسرع من طلب دخول + طلب مزامنة) */
-            api('login', { phone: phone, password: pass, withData: 1 }).then(function (res) {
+            api('login', { phone: phone, password: pass, withData: 1, windowDays: 60, skipTrash: true }).then(function (res) {
                 App.state.busy = false;
                 loginLocal(res);
                 if (res && res.data && res.data.user) {
@@ -1814,7 +1935,12 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     App.state.online = true;
                     App.state.error = '';
                     App.state.route = { name: 'home' };
+                    if (d.partial && d.cutoff) {
+                        App.state.fill = { active: true, cutoff: d.cutoff, total: Number((d.counts || {}).transactions || 0), have: liveTxCount(), stalled: false };
+                        saveFill(d.cutoff, App.state.fill.total);
+                    } else { dropFill(); }
                     render();
+                    if (App.state.fill.active) startFill(App.state.fill.cutoff, App.state.fill.total);
                     return;
                 }
                 return sync().then(function () { App.state.route = { name: 'home' }; render(); });
@@ -1861,7 +1987,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<button data-act="dismissAlarm">تم</button></div>' : '';
         /* سيب مكان التمرير زي ما هو — الصفحة مش تنط لفوق مع كل تحديث */
         var sc = window.scrollY || document.documentElement.scrollTop || 0;
-        document.getElementById('app').innerHTML = banner() + queueBar() + alarm + errbar() + body;
+        document.getElementById('app').innerHTML = banner() + queueBar() + fillBar() + alarm + errbar() + body;
         if (App.afterRender) App.afterRender();
         if (document.getElementById('csheet')) refreshClientSheet();
         if (document.getElementById('msheet')) refreshMoveSheet();
@@ -1998,8 +2124,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         return n;
     }
     function trashCount() {
-        var t = D().trash || {}, n = 0;
+        var d = D(), t = d.trash || {}, n = 0;
         Object.keys(t).forEach(function (k) { n += (t[k] || []).length; });
+        /* السلة مبقتش جزء من التحميل: العدد بييجي من السيرفر لحد ما تفتحها */
+        if (!n && d.trashCount) return Number(d.trashCount);
         return n;
     }
     function daysSince(dateStr) {
@@ -2783,7 +2911,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             ['collectors', 'تقارير المحصلين', 'كل محصل حصّل كام النهاردة', isOwner() && hasCollectors()],
             ['areas', 'المناطق والقرى', 'المنطقة وقراها، وإضافة قرية', isOwner()],
             ['trash', 'سلة المحذوفات', U.trashCount() + ' سجل', true],
-            ['users', 'المستخدمين', 'إضافة محصل وقفل حسابه', isOwner()],
             ['settings', 'الإعدادات', 'الحساب والجهاز', true]
         ].filter(function (i) { return i[3]; });
         var list = items.map(function (i) {
@@ -2792,11 +2919,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 '<span class="sub">' + i[2] + '</span></span></button>';
         }).join('');
         var me = U.user();
-        return '<div class="topbar"><div class="acts">' +
-            '<button class="sq" data-act="toggleAmounts">' + (A.state.hideAmounts ? A.ic('eye') : A.ic('eyeoff')) + '</button>' +
-            '<button class="sq" data-act="shareApp">' + A.ic('share') + '</button></div>' +
-            '<div class="who"><span class="bk">' + A.ic('book', 20) + '</span></div></div>' +
-            '<div class="sec"><h2>المزيد</h2><span class="muted">' + A.esc(me.name || '') + '</span></div>' +
+        return '<div class="sec" style="padding-top:12px"><h2>المزيد</h2><span class="muted">' + A.esc(me.name || '') + '</span></div>' +
             '<div class="rows">' + list + '</div>' +
             A.bottombar('more');
     };
@@ -3163,7 +3286,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         }).join('') || '<tr><td colspan="3" class="muted">مفيش بيانات</td></tr>';
         /* مفيش كروت محصلين ولا ترحيل في التقارير — الأرقام والمناطق والكشوف زي ما هي */
         return A.khead('التقارير', 'home') +
-            '<div class="wrap">' + regionChips + pdfCard() +
+            '<div class="wrap">' + fillNote() + regionChips + pdfCard() +
             U.todayCard() +
             dayRegionCard() +
             areaRows + '</div>';
@@ -3301,7 +3424,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         }).join('');
         var pickTotal = list.reduce(function (n, t) { return n + Number(t.amount || 0); }, 0);
         return A.khead('تقارير مفصله', 'reports') +
-            '<div class="wrap">' +
+            '<div class="wrap">' + fillNote() +
             (list.length ? '<div class="listplain"><div class="listhead">كل الحركات' +
                 ' <small class="muted">· ' + list.length + ' حركة</small></div>' +
                 rows + '</div>' +
@@ -3341,7 +3464,34 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             tabs + '<div class="rows">' + rows + '</div>';
     };
     A.actions.reqFilter = function (d) { A.state.reqFilter = d.f; A.render(); };
+    /* تنبيه إن الحركات القديمة لسه بتتكمل — القوايم دي مش كاملة قبل كده */
+    function fillNote() {
+        if (!(A.filling && A.filling())) return '';
+        return '<div class="card fnote"><b>بستكمل باقي الحركات…</b>' +
+            '<div class="muted">الشاشة دي بتتحسب من الحركات، والحركات القديمة لسه بتتجاب — الأرقام هتكمّل لوحدها في ثواني.</div></div>';
+    }
+
+    /* السلة بتتجاب لما تفتح بس (مبقتش جزء من تحميل التطبيق) */
+    function loadTrash() {
+        A.state.trashBusy = true;
+        return A.api('trash', {}).then(function (res) {
+            var d = U.D();
+            if (res && res.trash) { d.trash = res.trash; d.trashCount = res.trashCount; }
+            d.trashLoaded = true;
+            A.state.trashAt = Date.now();
+            A.state.trashBusy = false;
+            A.render();
+        }).catch(function (e) {
+            A.state.trashBusy = false;
+            A.toast((e && e.message) || 'مش قادر أجيب السلة');
+            A.render();
+        });
+    }
+    A.loadTrash = loadTrash;
+
     A.views.trash = function () {
+        var d0 = U.D();
+        if (!A.state.trashBusy && (!d0.trashLoaded || Date.now() - (A.state.trashAt || 0) > 60000)) loadTrash();
         var trash = U.D().trash || {}, html = '';
         /* سلة لكل منطقة: المالك بيختار المنطقة، والمحصل بيشوف سلة منطقته بس (السيرفر بيحصرها) */
         var regions = U.D().regions || [];
@@ -3357,7 +3507,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         if (isOwner()) {
             chips = '<div class="chips">' +
                 '<button class="chip' + (!pick ? ' on' : '') + '" data-act="trashRegion" data-region="">كل المناطق <b>' +
-                Object.keys(counts).reduce(function (n, k) { return n + counts[k]; }, 0) + '</b></button>' +
+                (Object.keys(counts).reduce(function (n, k) { return n + counts[k]; }, 0) || Number(U.D().trashCount || 0)) + '</b></button>' +
                 regions.map(function (r) {
                     return '<button class="chip' + (pick === r.id ? ' on' : '') + '" data-act="trashRegion" data-region="' + r.id + '">' +
                         A.esc(r.name) + ' <b>' + (counts[r.id] || 0) + '</b></button>';
@@ -3381,7 +3531,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             }).join('');
             html += '<div class="card"><h3>' + ENT[ent] + ' <span class="muted">(' + rows.length + ')</span></h3>' + list + '</div>';
         });
-        if (!html) html = '<div class="card"><div class="empty">السلة فاضية' + (pick ? ' في المنطقة دي' : '') + '</div></div>';
+        if (!html) html = '<div class="card"><div class="empty">' +
+            (U.D().trashLoaded ? ('السلة فاضية' + (pick ? ' في المنطقة دي' : '')) : 'بجيب السلة…') + '</div></div>';
         return head('سلة المحذوفات', 'more') + '<div class="wrap">' + chips +
             '<div class="card"><div class="muted">' + (isOwner()
                 ? 'لكل منطقة سلتها لوحدها — اختار المنطقة تشوف اللي اتحذف فيها. تقدر ترجّع أي حاجة، أو تمسحها نهائي — الحذف النهائي ليك لوحدك.'
@@ -5317,6 +5468,10 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     async function build(key) {
         await ensureFont();
         var rows = rowsFor(key);
+        /* خانة الرقم بتوسّع لوحدها لما الرقم يبقى 3 أرقام أو أكتر — عشان ماتلمسش الاسم */
+        var mctx = document.createElement('canvas').getContext('2d');
+        mctx.font = '400 ' + FS_NUM + 'px ' + FONT;
+        var numGutter = Math.max(NUMW, Math.ceil(mctx.measureText(String(rows.length)).width) + 10);
         var groups = groupsOf(rows);
         var avail = BOTTOM - TOP;
         var pages = layout(groups, avail);
@@ -5336,7 +5491,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                 var col = pages[p][ci];
                 if (!col || !col.length) continue;
                 var cc = COLS[ci];
-                var numX = cc.r - 6, nameX = cc.r - NUMW, amtX = cc.l;
+                var numX = cc.r - 6, nameX = cc.r - numGutter, amtX = cc.l;
                 var y = TOP;
                 for (var bi = 0; bi < col.length; bi++) {
                     var blk = col[bi];
