@@ -821,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v176 · 25/12 03:06';
+    var BUILD_STAMP = 'v177 · 25/12 03:12';
 
     var App = {
         endpoint: '',
@@ -2346,12 +2346,8 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         }
         rows = rows || '<div class="empty">مفيش عملاء' + (q ? ' بالاسم ده' : '') + ' — اضغط «إضافة عميل»</div>';
 
-        var ownerDigits = String(((window.DL_OWNER || {}).phone) || '').replace(/\D/g, '');
         var iconRow = '<div class="icrow">' +
-            (ownerDigits ? '<div class="icgrp">' +
-                '<a class="icell" href="tel:+' + ownerDigits + '" aria-label="اتصال"><span class="ibox">' + A.ic('phone', 26) + '</span><span class="ilb">إتصال</span></a>' +
-                '<a class="icell" href="https://wa.me/' + ownerDigits + '" target="_blank" rel="noopener" aria-label="واتس"><span class="ibox wa">' + A.ic('wa', 26) + '</span><span class="ilb">واتس</span></a>' +
-                '</div>' : '<div class="icgrp"></div>') +
+            '<div class="icgrp"></div>' +
             '<div class="icgrp">' +
             '<button class="icell" data-act="go" data-route="reports"><span class="ibox">' + A.ic('chart', 26) + '</span><span class="ilb">التقارير</span></button>' +
             '<button class="icell" data-act="toggleAmounts"><span class="ibox">' + (hidden() ? A.ic('eye') : A.ic('eyeoff')) + '</span><span class="ilb">إخفاء</span></button>' +
@@ -2761,7 +2757,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
 })();
 
 /* ---- views2.js ---- */
-/* دفتر التحصيل — دفتر النقدية، المزيد، الدفتر الرئيسي، التقارير، السلة، المستخدمين، الإعدادات */
+/* دفتر التحصيل — دفتر النقدية، المزيد، التقارير، السلة، المستخدمين، الإعدادات */
 (function () {
     'use strict';
     var A = window.App;
@@ -2774,17 +2770,19 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     }
     function amount(n) { return A.state.hideAmounts ? '••••' : A.num(n); }
 
+    /* فيه محصلين على النظام ولا لأ — عشان أي حاجة خاصة بالمحصلين تختفي لما ميبقوش موجودين */
+    function hasCollectors() {
+        var m = U.D().master || {};
+        return !!(m.byCollector && m.byCollector.length) || !!(m.collectorCards && m.collectorCards.length);
+    }
+
     /* ================= المزيد ================= */
     A.views.more = function () {
         var items = [
-            ['master', 'الدفتر الرئيسي', 'كل التحصيلات ومين لمّها', isOwner()],
             ['reports', 'التقارير', 'التحصيل والمناطق والكشوف', true],
-            ['collectors', 'تقارير المحصلين', 'كل محصل حصّل كام النهاردة', isOwner()],
+            ['collectors', 'تقارير المحصلين', 'كل محصل حصّل كام النهاردة', isOwner() && hasCollectors()],
             ['areas', 'المناطق والقرى', 'المنطقة وقراها، وإضافة قرية', isOwner()],
             ['trash', 'سلة المحذوفات', U.trashCount() + ' سجل', true],
-            ['requests', 'الطلبات', 'مهام ومشاكل اليوم لكل مستخدم', true],
-            ['custody', isOwner() ? 'عهد المحصلين' : 'عهدتي', 'الفلوس اللي مع كل محصل', true],
-            ['map', 'خريطة المنطقة', 'عملاؤك على الخريطة وترتيب الزيارات', true],
             ['users', 'المستخدمين', 'إضافة محصل وقفل حسابه', isOwner()],
             ['settings', 'الإعدادات', 'الحساب والجهاز', true]
         ].filter(function (i) { return i[3]; });
@@ -2801,35 +2799,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             '<div class="sec"><h2>المزيد</h2><span class="muted">' + A.esc(me.name || '') + '</span></div>' +
             '<div class="rows">' + list + '</div>' +
             A.bottombar('more');
-    };
-
-    /* ================= الدفتر الرئيسي ================= */
-    A.views.master = function () {
-        if (!isOwner()) return head('الدفتر الرئيسي', 'more') + '<div class="wrap"><div class="card"><div class="empty">الشاشة دي للمالك بس</div></div></div>';
-        var m = U.D().master || { byRegion: [], byCollector: [], totals: {} };
-        var regRows = (m.byRegion || []).map(function (r) {
-            return '<tr><td>' + A.esc(r.regionName) + '</td><td>' + amount(r.receivable) + '</td>' +
-                '<td>' + amount(r.collectedToday) + '</td><td>' + amount(r.collectedMonth) + '</td></tr>';
-        }).join('');
-        var colRows = (m.byCollector || []).map(function (c) {
-            return '<tr><td>' + A.esc(c.name) + '<div class="muted">' + A.esc(c.regionName) + '</div></td>' +
-                '<td>' + amount(c.today) + '</td><td>' + amount(c.month) + '</td><td>' + c.entries + '</td></tr>';
-        }).join('') || '<tr><td colspan="4" class="muted">مفيش محصلين لسه</td></tr>';
-        return head('الدفتر الرئيسي', 'more') +
-            '<div class="wrap">' +
-            '<div class="card" style="text-align:center"><div class="muted">إجمالي مستحق على العملاء</div>' +
-            '<div style="font-size:29px;font-weight:700;direction:ltr;color:var(--red)">' + amount(m.totals.receivable) +
-            ' <span style="font-size:14px;color:var(--ink-2)">' + A.cur + '</span></div></div>' +
-            '<div class="btnrow">' +
-            '<div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل النهاردة</div>' +
-            '<div style="font-size:20px;font-weight:700;color:var(--green)">' + amount(m.totals.collectedToday) + '</div></div>' +
-            '<div class="card" style="margin:0;text-align:center"><div class="muted">تحصيل الشهر</div>' +
-            '<div style="font-size:20px;font-weight:700;color:var(--green)">' + amount(m.totals.collectedMonth) + '</div></div>' +
-            '</div>' +
-            '<div class="card"><h3>المناطق</h3><table class="tbl"><thead><tr><th>المنطقة</th><th>مستحق</th><th>اليوم</th><th>الشهر</th></tr></thead>' +
-            '<tbody>' + regRows + '</tbody></table></div>' +
-            '<div class="card"><h3>المحصلين</h3><table class="tbl"><thead><tr><th>المحصل</th><th>اليوم</th><th>الشهر</th><th>حركات</th></tr></thead>' +
-            '<tbody>' + colRows + '</tbody></table></div></div>';
     };
 
     /* ================= التقارير ================= */
@@ -3166,8 +3135,6 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
             if (!t.deletedAt && isIn(t) && (A.mineOnly ? A.mineOnly(t) : true) && String(t.date).slice(0, 7) === month && inR(t)) monthCollect += Number(t.amount || 0);
         });
         var regionChips = regionChips0(pick);
-        /* كارت تحصيل المحصلين: شغل كل محصل هو بس، ومش داخل في أرقام المالك */
-        var collCard = (typeof A.collectorsCard === 'function') ? A.collectorsCard() : '';
 
         /* تقرير التحصيل: قرى المنطقة ومحصّلها */
         var areaRows = '';
@@ -3194,8 +3161,9 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
         var rows = top.map(function (c) {
             return '<tr><td>' + A.esc(c.name) + '</td><td>' + amount(c.balance) + '</td><td>' + amount(c.collected) + '</td></tr>';
         }).join('') || '<tr><td colspan="3" class="muted">مفيش بيانات</td></tr>';
+        /* مفيش كروت محصلين ولا ترحيل في التقارير — الأرقام والمناطق والكشوف زي ما هي */
         return A.khead('التقارير', 'home') +
-            '<div class="wrap">' + regionChips + collCard + (typeof A.transferCard === 'function' ? A.transferCard() : '') + pdfCard() +
+            '<div class="wrap">' + regionChips + pdfCard() +
             U.todayCard() +
             dayRegionCard() +
             areaRows + '</div>';
