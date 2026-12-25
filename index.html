@@ -821,7 +821,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     var LOGO_W = 512, LOGO_H = 512, BRAND_BG = '#0f1a2e';
 
     /* بصمة النسخة — عشان نعرف من الشاشة إذا كان المتصفح جايب النسخة الجديدة ولا نسخة قديمة */
-    var BUILD_STAMP = 'v173 · 24/12 17:20';
+    var BUILD_STAMP = 'v175 · 25/12 03:00';
 
     var App = {
         endpoint: '',
@@ -1307,19 +1307,78 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
     function pending() { return App.state.queue.length; }
     App.pending = pending;
 
+    /* ---------- مزامنة بالفرق (v175) ---------- */
+    var CURSOR = 'dl.syncCursor';
+    var MERGE = ['clients', 'transactions', 'suppliers', 'supplierTx', 'cashbook', 'custody'];
+    function mergeDelta(res) {
+        var d = App.state.data;
+        if (!d) return false;
+        MERGE.forEach(function (ent) {
+            var incoming = res[ent];
+            if (!incoming || !incoming.length) return;
+            var cur = d[ent] || (d[ent] = []);
+            var byId = {}, byOp = {};
+            cur.forEach(function (r, i) { byId[r.id] = i; if (r && r.clientOpId) byOp[r.clientOpId] = i; });
+            var remove = {};
+            incoming.forEach(function (r) {
+                if (!r || !r.id) return;
+                /* نفس الحركة كانت محفوظة محلياً بمعرّف مؤقت: نشيل نسختها المحلية */
+                if (r.clientOpId && byOp[r.clientOpId] !== undefined) {
+                    var li = byOp[r.clientOpId];
+                    if (cur[li] && cur[li].id !== r.id) remove[li] = 1;
+                }
+                var i = byId[r.id];
+                if (r.deletedAt) { if (i !== undefined) remove[i] = 1; return; }
+                if (i !== undefined) cur[i] = r; else cur.push(r);
+            });
+            Object.keys(remove).map(Number).sort(function (a, b) { return b - a; }).forEach(function (i) { cur.splice(i, 1); });
+        });
+        if (res.master) d.master = res.master;
+        if (res.users) d.users = res.users;
+        if (res.regions) d.regions = res.regions;
+        if (res.areas) d.areas = res.areas;
+        if (res.user) d.user = res.user;
+        /* فحص الاتساق: العدد والإجمالي لازم يطابقوا السيرفر — وإلا بنرجع لتحميل كامل */
+        var ok = true;
+        var live = (d.transactions || []).filter(function (t) { return t && !t.deletedAt; }).length;
+        if (res.counts && res.counts.transactions !== undefined && live !== res.counts.transactions) ok = false;
+        if (res.master && res.master.totals) {
+            var sum = 0;
+            (d.clients || []).forEach(function (c) { if (c && !c.deletedAt) sum += Number(c.balance || 0); });
+            if (Math.abs(sum - Number(res.master.totals.receivable || 0)) > 0.5) ok = false;
+        }
+        return ok;
+    }
+
     function sync(opts) {
         if (!App.state.token) return Promise.resolve(false);
-        return api('sync', {}).then(function (res) {
-            App.state.user = res.user;
-            LS.set('dl.user', res.user);
+        opts = opts || {};
+        var d = App.state.data;
+        var since = LS.get(CURSOR, '');
+        /* مؤشر في المستقبل (ساعة الجهاز اتغيرت) = مش موثوق: تحميل كامل */
+        if (since && Date.parse(since) > Date.now() + 60000) { since = ''; LS.del(CURSOR); }
+        var canDelta = !opts.force && !!(d && d.transactions && since && (d.clients || []).length);
+        return api('sync', canDelta ? { since: since } : {}).then(function (res) {
+            if (canDelta && res && res.delta) {
+                var applied = false;
+                try { applied = mergeDelta(res); } catch (e) { applied = false; }
+                if (!applied) { LS.del(CURSOR); return sync({ force: true }); }
+                setData(App.state.data);
+            } else {
+                setData(res);
+            }
+            if (res && res.since) LS.set(CURSOR, res.since);
+            App.state.user = res.user || App.state.user;
+            LS.set('dl.user', App.state.user);
             LS.set('dl.lastSync', new Date().toISOString());
-            setData(res);
             App.state.online = true;
             App.state.error = '';
             return true;
         }).catch(function (err) {
             if (err && err.code === 'unauthorized') { logoutLocal(); throw err; }
             if (err && err.code === 'offline') { App.state.online = false; return false; }
+            /* الفرق فشل لأي سبب تاني: تحميل كامل بدل ما نعرض أرقام مش مضمونة */
+            if (canDelta) { LS.del(CURSOR); return sync({ force: true }); }
             App.state.error = err.message || 'مشكلة في التزامن';
             fail('التزامن فشل: ' + (err.message || 'مشكلة في السيرفر') + ' — الأرقام المعروضة قد تكون قديمة');
             return false;
@@ -1735,6 +1794,7 @@ window.DL_OWNER = { name: "جورج", phone: "201030591990" };
                     LS.set('dl.user', d.user);
                     LS.set('dl.lastSync', new Date().toISOString());
                     setData(d);
+                    if (d.since) LS.set('dl.syncCursor', d.since);
                     App.state.online = true;
                     App.state.error = '';
                     App.state.route = { name: 'home' };
