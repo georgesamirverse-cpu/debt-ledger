@@ -5,19 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>مندوب X</title>
 <meta name="robots" content="noindex" />
-<meta http-equiv="refresh" content="0; url=https://georgesamirverse-cpu.github.io/mandoob-x/" />
+<link rel="icon" href="./icons/favicon-32.png" />
 <style>
-  html,body{margin:0;height:100%;background:#f2f7fb;font-family:"Noto Kufi Arabic","Tajawal","Cairo",sans-serif;color:#283858}
-  .box{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
-  .b{font-size:20px;font-weight:800}
-  a{color:#2890f8;font-weight:700;text-decoration:none}
+  @font-face{font-family:"IBMPlex";src:url("./fonts/IBMPlexSansArabic-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"IBMPlex";src:url("./fonts/IBMPlexSansArabic-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:#f2f7fb;color:#283858;font-family:"IBMPlex","Noto Kufi Arabic",sans-serif;
+       display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:100%;max-width:360px;background:#fff;border-radius:22px;padding:28px 22px 22px;
+        box-shadow:0 10px 30px rgba(20,51,102,.10);text-align:center}
+  .logo{width:96px;height:96px;border-radius:24px;display:block;margin:0 auto 14px}
+  h1{margin:0 0 6px;font-size:22px;font-weight:700;color:#143366}
+  .sub{margin:0 0 20px;font-size:14px;color:#6b7a90;line-height:1.7}
+  .btn{display:block;width:100%;padding:15px 10px;border-radius:16px;background:#2890f8;color:#fff;
+       font-size:17px;font-weight:700;text-decoration:none;box-shadow:0 8px 20px rgba(40,144,248,.30)}
+  .note{margin:14px 0 0;font-size:11.5px;color:#93a0b3}
 </style>
 </head>
 <body>
-<div class="box">
-  <div class="b">التطبيق اتنقل — مندوب X</div>
-  <a href="https://georgesamirverse-cpu.github.io/mandoob-x/">افتح مندوب X</a>
-</div>
-<script>location.replace('https://georgesamirverse-cpu.github.io/mandoob-x/');</script>
+  <div class="card">
+    <img class="logo" src="./icons/logo.png" alt="مندوب X" />
+    <h1>التطبيق اتنقل</h1>
+    <p class="sub">بقى اسمه «مندوب X» — نفس البرنامج وكل البيانات، بس على سيرفر أسرع.<br/>افتحه من الزرار اللي تحت.</p>
+    <a class="btn" href="https://georgesamirverse-cpu.github.io/mandoob-x/">افتح مندوب X</a>
+    <p class="note">لو مفتحش لوحده، دوس على الزرار.</p>
+  </div>
+  <script>setTimeout(function(){location.replace('https://georgesamirverse-cpu.github.io/mandoob-x/');},1600);</script>
 </body>
 </html>
